@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cẩm nang Nam Hồng Đăng Bài</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Một cột đọc trên điện thoại, mục lục dính trên cùng; mỗi bước là một thẻ có ô tick tiến độ */
+:root{--nen:#f5f5f2;--the:#ffffff;--chu:#1b1c1e;--phu:#5d6066;--vien:#e2e1dc;--nhan:#c8102e;--xanh:#1d7a46;--xanh-nhat:#e5f4ea;--vang:#fff4d6;--do:#fbe9ec;--term:#14161a;--term-chu:#d7dde5;--f:"Segoe UI",system-ui,-apple-system,sans-serif;--ma:Consolas,"SFMono-Regular",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nen:#121315;--the:#1b1d20;--chu:#ecedef;--phu:#a3a7ae;--vien:#2e3136;--nhan:#ff5a6e;--xanh:#5fd08f;--xanh-nhat:#15291e;--vang:#33280f;--do:#3a1a20;--term:#0b0c0e;color-scheme:dark}}
+:root[data-theme="dark"]{--nen:#121315;--the:#1b1d20;--chu:#ecedef;--phu:#a3a7ae;--vien:#2e3136;--nhan:#ff5a6e;--xanh:#5fd08f;--xanh-nhat:#15291e;--vang:#33280f;--do:#3a1a20;--term:#0b0c0e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--chu);font-family:var(--f);font-size:16px;line-height:1.6}
+.vo{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 80px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.2;margin:4px 0 8px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 4px;text-wrap:balance}h3{font-size:17px;margin:0;line-height:1.35}
+p{margin:0}.dan{color:var(--phu);max-width:64ch}
+.nhan{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--nhan)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--nen);border-bottom:1px solid var(--vien);padding:10px 0;margin-top:16px;display:flex;gap:6px;overflow-x:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--nen)}
+nav a{flex:none;text-decoration:none;color:var(--chu);border:1px solid var(--vien);background:var(--the);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--nhan);outline-offset:2px}
+section{margin-top:40px;display:grid;gap:12px;scroll-margin-top:64px}
+section>*,.buoc>*{min-width:0}
+.buoc{background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:16px;display:grid;gap:10px}
+.buoc.xong{border-color:var(--xanh);background:var(--xanh-nhat)}
+.dau{display:flex;gap:12px;align-items:flex-start}
+.so{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--chu);color:var(--the);font-weight:800;font-size:14px}
+.buoc.xong .so{background:var(--xanh);color:#fff}
+.dau h3{flex:1;padding-top:3px}
+.tick{flex:none;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--phu);padding-top:4px;cursor:pointer;white-space:nowrap}
+.tick input{width:19px;height:19px;accent-color:var(--xanh)}
+ol,ul{margin:0;padding-left:22px;display:grid;gap:5px;min-width:0}li{overflow-wrap:anywhere}
+code{font-family:var(--ma);font-size:14px;background:var(--nen);border:1px solid var(--vien);border-radius:5px;padding:1px 5px;word-break:break-all}
+.k{display:inline-block;border:1px solid var(--vien);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:14px;font-weight:600;background:var(--nen);white-space:nowrap}
+.ly{border-radius:10px;padding:12px 14px;font-size:15px;color:var(--chu)}.ly.v{background:var(--vang)}.ly.d{background:var(--do)}.ly.x{background:var(--xanh-nhat)}
+.ly b:first-child{display:block}
+.bang{overflow-x:auto;background:var(--the);border:1px solid var(--vien);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--vien);vertical-align:top}
+th{font-size:13px;color:var(--phu);font-weight:600}tr:last-child td{border-bottom:0}
+details{background:var(--the);border:1px solid var(--vien);border-radius:10px;padding:11px 14px}
+summary{font-weight:700;cursor:pointer}details>div{margin-top:8px;display:grid;gap:8px}
+.tien{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--phu);margin-top:12px}
+.thanh{flex:1;height:8px;background:var(--vien);border-radius:9px;overflow:hidden}.thanh i{display:block;height:100%;width:0;background:var(--xanh);transition:width .3s}
+.chip{display:flex;flex-wrap:wrap;gap:6px}
+@media (prefers-reduced-motion:reduce){.thanh i{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="vo">
+<span class="nhan">Nam Hồng Đăng Bài · phiên bản 2.2.1</span>
+<h1>Cài đặt và sử dụng, từ đầu</h1>
+<p class="dan">Viết cho người chưa dùng phần mềm bao giờ. Làm lần lượt từ trên xuống, xong bước nào tick "Xong", trang tự nhớ tiến độ trên máy này. Lần đầu mất khoảng 45–60 phút, phần lâu nhất là tạo ứng dụng Facebook (chỉ làm 1 lần).</p>
+<div class="tien"><span id="dem">0/0 bước</span><div class="thanh"><i id="thanh"></i></div></div>
+
+<nav aria-label="Mục lục">
+<a href="#p0">Chuẩn bị</a><a href="#p1">1. Cài</a><a href="#p2">2. Thư mục ảnh</a><a href="#p3">3. Thông tin</a><a href="#p4">4. App Facebook</a><a href="#p5">5. Fanpage</a><a href="#p6">6. Nhân viên</a><a href="#p7">7. Chạy</a><a href="#p8">Hằng ngày</a><a href="#p8b">Hội nhóm</a><a href="#p9">Cập nhật</a><a href="#p10">Lỗi</a>
+</nav>
+
+<section id="p0">
+<span class="nhan">Trước khi bắt đầu</span><h2>Cần chuẩn bị</h2>
+<div class="bang"><table>
+<tr><th>Cần có</th><th>Để làm gì</th></tr>
+<tr><td>Máy tính Windows 10 hoặc 11</td><td>Cài phần mềm. Máy phải <b>bật vào giờ tự đăng</b> (mặc định 8:00 sáng).</td></tr>
+<tr><td>Tài khoản Facebook đang làm quản trị (admin) các fanpage</td><td>Cấp quyền cho phần mềm đăng bài lên các page đó.</td></tr>
+<tr><td>Tài khoản Google (Gmail)</td><td>Dùng Google Drive để nhân viên gửi ảnh từ điện thoại về máy.</td></tr>
+<tr><td>Điện thoại có Facebook / Gmail</td><td>Facebook có thể gửi mã xác minh khi tạo ứng dụng.</td></tr>
+</table></div>
+<p class="dan">Phần mềm làm gì: mỗi sáng tự lấy ảnh, video mới của từng nhân viên, ghép video dọc, viết bài, hẹn giờ đăng bài ảnh và thước phim (Reels) lên fanpage của người đó. Phần mềm cũng soạn sẵn bài để nhân viên đăng tay vào hội nhóm. Facebook không cho phần mềm tự đăng vào nhóm hay nhắn tin cho người lạ, nên hai việc đó vẫn do người làm.</p>
+</section>
+
+<section id="p1">
+<span class="nhan">Bước 1 · 5 phút</span><h2>Tải và cài phần mềm</h2>
+<div class="buoc" data-id="c1"><div class="dau"><span class="so">1</span><h3>Tải file cài</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Mở trang: <b>github.com/trinhnam90it-web/namhong-dangbai-phat-hanh/releases/latest</b></li>
+<li>Ở mục <b>Assets</b>, bấm file <code>NamHong_Setup_2.x.x.exe</code> để tải về (khoảng 50 MB).</li></ol>
+</div>
+<div class="buoc" data-id="c2"><div class="dau"><span class="so">2</span><h3>Cài đặt</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Vào thư mục <b>Downloads</b> (Tải xuống), bấm đúp file <code>NamHong_Setup_…exe</code>.</li>
+<li>Windows hiện khung xanh <b>"Windows protected your PC"</b>: bấm <span class="k">More info</span> → <span class="k">Run anyway</span>. Windows cảnh báo vì phần mềm chưa mua chữ ký số, chỉ hỏi lần đầu.</li>
+<li>Màn hình cài có 2 lựa chọn, để nguyên cả hai đang tick:
+<ul><li>Tạo biểu tượng ngoài màn hình Desktop</li><li>Tự đăng bài lúc 8:00 mỗi sáng</li></ul></li>
+<li>Bấm <span class="k">Next</span> → <span class="k">Install</span> → <span class="k">Finish</span>. Phần mềm tự mở.</li></ol>
+<p class="dan">Lần sau mở phần mềm: bấm đúp biểu tượng <b>Nam Hồng Đăng Bài</b> (hình nón trắng trên nền đỏ) ngoài Desktop.</p>
+<div class="ly v"><b>Phần mềm diệt virus chặn file cài?</b>Chọn "Cho phép" / "Allow" cho file NamHong_Setup rồi chạy lại.</div>
+</div>
+</section>
+
+<section id="p2">
+<span class="nhan">Bước 2 · 10 phút</span><h2>Thư mục ảnh trên Google Drive</h2>
+<p class="dan">Nhân viên chụp ảnh bằng điện thoại, tải lên Google Drive. Google Drive trên máy tính tự đồng bộ ảnh về, phần mềm lấy ảnh từ đó.</p>
+<div class="buoc" data-id="d1"><div class="dau"><span class="so">1</span><h3>Cài Google Drive cho máy tính</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Tìm trên Google: <b>Google Drive for desktop</b> → tải và cài.</li>
+<li>Đăng nhập Gmail của xưởng.</li>
+<li>Mở File Explorer (biểu tượng thư mục vàng): bên trái có ổ <b>Google Drive (G:)</b>, bên trong có <b>My Drive</b> (hoặc <b>Drive của tôi</b>).</li></ol>
+</div>
+<div class="buoc" data-id="d2"><div class="dau"><span class="so">2</span><h3>Tạo thư mục ảnh chung</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Vào <b>G: → My Drive</b> → chuột phải chỗ trống → <span class="k">New</span> → <span class="k">Folder</span> → đặt tên <code>AnhMoi</code>.</li>
+<li>Thư mục này dùng khi chưa chia nhân viên. Khi chia nhân viên (Bước 6), phần mềm tự tạo thêm thư mục riêng cho từng người.</li></ol>
+</div>
+</section>
+
+<section id="p3">
+<span class="nhan">Bước 3 · 5 phút</span><h2>Điền thông tin xưởng</h2>
+<div class="buoc" data-id="e1"><div class="dau"><span class="so">1</span><h3>Thẻ Cài đặt trong phần mềm</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Mở phần mềm → bấm thẻ <b>Cài đặt</b> ở trên cùng.</li>
+<li>Điền:
+<ul><li><b>SĐT / Zalo</b>, <b>Địa chỉ</b>: gắn cuối mỗi bài đăng.</li>
+<li><b>Thư mục ảnh chung</b>: bấm <span class="k">Chọn…</span> → chọn <code>G: → My Drive → AnhMoi</code>.</li>
+<li><b>Thư mục kết quả</b>: nơi lưu video, bài viết, nhật ký. Để nguyên hoặc bấm <span class="k">Chọn…</span>, ví dụ <code>D:\NamHong\DaXuLy</code>.</li>
+<li><b>Giờ đăng trong ngày</b>: ví dụ <code>08:45, 11:15, 14:30, 19:45</code>. Mỗi page đăng một giờ khác nhau.</li>
+<li><b>Số ảnh mỗi bài</b>: ví dụ <code>4</code>, hoặc <code>0</code> để đăng tất cả ảnh. <b>Mỗi page lùi bao nhiêu ảnh</b>: mặc định <code>3</code>, nghĩa là page 1 đăng theo đúng thứ tự ảnh, page 2 bắt đầu từ ảnh thứ 4 (3 ảnh đầu dồn về cuối), page 3 từ ảnh thứ 7… nên bài mỗi page có thứ tự ảnh khác nhau. Thứ tự ảnh là thứ tự tên file, thường trùng thứ tự chụp.</li>
+<li><b>Hội nhóm Facebook</b>: mỗi dòng <code>Tên nhóm | link nhóm</code>, dùng cho gói đăng nhóm.</li></ul></li>
+<li>Bấm <span class="k">Lưu cài đặt</span>.</li></ol>
+<p class="dan">Mục <b>Viết bài bằng AI</b> để trống: phần mềm dùng bài mẫu có sẵn. Muốn AI xem ảnh và viết bài thì cần khóa Claude (tốn vài trăm đến vài nghìn đồng mỗi ngày), làm sau cũng được.</p>
+</div>
+</section>
+
+<section id="p4">
+<span class="nhan">Bước 4 · 20 phút, làm 1 lần</span><h2>Tạo ứng dụng Facebook</h2>
+<p class="dan">Facebook chỉ cho phần mềm đăng bài lên page khi có một "ứng dụng" do chính chủ page tạo. Ứng dụng này chỉ dùng cho page của anh, không cần Facebook duyệt. Giao diện Facebook hay đổi tên nút một chút, tìm nút có ý nghĩa gần nhất.</p>
+
+<div class="buoc" data-id="f1"><div class="dau"><span class="so">1</span><h3>Đăng ký nhà phát triển</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Vào <b>developers.facebook.com</b>, đăng nhập bằng tài khoản Facebook <b>đang làm admin các fanpage</b>.</li>
+<li>Bấm <span class="k">Bắt đầu</span> (Get Started) → làm theo các bước: đồng ý điều khoản, xác minh số điện thoại hoặc email.</li>
+<li>Câu hỏi "Vai trò nào mô tả đúng nhất về bạn": chọn <b>Chủ sở hữu/Người sáng lập</b> → <span class="k">Hoàn tất đăng ký</span>.</li></ol>
+</div>
+
+<div class="buoc" data-id="f2"><div class="dau"><span class="so">2</span><h3>Tạo ứng dụng</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Bấm <span class="k">Ứng dụng của tôi</span> → <span class="k">Tạo ứng dụng</span>.</li>
+<li><b>Chi tiết ứng dụng</b>: tên <code>NamHong Dang Bai</code>, email để nguyên → <span class="k">Tiếp</span>.</li>
+<li><b>Trường hợp sử dụng</b>: ở cột <b>Lọc theo</b> bên trái bấm <b>Quản lý nội dung</b> → tick <b>Quản lý mọi thứ trên Trang</b> → <span class="k">Tiếp</span>.</li>
+<li><b>Doanh nghiệp</b>: chọn <b>Tôi chưa muốn kết nối danh mục doanh nghiệp</b> → <span class="k">Tiếp</span>.</li>
+<li><b>Yêu cầu</b>: ghi "Không xác định thấy yêu cầu nào" là bình thường → <span class="k">Tiếp</span>.</li>
+<li><b>Tổng quan</b> → <span class="k">Tạo ứng dụng</span> → nhập lại mật khẩu Facebook nếu được hỏi.</li></ol>
+<div class="ly v"><b>Hiện khung "Xác minh phiên của bạn để tiếp tục"?</b>Do bước Doanh nghiệp đã chọn gắn vào một doanh nghiệp. Bấm <span class="k">Đóng</span> → <span class="k">Trước</span> về bước Doanh nghiệp → chọn "chưa muốn kết nối" → làm tiếp.</div>
+</div>
+
+<div class="buoc" data-id="f3"><div class="dau"><span class="so">3</span><h3>Bật quyền đăng bài</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Ở <b>Bảng điều khiển</b> của ứng dụng, bấm <b>Tùy chỉnh trường hợp sử dụng Quản lý mọi thứ trên Trang</b>.</li>
+<li>Trong danh sách quyền, ở 2 dòng sau bấm <span class="k">+ Thêm</span>:
+<div class="chip"><code>pages_manage_posts</code><code>pages_read_engagement</code></div></li>
+<li>Thấy <code>business_management</code> có nút <span class="k">+ Thêm</span> thì bấm luôn.</li>
+<li>Các dòng đã thêm chuyển thành <b>"Sẵn sàng thử nghiệm"</b> là được. <code>pages_show_list</code> thường có sẵn. <b>Không cần</b> bấm gửi xét duyệt.</li></ol>
+</div>
+
+<div class="buoc" data-id="f4"><div class="dau"><span class="so">4</span><h3>Lấy ID và khóa bí mật</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Ở menu bên trái, bấm <b>Cài đặt ứng dụng</b> (biểu tượng bánh răng) → <b>Thông tin cơ bản</b>.</li>
+<li>Chép <b>ID ứng dụng</b> (một dãy số).</li>
+<li>Ở ô <b>Khóa bí mật của ứng dụng</b>, bấm <span class="k">Hiển thị</span> → nhập mật khẩu Facebook → chép chuỗi hiện ra.</li>
+<li>Mở phần mềm → thẻ <b>Fanpage</b> → <b>Bước 1</b>: dán vào ô <b>ID ứng dụng</b> và ô <b>Khóa bí mật</b> → <span class="k">Lưu</span>.</li></ol>
+<div class="ly d"><b>Giữ bí mật</b>Không chụp màn hình, không gửi qua Zalo hay chat khóa bí mật này. Ai có nó cùng ID là có thể đăng bài lên page của anh. Lỡ lộ: ở trang Thông tin cơ bản bấm <span class="k">Đặt lại</span>, dán khóa mới vào phần mềm, rồi làm lại Bước 5.</div>
+</div>
+</section>
+
+<section id="p5">
+<span class="nhan">Bước 5 · 5 phút</span><h2>Kết nối fanpage</h2>
+<div class="buoc" data-id="g1"><div class="dau"><span class="so">1</span><h3>Lấy mã truy cập</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Trong phần mềm, thẻ <b>Fanpage</b> → bấm <span class="k">Mở trang lấy mã</span>. Trang <b>Trình khám phá API Đồ thị</b> (Graph API Explorer) mở ra.</li>
+<li>Khung bên phải:
+<ul><li><b>Ứng dụng trên Meta</b>: chọn <b>NamHong Dang Bai</b>.</li>
+<li><b>Người dùng hoặc Trang</b>: chọn <b>Lấy mã truy cập người dùng</b>.</li>
+<li><b>Thêm quyền</b>: bấm ô và tick đủ 4 quyền:
+<div class="chip"><code>pages_show_list</code><code>pages_read_engagement</code><code>pages_manage_posts</code><code>business_management</code></div></li></ul></li>
+<li>Bấm nút xanh <span class="k">Generate Access Token</span>. Cửa sổ Facebook hiện ra:
+<ul><li>Bấm <span class="k">Tiếp tục</span>.</li>
+<li>Ở bước chọn Trang: <b>chọn tất cả các Trang</b> (hoặc tick đủ các page muốn đăng) → <span class="k">Tiếp tục</span>.</li>
+<li>Bấm <span class="k">Lưu</span> → <span class="k">OK</span>.</li></ul></li>
+<li>Ô <b>Mã truy cập</b> có chuỗi dài bắt đầu bằng <code>EAA…</code>. Bấm biểu tượng <b>sao chép</b> (hai ô vuông) bên phải ô đó.</li></ol>
+</div>
+<div class="buoc" data-id="g2"><div class="dau"><span class="so">2</span><h3>Dán vào phần mềm</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Quay lại phần mềm, thẻ <b>Fanpage</b> → <b>Bước 2</b>: dán mã vào ô dài → bấm <span class="k">Kết nối</span>.</li>
+<li>Thông báo <b>"Đã kết nối N fanpage"</b>. Quyền này không tự hết hạn.</li>
+<li><b>Bước 3</b> trong thẻ: tick các fanpage đăng chung → <span class="k">Lưu lựa chọn fanpage</span>. Phần này chỉ dùng khi chưa chia nhân viên. Nhiều page thì gõ vào ô <b>Tìm page</b> (không dấu cũng được, ví dụ <code>non bao hiem</code>), lăn chuột để xem hết danh sách.</li></ol>
+<p class="dan">Thiếu page nào: lúc lấy mã chưa chọn page đó. Làm lại bước 1, chọn tất cả các Trang. Đổi mật khẩu Facebook thì cũng phải làm lại.</p>
+</div>
+</section>
+
+<section id="p6">
+<span class="nhan">Bước 6 · 10 phút</span><h2>Chia fanpage cho nhân viên</h2>
+<p class="dan">Mỗi nhân viên có thư mục ảnh riêng và fanpage riêng. Ảnh, video của ai chỉ đăng lên page của người đó, nên nội dung các page khác nhau. Xưởng chỉ một người làm thì bỏ qua bước này.</p>
+<div class="buoc" data-id="h1"><div class="dau"><span class="so">1</span><h3>Thêm nhân viên</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Thẻ <b>Nhân viên</b> → <span class="k">Thêm nhân viên</span>.</li>
+<li><b>Tên nhân viên</b>: ví dụ <code>Lan</code>. Ô <b>Thư mục ảnh</b> tự điền <code>G:/My Drive/AnhMoi_Lan</code>.</li>
+<li>Tick các <b>fanpage giao cho người này</b>. Gõ vào ô <b>Tìm page</b> để lọc nhanh; dòng "Đã chọn x / y page" cho biết đã tick bao nhiêu.</li>
+<li><b>Giờ đăng riêng</b>: để trống dùng giờ chung, hoặc gõ ví dụ <code>09:00, 20:00</code>.</li>
+<li><b>Phong cách viết</b>: chỉ dùng khi bật AI, ví dụ <code>nhắm cửa hàng xe điện</code>.</li>
+<li>Bấm <span class="k">Lưu</span>. Phần mềm tự tạo thư mục ảnh. Làm lại cho người tiếp theo.</li></ol>
+</div>
+<div class="buoc" data-id="h2"><div class="dau"><span class="so">2</span><h3>Cho nhân viên gửi ảnh từ điện thoại</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Trên máy tính mở <b>drive.google.com</b> → chuột phải thư mục <code>AnhMoi_Lan</code> → <span class="k">Chia sẻ</span> → nhập Gmail của Lan → quyền <b>Người chỉnh sửa</b> → <span class="k">Gửi</span>.</li>
+<li>Lan cài app <b>Google Drive</b> trên điện thoại → mục <b>Được chia sẻ với tôi</b> → mở <code>AnhMoi_Lan</code> → gắn dấu sao để lần sau dễ tìm.</li>
+<li>Mỗi ngày chụp xong: mở thư mục → bấm <span class="k">+</span> → <span class="k">Tải lên</span> → chọn ảnh, video.</li></ol>
+<p class="dan"><b>Quan trọng:</b> ảnh, video phải nằm <b>thẳng trong</b> <code>AnhMoi_Lan</code>, không để trong thư mục con. Phần mềm bỏ qua mọi thư mục con (<code>da_dang</code>, <code>clip</code>, <code>video_cu</code>…). Mỗi lần đăng chỉ dùng 1 video; đăng xong ảnh và video tự chuyển vào <code>da_dang</code>.</p>
+<p class="dan"><b>Muốn tự viết bài:</b> nhân viên tạo file <code>noi_dung.txt</code> trong thư mục của mình, gõ nội dung bài. Hôm đó phần mềm đăng đúng bài này, dòng đầu làm chú thích thước phim, không gắn chân bài mặc định (có nhập mục 3 thông tin xưởng thì gắn mục 3).</p>
+</div>
+</section>
+
+<section id="p7">
+<span class="nhan">Bước 7 · 10 phút</span><h2>Chạy thử, đăng thật, tự chạy mỗi sáng</h2>
+<div class="buoc" data-id="i1"><div class="dau"><span class="so">1</span><h3>Chạy thử</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Bỏ vài ảnh nón vào thư mục ảnh (của nhân viên, hoặc AnhMoi).</li>
+<li>Thẻ <b>Trang chính</b> → <span class="k">Chạy thử (không đăng)</span>.</li>
+<li>Ô đen hiện từng việc: số ảnh, ghép video, page nào đăng giờ nào. <b>Không có gì đăng lên Facebook.</b></li>
+<li>Bấm <span class="k">Mở thư mục kết quả</span> xem video <code>reel.mp4</code> và trang <code>goi_dang_nhom_….html</code>.</li></ol>
+</div>
+<div class="buoc" data-id="i2"><div class="dau"><span class="so">2</span><h3>Đăng thật</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Thẻ <b>Trang chính</b>, khung <b>Đăng cho nhân viên</b>: tick những người muốn đăng lần này.</li>
+<li><b>Muốn tự viết bài</b> cho ai: bấm nút <span class="k">✎ Nội dung</span> cạnh tên người đó → điền 3 mục → <span class="k">Lưu</span>:
+<br><b>1. Tiêu đề</b> – dùng chung cho bài viết và video. Bỏ trống thì video lấy dòng đầu của nội dung bài viết.
+<br><b>2. Nội dung</b> – nội dung bài viết (đăng kèm ảnh) và nội dung video. Nội dung video bỏ trống thì video chỉ đăng tiêu đề + thông tin xưởng.
+<br><b>3. Thông tin xưởng gắn cuối bài</b> – dùng chung cho bài viết và video, phần mềm giữ lại cho các lần sau. Nút <span class="k">Chép từ Cài đặt</span> lấy sẵn SĐT, địa chỉ, hashtag để sửa.
+<br>Đã nhập tiêu đề / nội dung thì phần mềm <b>không</b> dùng chân bài mặc định của Cài đặt; chỉ gắn đúng mục 3 (mục 3 trống thì không gắn gì). Bài đã có sẵn số điện thoại của mục 3 thì không gắn lần 2.
+<br>Nút đổi thành <b>"Nội dung: ĐÃ NHẬP"</b>. Bỏ trống thì phần mềm tự viết. Nội dung dùng cho lần đăng tiếp theo (kể cả lần tự chạy buổi sáng), đăng xong tự xóa.</li>
+<li>Khung <b>Đăng gì</b>: <b>Bài viết + video</b> (như cũ), <b>Chỉ bài viết</b> (ảnh + nội dung; không có ảnh mà có nội dung thì đăng bài chữ), hoặc <b>Chỉ video</b> (thước phim). Phần không đăng để nguyên trong thư mục cho lần sau. Lần tự chạy mỗi sáng cũng theo lựa chọn này.</li>
+<li>Khung <b>Thời gian đăng</b>, chọn 1 trong 3:
+<ul><li><b>Theo giờ đã cài</b>: mỗi page đăng một giờ trong danh sách giờ ở thẻ Cài đặt. Giờ nào đã qua thì đăng ngay.</li>
+<li><b>Đăng ngay tất cả bài</b>: lên page liền.</li>
+<li><b>Hẹn giờ</b>: gõ giờ, ví dụ <code>15:30</code>, hoặc nhiều giờ <code>15:30, 20:00</code> (mỗi page một giờ), và ngày dạng <code>25/12/2026</code>. Giờ hẹn phải sau bây giờ ít nhất 15 phút, trong vòng 29 ngày.</li></ul></li>
+<li>Bấm <span class="k">Đăng thật</span> → <span class="k">Yes</span>. Chờ 2–5 phút đến khi ô đen hiện <b>Xong.</b></li>
+<li>Cuối ô đen có mục <b>KẾT QUẢ: LINK CÁC BÀI</b>. Bấm vào link màu xanh để mở bài. Thẻ <b>Nhật ký</b> cũng lưu link: bấm đúp một dòng để mở.</li></ol>
+<div class="ly v"><b>Bài hẹn giờ chưa thấy trên page?</b>Bình thường: Facebook giữ bài hẹn giờ ẩn cho tới đúng giờ, nên bấm link lúc này có thể báo không tìm thấy. Xem trước trong <b>Meta Business Suite → Lịch</b> (Planner) của page đó. Khi máy tự chạy lúc 8:00 mỗi sáng thì luôn theo giờ đã cài, cho mọi nhân viên.</div>
+</div>
+<div class="buoc" data-id="i3"><div class="dau"><span class="so">3</span><h3>Kiểm tra tự chạy mỗi sáng</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Thẻ <b>Hệ thống</b>: dòng <b>Tự chạy hằng ngày</b> phải ghi <b>Đang bật lúc 08:00</b>.</li>
+<li>Muốn đổi giờ: gõ giờ mới → <span class="k">Bật / đổi giờ</span>.</li>
+<li>Máy tính phải <b>đang bật</b> vào giờ đó. Không cần mở cửa sổ phần mềm.</li></ol>
+</div>
+</section>
+
+<section id="p8">
+<span class="nhan">Hằng ngày</span><h2>Việc mỗi ngày</h2>
+<div class="bang"><table>
+<tr><th>Khi nào</th><th>Ai</th><th>Việc</th></tr>
+<tr><td>Tối hoặc trước 8:00</td><td>Từng nhân viên</td><td>Tải ảnh, video mới vào thư mục Drive của mình.</td></tr>
+<tr><td>8:00</td><td>Máy</td><td>Tự làm video, viết bài, hẹn giờ đăng cho từng nhân viên.</td></tr>
+<tr><td>Trong ngày</td><td>Từng nhân viên</td><td>Mở gói đăng nhóm (Trang chính → <span class="k">Mở thư mục kết quả</span> → thư mục tên mình → ngày hôm nay → file <code>goi_dang_nhom</code>), đăng 3–5 hội nhóm bằng tay, mỗi nhóm cách nhau 10–15 phút.</td></tr>
+<tr><td>Mỗi sáng 15 phút</td><td>Người làm hội nhóm</td><td>Thẻ <b>Hội nhóm</b>: xem dòng Việc hôm nay → nhắn lại khách dòng đỏ → <b>Săn nhu cầu</b> với 2–3 từ khóa → làm việc của từng nhóm theo lịch.</td></tr>
+<tr><td>Cuối ngày</td><td>Chủ xưởng</td><td>Thẻ <b>Nhật ký</b> → tick <b>Chỉ hiện dòng LỖI</b>. Không có dòng nào là ổn.</td></tr>
+</table></div>
+</section>
+
+<section id="p8b">
+<span class="nhan">Từ bản 2.2.1</span><h2>Sổ săn khách hội nhóm (thẻ Hội nhóm)</h2>
+<p class="dan">Thẻ <b>Hội nhóm</b> giúp làm hội nhóm Facebook có kế hoạch và đo được kết quả. Phần mềm <b>không tự đăng, không tự nhắn</b> (Facebook khóa nick làm vậy): người tự bấm gửi, phần mềm lo mở đúng trang, viết sẵn chữ, nhắc lịch và đếm số liệu. Dòng <b>Việc hôm nay</b> trên cùng cho biết hôm nay cần làm gì.</p>
+<div class="bang"><table>
+<tr><th>Mục</th><th>Dùng để</th><th>Cách làm</th></tr>
+<tr><td><b>1. Nhóm</b></td><td>Danh sách nhóm, lịch làm quen 7 ngày, chọn nhóm tốt</td><td><b>Lấy nhóm hàng loạt:</b> <span class="k">🔎 Tìm nhóm trên Facebook…</span> → cuộn cho hiện nhóm → bấm nút <b>📋 Lấy nhóm</b> trên thanh dấu trang (cài 1 lần theo <a href="https://trinhnam90it-web.github.io/namhong-dangbai-phat-hanh/lay-nhom.html">trang hướng dẫn này</a>) → tải về file → <span class="k">⇩ Nhập từ file…</span>. Nhóm mới ở trạng thái <b>Chưa vào</b>; xin vào được thì bấm <span class="k">Đã vào nhóm</span>. Hoặc <span class="k">+ Thêm nhóm</span> từng nhóm. <span class="k">+ Thêm nhóm</span> (dán link nhóm, ghi luật nhóm). Cột <b>Việc hôm nay</b> theo lịch: ngày 1–3 chỉ bình luận giúp, ngày 4–5 đăng 1 bài giá trị, ngày 6 trả lời người hỏi, ngày 7 chấm điểm. Làm xong bấm <span class="k">✓ Bình luận</span> / <span class="k">✓ Đăng bài</span>; vài hôm sau bấm <span class="k">Ghi tương tác bài</span>. Đủ ngày thì <span class="k">Chấm điểm giữ / bỏ</span>: giữ 3–5 nhóm ra khách nhiều nhất.</td></tr>
+<tr><td><b>2. Săn nhu cầu</b></td><td>Tìm người đang cần mua, trả lời đúng lúc</td><td>Chọn từ khóa → <span class="k">Tìm trên Facebook</span> (bài mới nhất) hoặc <span class="k">Tìm trong các nhóm đang làm</span>. Gặp bài hỏi mua: chép nội dung bài vào ô Bước 2 → <span class="k">✨ Viết bình luận + tin nhắn</span> (có khóa Claude thì AI viết riêng cho bài đó, không có thì dùng mẫu). Sửa lại cho tự nhiên → <span class="k">Chép</span> → dán vào Facebook. Bình luận trước, nhắn sau. Cuối cùng <span class="k">Lưu khách</span>.</td></tr>
+<tr><td><b>3. Khách</b></td><td>Theo dõi từng khách tới lúc chốt</td><td>Các bước: Đã bình luận → Đã nhắn tin → Có Zalo → Đã gửi mẫu nón → Đã báo giá → Chốt đơn. Dòng <b>đỏ</b> = đến hạn nhắn lại. <span class="k">Ghi liên hệ…</span> ghi lại đã nói gì và hẹn ngày nhắn tiếp. <span class="k">Làm mẫu nón</span> mở công cụ ghép logo (chọn file ở ⚙ Cài đặt) – gửi khách ảnh nón có logo của họ là cách "tặng trước" hiệu quả nhất.</td></tr>
+<tr><td><b>4. Đối tác</b></td><td>Agency, admin nhóm bán hộ</td><td>Ghi chiết khấu giá sỉ cho agency, % hoa hồng cho admin / người giới thiệu. <span class="k">+ Thêm đơn</span> khi họ mang đơn về – hoa hồng tự tính. Mục tiêu 5–10 đối tác đang hợp tác.</td></tr>
+<tr><td><b>5. Báo cáo</b></td><td>Xem tuần này làm được gì</td><td>Số bình luận, bài, tin nhắn, khách mới, chốt, doanh số; nhóm nào ra khách; gợi ý tuần sau. <span class="k">Xuất Excel (CSV)</span> để lưu hoặc gửi.</td></tr>
+</table></div>
+<div class="ly x"><b>Giữ nick an toàn</b>Ở ⚙ Cài đặt ghi các nick / fanpage dùng để nhắn và số tin tối đa mỗi ngày (nên 5–10). Nhắn quá số này phần mềm sẽ cảnh báo. Chỉ nhắn người đã hỏi mua hoặc đã thấy mình bình luận; ưu tiên nhắn fanpage doanh nghiệp; có số Zalo thì chuyển sang Zalo. Dữ liệu tự sao lưu mỗi ngày (giữ 30 bản), nút <span class="k">Mở thư mục sao lưu</span> ở mục Báo cáo.</div>
+</section>
+
+<section id="p9">
+<span class="nhan">Về sau</span><h2>Cập nhật và chuyển máy</h2>
+<div class="ly x"><b>Cập nhật: một nút bấm</b>Có bản mới, mở phần mềm sẽ thấy dải vàng trên cùng <b>"Có phiên bản mới…"</b> → bấm <span class="k">Cập nhật ngay</span>. Phần mềm tự tải, cài đè, tự mở lại. Cài đặt, fanpage, nhân viên giữ nguyên. Tự kiểm tra: thẻ Hệ thống → <span class="k">Kiểm tra bản mới</span>.</div>
+<div class="buoc" data-id="j1"><div class="dau"><span class="so">↻</span><h3>Chuyển sang máy tính khác</h3><label class="tick"><input type="checkbox">Xong</label></div>
+<ol><li>Máy cũ: thẻ <b>Hệ thống</b> → <span class="k">Mở thư mục dữ liệu</span> → chép file <code>config.json</code> vào USB.</li>
+<li>Máy mới: làm Bước 1 và Bước 2 (cài phần mềm, Google Drive).</li>
+<li>Thẻ <b>Cài đặt</b> → <span class="k">Nhập cài đặt từ máy khác (config.json)…</span> → chọn file trong USB.</li>
+<li>Ổ Google Drive máy mới khác chữ G: thì chọn lại thư mục ảnh ở thẻ Cài đặt và thẻ Nhân viên.</li></ol>
+<p class="dan">Không gửi <code>config.json</code> qua Zalo, email hay chat: file có quyền đăng bài lên fanpage.</p>
+</div>
+</section>
+
+<section id="p10">
+<span class="nhan">Khi bị kẹt</span><h2>Lỗi thường gặp</h2>
+<details><summary>Trang chính báo "Không thấy thư mục ảnh"</summary><div><p>Google Drive chưa mở, hoặc thư mục đã đổi tên. Thẻ Cài đặt (hoặc Nhân viên → Sửa) → <span class="k">Chọn…</span> chọn lại thư mục.</p></div></details>
+<details><summary>"Không có ảnh mới"</summary><div><p>Ảnh chưa đồng bộ về máy, chờ vài phút. Ảnh đã đăng được chuyển vào thư mục con <code>da_dang</code>.</p></div></details>
+<details><summary>Kết nối Facebook báo lỗi</summary><div><p>Kiểm tra ID và khóa bí mật ở Bước 1 của thẻ Fanpage. Mã <code>EAA…</code> chỉ dùng được khoảng 1 giờ sau khi tạo: lấy mã mới rồi kết nối ngay.</p></div></details>
+<details><summary>Nhật ký báo "Facebook báo lỗi 190"</summary><div><p>Quyền hết hạn do đổi mật khẩu Facebook hoặc đặt lại khóa bí mật. Làm lại Bước 5.</p></div></details>
+<details><summary>Nhật ký báo "lỗi 200" hoặc "permission"</summary><div><p>Thiếu quyền hoặc lúc lấy mã chưa chọn đủ page. Làm lại Bước 4 mục 3 và Bước 5, chọn tất cả các Trang.</p></div></details>
+<details><summary>Nhân viên "không khớp fanpage nào"</summary><div><p>Page giao cho người đó chưa được kết nối. Làm lại Bước 5, rồi thẻ Nhân viên → Sửa → tick lại page.</p></div></details>
+<details><summary>Sáng nay không tự đăng</summary><div><p>Máy tắt lúc giờ chạy, hoặc lịch chưa bật (xem thẻ Hệ thống). Bấm <span class="k">Đăng thật</span> (chọn "Đăng ngay tất cả bài") ở Trang chính để đăng bù.</p></div></details>
+<details><summary>Không có video thước phim</summary><div><p>Cần ít nhất 2 ảnh, hoặc 1 video tự quay. Bài ảnh vẫn đăng bình thường.</p></div></details>
+<div class="ly v"><b>Gửi lỗi cho Claude</b>Chụp màn hình cửa sổ phần mềm (thẻ Trang chính hoặc Nhật ký), kèm "đang làm Bước mấy". Không chụp phần có khóa bí mật hay mã EAA….</div>
+</section>
+</div>
+
+<script>
+(function(){
+  var KHOA="namhong-camnang-v2", luu={};
+  try{luu=JSON.parse(localStorage.getItem(KHOA)||"{}")}catch(e){}
+  var bs=[].slice.call(document.querySelectorAll(".buoc"));
+  function cn(){var x=bs.filter(function(b){return b.classList.contains("xong")}).length;
+    document.getElementById("dem").textContent=x+"/"+bs.length+" bước";
+    document.getElementById("thanh").style.width=(100*x/bs.length)+"%";}
+  bs.forEach(function(b){var o=b.querySelector(".tick input"),id=b.dataset.id;
+    if(luu[id]){o.checked=true;b.classList.add("xong")}
+    o.addEventListener("change",function(){b.classList.toggle("xong",o.checked);luu[id]=o.checked;
+      try{localStorage.setItem(KHOA,JSON.stringify(luu))}catch(e){}cn();});});
+  cn();
+})();
+</script>
+
+</body>
+</html>

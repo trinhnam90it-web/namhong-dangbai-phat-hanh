@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lấy nhóm Facebook</title>
+<style>
+/* Trang cài nút "Lấy nhóm" (bookmarklet): kéo nút lên thanh dấu trang, mở trang tìm nhóm Facebook, bấm nút -> file CSV */
+:root{--nen:#f5f5f2;--the:#ffffff;--chu:#1b1c1e;--phu:#5d6066;--vien:#e2e1dc;--nhan:#c8102e;--xanh:#1d7a46;--xanh-nhat:#e5f4ea;--vang:#fff4d6;--do:#fbe9ec;--f:"Segoe UI",system-ui,-apple-system,sans-serif;--ma:Consolas,"SFMono-Regular",monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nen:#121315;--the:#1b1d20;--chu:#ecedef;--phu:#a3a7ae;--vien:#2e3136;--nhan:#ff5a6e;--xanh:#5fd08f;--xanh-nhat:#15291e;--vang:#33280f;--do:#3a1a20;color-scheme:dark}}
+:root[data-theme="dark"]{--nen:#121315;--the:#1b1d20;--chu:#ecedef;--phu:#a3a7ae;--vien:#2e3136;--nhan:#ff5a6e;--xanh:#5fd08f;--xanh-nhat:#15291e;--vang:#33280f;--do:#3a1a20;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--chu);font-family:var(--f);font-size:16px;line-height:1.6}
+.vo{max-width:780px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.2;margin:4px 0 8px;text-wrap:balance}
+h2{font-size:21px;margin:0 0 4px}
+p{margin:0}.dan{color:var(--phu);max-width:64ch}
+.nhan{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--nhan)}
+section{margin-top:32px;display:grid;gap:12px}
+.buoc{background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:16px;display:grid;gap:10px}
+.dau{display:flex;gap:12px;align-items:center}
+.so{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--chu);color:var(--the);font-weight:800;font-size:14px}
+ol,ul{margin:0;padding-left:22px;display:grid;gap:5px}li{overflow-wrap:anywhere}
+code{font-family:var(--ma);font-size:14px;background:var(--nen);border:1px solid var(--vien);border-radius:5px;padding:1px 5px;word-break:break-all}
+.k{display:inline-block;border:1px solid var(--vien);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:14px;font-weight:600;background:var(--nen);white-space:nowrap}
+.ly{border-radius:10px;padding:12px 14px;font-size:15px}.ly.v{background:var(--vang)}.ly.x{background:var(--xanh-nhat)}.ly.d{background:var(--do)}
+.ly b:first-child{display:block}
+.keo{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:18px;border:2px dashed var(--nhan);border-radius:12px;background:var(--the)}
+a.nut{display:inline-block;background:var(--nhan);color:#fff;font-weight:800;text-decoration:none;padding:10px 18px;border-radius:99px;font-size:17px;cursor:grab}
+a:focus-visible,button:focus-visible{outline:3px solid var(--nhan);outline-offset:2px}
+.tim{display:flex;gap:8px;flex-wrap:wrap}
+.tim input{flex:1;min-width:200px;font:inherit;padding:8px 12px;border:1px solid var(--vien);border-radius:8px;background:var(--the);color:var(--chu)}
+.tim button{font:inherit;font-weight:700;padding:8px 16px;border-radius:8px;border:1px solid var(--chu);background:var(--chu);color:var(--the);cursor:pointer}
+.chip{display:flex;flex-wrap:wrap;gap:6px}.chip button{font:inherit;font-size:14px;padding:3px 10px;border-radius:99px;border:1px solid var(--vien);background:var(--the);color:var(--chu);cursor:pointer}
+.bang{overflow-x:auto;background:var(--the);border:1px solid var(--vien);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--vien);vertical-align:top}
+th{font-size:13px;color:var(--phu);font-weight:600}tr:last-child td{border-bottom:0}
+footer{margin-top:40px;color:var(--phu);font-size:14px}
+</style>
+</head>
+<body>
+<div class="vo">
+<span class="nhan">Nam Hồng Đăng Bài · Hội nhóm</span>
+<h1>Lấy danh sách nhóm Facebook ra file</h1>
+<p class="dan">Tìm nhóm theo từ khóa trên Facebook, bấm một nút là tất cả nhóm đang hiện trên trang được lưu thành file <code>.csv</code> (tên nhóm, link, số thành viên, công khai / riêng tư, số bài mỗi ngày, mô tả). Sau đó vào phần mềm, thẻ <b>Hội nhóm → 1. Nhóm → Nhập từ file</b>. Không phải chép tay từng nhóm.</p>
+
+<section>
+<div class="buoc">
+<div class="dau"><span class="so">1</span><h2>Cài nút "Lấy nhóm" (làm 1 lần)</h2></div>
+<ol>
+<li>Dùng <b>Chrome</b> hoặc <b>Cốc Cốc / Edge</b> trên máy tính. Bật thanh dấu trang: bấm <span class="k">Ctrl</span> + <span class="k">Shift</span> + <span class="k">B</span>.</li>
+<li><b>Nhấn giữ chuột vào nút đỏ dưới đây, kéo thả lên thanh dấu trang.</b></li>
+</ol>
+<div class="keo"><a class="nut" id="nut" href="#" title="Kéo lên thanh dấu trang">📋 Lấy nhóm</a><span class="dan">← kéo nút này lên thanh dấu trang (đừng bấm vào đây)</span></div>
+<details class="ly v"><summary><b>Không kéo được?</b></summary>
+<ol style="margin-top:8px"><li>Bấm chuột phải lên thanh dấu trang → <b>Thêm trang…</b> (Add page).</li>
+<li>Tên: <code>Lấy nhóm</code>. Ô URL: bấm <button id="chep" type="button">Chép mã nút</button> rồi dán vào.</li></ol></details>
+</div>
+</section>
+
+<section>
+<div class="buoc">
+<div class="dau"><span class="so">2</span><h2>Tìm nhóm trên Facebook</h2></div>
+<p>Gõ từ khóa rồi bấm Tìm (mở trang tìm nhóm của Facebook, cần đăng nhập Facebook trên trình duyệt):</p>
+<form class="tim" id="form"><input id="tu" value="đại lý xe máy" aria-label="Từ khóa tìm nhóm"><button>Tìm nhóm</button></form>
+<div class="chip" id="goi_y"></div>
+<p class="dan">Cuộn xuống vài lần cho Facebook hiện thêm nhóm (khoảng 30–60 nhóm). Không cần cuộn quá nhanh.</p>
+</div>
+</section>
+
+<section>
+<div class="buoc">
+<div class="dau"><span class="so">3</span><h2>Bấm "📋 Lấy nhóm" trên thanh dấu trang</h2></div>
+<p>Trình duyệt tải về file <code>nhom_facebook_&lt;tu_khoa&gt;_&lt;ngày&gt;.csv</code> (thư mục Tải xuống) và báo đã lấy bao nhiêu nhóm. Cuộn thêm rồi bấm lại được file mới chứa tất cả nhóm đang hiện.</p>
+<div class="bang"><table>
+<tr><th>Cột trong file</th><th>Ví dụ</th></tr>
+<tr><td>Tên nhóm</td><td>Hội Đại Lý Xe Máy Miền Nam</td></tr>
+<tr><td>Link</td><td>https://www.facebook.com/groups/123456/</td></tr>
+<tr><td>Thành viên</td><td>45K thành viên</td></tr>
+<tr><td>Quyền riêng tư</td><td>Công khai</td></tr>
+<tr><td>Bài/ngày</td><td>10+ bài viết/ngày</td></tr>
+<tr><td>Mô tả · Từ khóa</td><td>đoạn giới thiệu nhóm · từ khóa đã tìm</td></tr>
+</table></div>
+</div>
+</section>
+
+<section>
+<div class="buoc">
+<div class="dau"><span class="so">4</span><h2>Nhập vào phần mềm</h2></div>
+<ol>
+<li>Mở Nam Hồng Đăng Bài → thẻ <b>Hội nhóm</b> → <b>1. Nhóm</b> → <span class="k">⇩ Nhập từ file…</span> → chọn file vừa tải.</li>
+<li>Phần mềm báo số nhóm mới / trùng, hỏi bỏ qua nhóm ít thành viên. Nhóm đã có thì chỉ cập nhật số thành viên, không bị nhân đôi.</li>
+<li>Nhóm mới có trạng thái <b>Chưa vào</b>. Mở xem từng nhóm, hợp thì xin vào; được duyệt thì chọn nhóm bấm <span class="k">Đã vào nhóm</span> – lịch làm quen 7 ngày bắt đầu từ hôm đó.</li>
+</ol>
+<div class="ly x"><b>File Excel của mình cũng nhập được</b>Chỉ cần có cột <b>Tên nhóm</b> và/hoặc <b>Link</b> (thêm cột Thành viên nếu có). Excel: Lưu thành → <b>CSV UTF-8</b>.</div>
+</div>
+</section>
+
+<section>
+<div class="ly d"><b>Nút này làm gì, có an toàn không?</b>Nút chỉ đọc những gì đang hiện trên màn hình của anh/chị và lưu thành file trên máy. Nó không tự cuộn, không tự bấm tham gia, không gửi dữ liệu đi đâu. Facebook đôi khi đổi giao diện: nếu nút báo "không thấy nhóm nào" trên trang tìm nhóm, chụp màn hình gửi người cài phần mềm để sửa.</div>
+</section>
+
+<footer>Nam Hồng Đăng Bài · <a href="index.html">Cẩm nang</a> · <a href="nguoi-moi.html">Hướng dẫn người mới</a></footer>
+</div>
+
+<script type="text/plain" id="nguon">
+(function(){
+  var q = ''; try { q = new URLSearchParams(location.search).get('q') || ''; } catch (e) {}
+  if (!/facebook\.com/.test(location.hostname)) { alert('Mở trang tìm nhóm trên Facebook rồi bấm lại nút này.'); return; }
+  var BO = /^(feed|discover|joins|create|search|notifications|your_groups|category|requests|invites|membership_requests)$/i;
+  var NUT = /^(tham gia|join|join group|xem nhóm|visit|visit group|truy cập|đã tham gia|joined|xem thêm|see more|chia sẻ|share)$/i;
+  function maNhom(href) { var m = (href || '').match(/facebook\.com\/groups\/([^\/?#]+)/); return m && !BO.test(m[1]) ? m[1] : ''; }
+  function soNhom(el) { var s = {}, a = el.querySelectorAll('a[href*="/groups/"]'); for (var i = 0; i < a.length; i++) { var x = maNhom(a[i].href); if (x) s[x] = 1; } return Object.keys(s).length; }
+  var ds = {}, thuTu = [], links = document.querySelectorAll('a[href*="/groups/"]');
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i], ma = maNhom(a.href); if (!ma) continue;
+    var ten = ((a.innerText || a.getAttribute('aria-label') || '').trim().split('\n')[0] || '').trim();
+    if (NUT.test(ten)) ten = '';
+    var g = ds[ma]; if (!g) { g = ds[ma] = { ma: ma, ten: '', the: null }; thuTu.push(ma); }
+    if (ten && ten.length > g.ten.length && ten.length < 160) g.ten = ten;
+    if (!g.the) {   // khung chứa riêng nhóm này: đi lên tới khi gặp chữ "thành viên", dừng nếu khung chứa nhóm khác
+      var e = a;
+      for (var k = 0; k < 12 && e.parentElement; k++) {
+        var cha = e.parentElement; if (soNhom(cha) > 1) break; e = cha;
+        if (/thành viên|members?\b/i.test(e.innerText || '')) { g.the = e; break; }
+      }
+    }
+  }
+  var hang = [], TV = /([\d.,]+\s*(?:K|N|Tr|M|nghìn|ngàn|triệu)?)\s*(?:thành viên|members?)/i;
+  thuTu.forEach(function (ma) {
+    var g = ds[ma], t = g.the ? (g.the.innerText || '') : '';
+    var dong = t.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    var meta = dong.filter(function (s) { return TV.test(s); })[0] || '';
+    if (!g.ten && !meta) return;   // link nhóm lạc (menu, quảng cáo) không có thông tin nhóm
+    var tv = (meta.match(TV) || ['', ''])[1];
+    var quyen = (t.match(/Công khai|Riêng tư|Public|Private/i) || [''])[0];
+    var bai = (t.match(/[\d.,+]+\s*(?:bài viết|posts?)[^·\n]*/i) || [''])[0].trim();
+    var moTa = dong.filter(function (s) { return s !== g.ten && s !== meta && !NUT.test(s) && !TV.test(s) && s.length > 15; })
+                   .sort(function (x, y) { return y.length - x.length; })[0] || '';
+    hang.push([g.ten || ma, 'https://www.facebook.com/groups/' + ma + '/', tv ? tv + ' thành viên' : '', quyen, bai, moTa.slice(0, 300), q]);
+  });
+  if (!hang.length) { alert('Không thấy nhóm nào trên trang này.\nMở trang tìm nhóm: facebook.com/search/groups/?q=từ khóa, cuộn xuống cho hiện nhóm rồi bấm lại.'); return; }
+  function o(s) { s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  var csv = '﻿' + [['Tên nhóm', 'Link', 'Thành viên', 'Quyền riêng tư', 'Bài/ngày', 'Mô tả', 'Từ khóa']].concat(hang)
+    .map(function (r) { return r.map(o).join(','); }).join('\r\n');
+  var d = new Date(), ngay = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  var ten = 'nhom_facebook_' + (q || 'trang').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) + '_' + ngay + '.csv';
+  var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  var l = document.createElement('a'); l.href = url; l.download = ten; document.body.appendChild(l); l.click();
+  setTimeout(function () { URL.revokeObjectURL(url); l.remove(); }, 4000);
+  alert('Đã lấy ' + hang.length + ' nhóm → file ' + ten + ' (thư mục Tải xuống).\nCuộn xuống thêm rồi bấm lại để lấy nhiều hơn.');
+})();
+</script>
+<script>
+(function () {
+  var src = document.getElementById('nguon').textContent
+    .split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s && s.indexOf('//') !== 0; }).join('\n');
+  var ma = 'javascript:' + encodeURIComponent(src);
+  var nut = document.getElementById('nut');
+  nut.href = ma;
+  nut.addEventListener('click', function (e) { e.preventDefault(); alert('Đừng bấm ở đây: nhấn giữ và KÉO nút này lên thanh dấu trang.'); });
+  document.getElementById('chep').addEventListener('click', function () {
+    var b = this;
+    function xong() { b.textContent = 'Đã chép ✓'; }
+    if (navigator.clipboard) navigator.clipboard.writeText(ma).then(xong, function () { prompt('Chép mã này:', ma); });
+    else prompt('Chép mã này:', ma);
+  });
+  function tim(tu) { window.open('https://www.facebook.com/search/groups/?q=' + encodeURIComponent(tu), '_blank', 'noopener'); }
+  document.getElementById('form').addEventListener('submit', function (e) { e.preventDefault(); var t = document.getElementById('tu').value.trim(); if (t) tim(t); });
+  var goi = ['đại lý xe máy', 'xe máy điện', 'quà tặng doanh nghiệp', 'tổ chức sự kiện', 'khai trương cửa hàng', 'in ấn quảng cáo', 'chủ shop', 'quà tặng khách hàng'];
+  var hop = document.getElementById('goi_y');
+  goi.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { document.getElementById('tu').value = t; tim(t); }; hop.appendChild(b); });
+})();
+</script>
+</body>
+</html>

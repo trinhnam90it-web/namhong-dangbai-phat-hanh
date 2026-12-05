@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bắt đầu với Nam Hồng Đăng Bài</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, cho người mới: rõ, bình tĩnh, từng bước một
+   IDEA tờ hướng dẫn lắp đặt in kèm sản phẩm: một tuyến đường 6 trạm, đi tới đâu đánh dấu tới đó
+   PICTURE dải tuyến 6 trạm ở đầu trang (tự tô đỏ khi tick xong) + bản vẽ cửa sổ phần mềm có số chỉ vị trí nút
+   COLOUR nền trắng, mực than, đỏ Nam Hồng #c8102e dẫn, xanh lá #1f8a4c cho "xong", vàng cảnh báo
+   TYPE Be Vietnam Pro 800 cho tiêu đề, 400/500 cho chữ
+   LAYOUT laptop: tiêu đề trên, tuyến 6 trạm ngang toàn chiều rộng, rồi từng bước một cột chữ + hình bên cạnh; điện thoại: xếp chồng, tuyến 3x2 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#17191c,#ecebe7);--mute:light-dark(#5b6068,#a2a7ae);--line:light-dark(#e2e0dc,#2c3035);--panel:light-dark(#f6f5f2,#1b1e21);--red:#c8102e;--redsoft:light-dark(#fbe9ec,#3a1419);--ok:#1f8a4c;--oksoft:light-dark(#e6f4ec,#13281c);--warn:light-dark(#8a5a00,#f2c25c);--warnsoft:light-dark(#fff5dc,#2e2510);--win:light-dark(#f0f0f0,#2a2d31);--term:#14161a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1140px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:0 0 10px}
+h1 span{color:var(--red)}
+.lead{font-size:17px;color:var(--mute);max-width:62ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink)}
+/* tuyến 6 trạm */
+.route{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:28px}
+.route::before{content:"";position:absolute;left:calc(100%/12);right:calc(100%/12);top:27px;height:8px;border-radius:4px;background:var(--line)}
+.route .fill{position:absolute;left:calc(100%/12);top:27px;height:8px;border-radius:4px;background:var(--red);transition:width .4s}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;text-decoration:none;color:inherit;padding:0 4px}
+.dot{width:62px;height:62px;border-radius:50%;background:var(--bg);border:6px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:22px;color:var(--mute);transition:.3s}
+.stop.done .dot{border-color:var(--red);background:var(--red);color:#fff}
+.stop.now .dot{border-color:var(--red);color:var(--red)}
+.stop b{font-size:15px;line-height:1.25}
+.stop small{font-size:13px;color:var(--mute)}
+.stop:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:8px}
+.prog{margin-top:18px;font-size:14px;color:var(--mute);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.prog button{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+/* bước */
+.step{border-top:1px solid var(--line)}
+.step .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,48px);align-items:start}
+.step.one .wrap{grid-template-columns:minmax(0,1fr)}
+.head{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+.num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;letter-spacing:-.01em;margin:4px 0 2px;font-weight:800}
+.time{font-size:14px;color:var(--mute)}
+ol,ul{padding-left:22px;margin:10px 0}
+li{margin:6px 0}
+.k{display:inline-block;font-weight:700;font-size:14px;padding:1px 9px;border-radius:6px;border:1px solid var(--line);background:var(--panel);white-space:nowrap}
+code{font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+.note{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:15px}
+.note b{display:block;margin-bottom:2px}
+.note.ok{background:var(--oksoft)}.note.ok b{color:var(--ok)}
+.note.warn{background:var(--warnsoft)}.note.warn b{color:var(--warn)}
+.note.stop{background:var(--redsoft)}.note.stop b{color:var(--red)}
+.tick{display:flex;gap:10px;align-items:center;margin-top:14px;min-height:44px;font-weight:700;cursor:pointer;width:max-content;max-width:100%;padding:6px 14px 6px 10px;border-radius:10px;border:2px solid var(--line)}
+.tick input{width:22px;height:22px;accent-color:var(--ok)}
+.tick:has(input:checked){border-color:var(--ok);color:var(--ok)}
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.card h3{margin:0 0 4px;font-size:17px}
+.card .tag{font-size:13px;font-weight:700;color:var(--red)}
+/* bản vẽ cửa sổ phần mềm */
+.win{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--win);font:13px/1.4 "Segoe UI",system-ui,sans-serif;color:var(--ink);box-shadow:0 8px 24px #0002}
+.win .tb{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px}
+.win .tb i{width:14px;height:14px;border-radius:3px;background:var(--red);flex:none}
+.win .tb span{flex:1}
+.win .tabs{display:flex;flex-wrap:wrap;gap:2px;padding:8px 8px 0}
+.win .tabs em{font-style:normal;padding:4px 9px;border:1px solid var(--line);border-bottom:0;border-radius:5px 5px 0 0;background:var(--panel);font-size:12px}
+.win .tabs em.on{background:var(--bg);font-weight:700}
+.win .body{background:var(--bg);margin:0 8px 8px;border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px}
+.grp{border:1px solid var(--line);border-radius:4px;padding:6px 8px;position:relative}
+.grp>u{text-decoration:none;font-size:12px;color:var(--mute);display:block;margin-bottom:3px}
+.opt{display:inline-flex;align-items:center;gap:5px;margin-right:12px;white-space:nowrap}
+.opt::before{content:"";width:11px;height:11px;border:1px solid var(--mute);border-radius:50%;flex:none}
+.opt.box::before{border-radius:2px}
+.opt.on::before{background:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+.opt.box.on::before{background:var(--ok);box-shadow:none;border-color:var(--ok)}
+.wb{display:flex;flex-wrap:wrap;gap:6px}
+.wb s{text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:3px 8px;background:var(--panel);font-size:12px;position:relative}
+.wb s.main{font-weight:700}
+.wb s:has(.pin){padding-right:24px;margin-right:6px}
+.wb .pin{top:-9px;right:-11px}
+.term{background:var(--term);color:#d7dde5;font:12.5px/1.5 Consolas,ui-monospace,monospace;padding:10px;border-radius:4px;overflow-x:auto;white-space:pre;margin:0}
+.term .l{color:#6cb6ff;text-decoration:underline}
+.term .g{color:#7ee2a8}.term .y{color:#f2c25c}
+.pin{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font:800 12px/22px "Be Vietnam Pro",sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+.cap{font-size:13px;color:var(--mute);margin-top:6px}
+.folder{font:14px/1.7 Consolas,ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre;margin:0}
+.folder .r{color:var(--red);font-weight:700}.folder .m{color:var(--mute)}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td:first-child{font-family:Consolas,ui-monospace,monospace;font-size:13.5px;overflow-wrap:anywhere}
+.end{background:var(--red);color:#fff}
+.end h2{color:#fff}
+.end .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px 28px;margin-top:12px}
+.end .cols div{border-top:2px solid #ffffff66;padding-top:10px}
+.end .cols b{display:block;font-size:17px}
+.end a{color:#fff}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:860px){.step .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.route{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.route::before,.route .fill{display:none}.dot{width:52px;height:52px;font-size:19px;border-width:5px}table{font-size:14px}th,td{padding:7px 5px}}
+@media(prefers-reduced-motion:reduce){.route .fill,.dot{transition:none}}
+</style>
+
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Bắt đầu với <span>Nam Hồng Đăng Bài</span></h1>
+  <p class="lead">Dành cho người mới: cài phần mềm, lấy cài đặt, chạy thử rồi đăng bài đầu tiên. Làm lần lượt 6 bước, xong bước nào tick bước đó.</p>
+  <div class="meta"><span>Mất khoảng <b>30 phút</b></span><span>Cần: máy tính <b>Windows 10/11</b>, file cài <b>NamHong_Setup_2.x.x.exe</b>, Gmail của xưởng</span><span>Phiên bản phần mềm: <b>2.2.1</b></span></div>
+  <nav class="route" id="route" aria-label="Các bước"><i class="fill" id="fill"></i></nav>
+  <div class="prog"><span id="progTxt"></span><button type="button" id="reset">Bỏ tick, làm lại từ đầu</button></div>
+</div></header>
+
+<section class="band step" id="b1"><div class="wrap">
+  <div>
+    <div class="head"><div class="num">1</div><div><h2>Cài phần mềm</h2><div class="time">5 phút</div></div></div>
+    <ol>
+      <li>Bấm đúp file <code>NamHong_Setup_2.x.x.exe</code> (anh Nam gửi, hoặc tải ở mục Assets trên trang <b>github.com/trinhnam90it-web/namhong-dangbai-phat-hanh/releases/latest</b>).</li>
+      <li>Windows hiện khung xanh <b>“Windows protected your PC”</b>: bấm <span class="k">More info</span> rồi <span class="k">Run anyway</span>. Windows hỏi vì phần mềm chưa mua chữ ký số; chỉ hỏi lần đầu.</li>
+      <li>Màn hình cài có 2 ô, <b>để nguyên cả hai đang tick</b>: tạo biểu tượng ngoài Desktop, và tự đăng bài lúc 8:00 mỗi sáng.</li>
+      <li>Bấm <span class="k">Next</span> → <span class="k">Install</span> → <span class="k">Finish</span>. Phần mềm tự mở.</li>
+    </ol>
+    <div class="note warn"><b>Phần mềm diệt virus chặn file cài?</b>Chọn “Cho phép” (Allow) cho file NamHong_Setup rồi bấm đúp lại.</div>
+    <label class="tick"><input type="checkbox" data-s="1"> Đã cài xong</label>
+  </div>
+  <div>
+    <div class="win" aria-hidden="true">
+      <div class="tb"><i></i><span>Cài đặt Nam Hồng Đăng Bài</span>— ☐ ✕</div>
+      <div class="body">
+        <div style="font-weight:700">Chọn thêm</div>
+        <div><span class="opt box on">Tạo biểu tượng ngoài Desktop</span></div>
+        <div><span class="opt box on">Tự đăng bài lúc 8:00 mỗi sáng</span></div>
+        <div class="wb" style="justify-content:flex-end;margin-top:8px"><s>Back</s><s class="main">Next<span class="pin">3</span></s><s>Cancel</s></div>
+      </div>
+    </div>
+    <p class="cap">Màn hình cài: để nguyên 2 ô đang tick, bấm Next.</p>
+    <div class="note ok"><b>Lần sau mở phần mềm</b>Bấm đúp biểu tượng <b>Nam Hồng Đăng Bài</b> (nón trắng nền đỏ) ngoài Desktop.</div>
+  </div>
+</div></section>
+
+<section class="band step" id="b2"><div class="wrap">
+  <div>
+    <div class="head"><div class="num">2</div><div><h2>Mở lần đầu, cập nhật bản mới</h2><div class="time">2 phút</div></div></div>
+    <ol>
+      <li>Cửa sổ phần mềm có 6 thẻ: <b>Trang chính, Cài đặt, Fanpage, Nhân viên, Nhật ký, Hệ thống</b>.</li>
+      <li>Nếu trên cùng hiện dải vàng <b>“Có phiên bản mới …”</b>: bấm <span class="k">Cập nhật ngay</span>. Phần mềm tự tải, tự cài, tự mở lại; cài đặt giữ nguyên.</li>
+      <li>Kiểm tra phiên bản: thẻ <b>Hệ thống</b> → dòng <b>Phiên bản đang dùng</b>.</li>
+    </ol>
+    <div class="note ok"><b>Không thấy dải vàng?</b>Là đang dùng bản mới nhất. Muốn chắc thì vào thẻ Hệ thống bấm <span class="k">Kiểm tra bản mới</span>.</div>
+    <label class="tick"><input type="checkbox" data-s="2"> Đã mở được phần mềm, đang ở bản mới nhất</label>
+  </div>
+  <div>
+    <div class="win" aria-hidden="true">
+      <div class="tb"><i></i><span>Nam Hồng Đăng Bài 2.2.1</span>— ☐ ✕</div>
+      <div style="background:var(--warnsoft);padding:6px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1;font-weight:700">Có phiên bản mới 2.2.2 (đang dùng 2.2.1).</span><span class="wb"><s class="main">Cập nhật ngay<span class="pin">2</span></s></span></div>
+      <div class="tabs"><em class="on">Trang chính</em><em>Cài đặt</em><em>Fanpage</em><em>Nhân viên</em><em>Nhật ký</em><em>Hệ thống<span class="pin" style="position:static;display:inline-block;margin-left:4px;width:18px;height:18px;line-height:18px;font-size:11px">3</span></em></div>
+      <div class="body"><span style="color:var(--red)">Nam Hồng Đăng Bài</span><span style="color:var(--mute)">Fanpage đã kết nối: 0 · Tự chạy hằng ngày: 08:00</span></div>
+    </div>
+    <p class="cap">Dải vàng chỉ hiện khi có bản mới.</p>
+  </div>
+</div></section>
+
+<section class="band step one" id="b3"><div class="wrap"><div>
+  <div class="head"><div class="num">3</div><div><h2>Lấy cài đặt: fanpage, nhân viên, giờ đăng</h2><div class="time">5 phút</div></div></div>
+  <p style="margin:0">Phần mềm mới cài chưa biết đăng lên page nào. Chọn 1 trong 2 cách:</p>
+  <div class="path">
+    <div class="card">
+      <div class="tag">Cách A · nên dùng</div>
+      <h3>Chép cài đặt từ máy đang dùng</h3>
+      <ol>
+        <li>Ở <b>máy đang đăng được bài</b>: thẻ <b>Hệ thống</b> → <span class="k">Mở thư mục dữ liệu</span> → chép file <code>config.json</code> vào USB (hoặc Google Drive riêng của mình).</li>
+        <li>Ở <b>máy mới</b>: thẻ <b>Cài đặt</b> → <span class="k">Nhập cài đặt từ máy khác (config.json)…</span> → chọn file vừa chép.</li>
+        <li>Kiểm tra: thẻ <b>Fanpage</b> có danh sách page, thẻ <b>Nhân viên</b> có tên từng người.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="tag">Cách B</div>
+      <h3>Cài từ đầu</h3>
+      <p style="margin:6px 0">Dùng khi chưa có máy nào chạy phần mềm: tạo ứng dụng Facebook, lấy mã, kết nối fanpage, thêm nhân viên. Làm theo <b>Bước 3 đến Bước 6</b> trong cuốn <a href="cam-nang.html">Cẩm nang Nam Hồng Đăng Bài</a>.</p>
+      <p style="margin:6px 0;color:var(--mute);font-size:15px">Khoảng 30 phút, cần tài khoản Facebook quản trị các page.</p>
+    </div>
+  </div>
+  <div class="note stop"><b>Giữ bí mật</b>File <code>config.json</code> chứa chìa khoá đăng bài lên tất cả fanpage. Không gửi vào nhóm Zalo, không đăng lên mạng, không chụp màn hình mã bắt đầu bằng <code>EAA</code>, khoá bí mật ứng dụng hay mã <code>github_pat</code>. Chép xong thì xoá file trong USB.</div>
+  <label class="tick"><input type="checkbox" data-s="3"> Thẻ Fanpage và Nhân viên đã có dữ liệu</label>
+</div></div></section>
+
+<section class="band step" id="b4"><div class="wrap">
+  <div>
+    <div class="head"><div class="num">4</div><div><h2>Ổ Google Drive và thư mục ảnh</h2><div class="time">10 phút</div></div></div>
+    <ol>
+      <li>Tìm trên Google <b>Google Drive for desktop</b>, tải và cài. Đăng nhập <b>đúng Gmail của xưởng</b> (Gmail đang chứa các thư mục AnhMoi_).</li>
+      <li>Mở File Explorer (thư mục vàng): bên trái phải có ổ <b>Google Drive (G:)</b>, trong đó có <b>My Drive</b> và các thư mục <code>AnhMoi_&lt;Tên&gt;</code>.</li>
+      <li>Ổ Drive mang chữ cái khác G:? Thẻ <b>Nhân viên</b> → sửa từng người, chọn lại thư mục ảnh cho đúng.</li>
+    </ol>
+    <div class="note warn"><b>Quy tắc quan trọng nhất</b>Ảnh và video phải nằm <b>thẳng trong</b> thư mục AnhMoi_&lt;Tên&gt;. Để trong thư mục con thì phần mềm không lấy.</div>
+    <label class="tick"><input type="checkbox" data-s="4"> Thấy ổ G: và các thư mục AnhMoi_</label>
+  </div>
+  <div>
+<pre class="folder" aria-label="Sơ đồ thư mục">G:\My Drive\
+  <span class="r">AnhMoi_Lan\</span>
+     01.jpg   02.jpg   03.jpg    <span class="m">← ảnh để ở đây</span>
+     video_2026-12-04_0930.mp4  <span class="m">← video (nếu có)</span>
+     noi_dung.txt               <span class="m">← bài tự viết (nếu có)</span>
+     clip\                      <span class="m">← clip thô, phần mềm bỏ qua</span>
+     da_dang\                   <span class="m">← phần mềm tự cất bài đã đăng</span>
+  <span class="r">AnhMoi_Hung\</span>
+  KhoNhac\                      <span class="m">← nhạc cho tool làm video</span></pre>
+    <p class="cap">Mỗi lần đăng chỉ dùng 1 video. Đăng xong, ảnh và video tự chuyển vào <code>da_dang</code>.</p>
+  </div>
+</div></section>
+
+<section class="band step" id="b5"><div class="wrap">
+  <div>
+    <div class="head"><div class="num">5</div><div><h2>Chạy thử (chưa đăng gì lên Facebook)</h2><div class="time">3 phút</div></div></div>
+    <p style="margin:0">Bỏ vài ảnh vào thư mục AnhMoi_ của mình, rồi ở thẻ <b>Trang chính</b>:</p>
+    <ol>
+      <li><b>Đăng cho nhân viên</b>: tick tên mình.</li>
+      <li><b>Đăng gì</b>: để <b>Bài viết + video</b>.</li>
+      <li><b>Thời gian đăng</b>: chọn <b>Đăng ngay tất cả bài</b>.</li>
+      <li>Bấm <span class="k">Chạy thử (không đăng)</span>. Chờ ô đen hiện chữ <b>Xong.</b></li>
+    </ol>
+    <p style="margin:10px 0 0">Chạy thử chỉ viết bài và ghép video để xem trước: không đăng lên page, không chuyển ảnh đi. Bấm <span class="k">Mở thư mục kết quả</span> để xem bài viết và video vừa làm.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Ô đen báo</th><th>Nghĩa là, cách sửa</th></tr></thead>
+      <tbody>
+        <tr><td>Có 3 ảnh, 0 video mới.</td><td>Đúng. Đã thấy ảnh.</td></tr>
+        <tr><td>Không có ảnh mới trong …</td><td>Thư mục trống, hoặc Drive chưa đồng bộ xong. Chờ vài phút rồi chạy lại.</td></tr>
+        <tr><td>CHÚ Ý: có 3 ảnh nằm trong thư mục con …</td><td>Kéo ảnh ra ngoài, để thẳng trong AnhMoi_&lt;Tên&gt;.</td></tr>
+        <tr><td>Không thấy thư mục ảnh …</td><td>Sai đường dẫn: thẻ Nhân viên → sửa người đó → chọn lại thư mục.</td></tr>
+        <tr><td>Chưa kết nối fanpage nào.</td><td>Chưa làm Bước 3.</td></tr>
+        <tr><td>không khớp fanpage nào</td><td>Thẻ Nhân viên → sửa người đó → tick lại page.</td></tr>
+      </tbody>
+    </table></div>
+    <label class="tick"><input type="checkbox" data-s="5"> Chạy thử ra chữ “Xong.”</label>
+  </div>
+  <div>
+    <div class="win" aria-hidden="true">
+      <div class="tb"><i></i><span>Nam Hồng Đăng Bài 2.2.1</span>— ☐ ✕</div>
+      <div class="tabs"><em class="on">Trang chính</em><em>Cài đặt</em><em>Fanpage</em><em>Nhân viên</em><em>Nhật ký</em><em>Hệ thống</em></div>
+      <div class="body">
+        <div class="grp"><u>Đăng cho nhân viên</u><span class="opt box on">Lan (3 page)</span><span class="opt box">Hung (4 page)</span><span class="pin">1</span></div>
+        <div class="grp"><u>Đăng gì</u><span class="opt on">Bài viết + video</span><span class="opt">Chỉ bài viết</span><span class="opt">Chỉ video</span><span class="pin">2</span></div>
+        <div class="grp"><u>Thời gian đăng</u><span class="opt">Theo giờ đã cài</span><span class="opt on">Đăng ngay tất cả bài</span><span class="opt">Hẹn giờ</span><span class="pin">3</span></div>
+        <div class="wb"><s>Chạy thử (không đăng)<span class="pin">4</span></s><s class="main">Đăng thật</s><s>Mở thư mục kết quả</s></div>
+<pre class="term">===== CHẠY THỬ =====
+Phần mềm đăng bài Nam Hồng - phiên bản 2.2.1
+CHẠY THỬ: ... KHÔNG đăng lên Facebook.
+Loại bài: bài viết + video.
+
+===== Lan =====
+<span class="g">Có 3 ảnh, 0 video mới.</span>
+Đang ghép video từ ảnh...
+  [THỬ bài ảnh] Nón bảo hiểm Nam Hồng: 3 ảnh, ...
+  [THỬ thước phim] Nón bảo hiểm Nam Hồng: đăng ngay
+<span class="g">Xong.</span></pre>
+      </div>
+    </div>
+    <p class="cap">Ví dụ minh hoạ; tên page và số ảnh của bạn sẽ khác.</p>
+  </div>
+</div></section>
+
+<section class="band step" id="b6"><div class="wrap">
+  <div>
+    <div class="head"><div class="num">6</div><div><h2>Đăng thật bài đầu tiên</h2><div class="time">5 phút</div></div></div>
+    <ol>
+      <li>Giữ nguyên lựa chọn như lúc chạy thử, bấm <span class="k">Đăng thật</span>.</li>
+      <li>Bảng hỏi ghi rõ nhân viên, loại bài, thời gian. Đọc lại, bấm <span class="k">Yes</span>.</li>
+      <li>Chờ 2 đến 5 phút tới khi ô đen hiện <b>Xong.</b> Không tắt phần mềm giữa chừng.</li>
+      <li>Phần <b>KẾT QUẢ</b> có link từng bài: <b>bấm link</b> để mở bài trên Facebook, kiểm tra ảnh và nội dung.</li>
+      <li>Mở thư mục AnhMoi_ của mình: ảnh đã chuyển vào <code>da_dang</code>.</li>
+    </ol>
+    <div class="note ok"><b>Bài hẹn giờ nằm ở đâu?</b>Bài hẹn giờ chưa hiện trên page cho tới giờ đăng. Xem trong <b>Meta Business Suite → Lịch</b> (Planner).</div>
+    <div class="note warn"><b>Dòng nào báo LỖI</b>Chụp riêng ô đen gửi anh Nam. Không đăng lại ngay, kẻo trùng bài ở các page đã đăng được.</div>
+    <label class="tick"><input type="checkbox" data-s="6"> Mở link thấy bài trên Facebook</label>
+  </div>
+  <div>
+    <div class="win" aria-hidden="true">
+      <div class="tb"><i></i><span>Nam Hồng Đăng Bài 2.2.1</span>— ☐ ✕</div>
+      <div class="body">
+<pre class="term">===== ĐĂNG THẬT =====
+===== Lan =====
+Có 3 ảnh, 1 video mới.
+  [bài ảnh] Nón bảo hiểm Nam Hồng: OK (đăng ngay)
+  [thước phim] Nón bảo hiểm Nam Hồng: OK (đăng ngay)
+Xong.
+
+========== KẾT QUẢ: LINK CÁC BÀI ==========
+  Lan · Nón bảo hiểm Nam Hồng · bài ảnh · đăng ngay
+    <span class="l">https://www.facebook.com/1234567890_987</span>
+  Lan · Nón bảo hiểm Nam Hồng · thước phim · đăng ngay
+    <span class="l">https://www.facebook.com/reel/1234567890</span></pre>
+      </div>
+    </div>
+    <p class="cap">Bấm vào dòng xanh để mở bài. Ví dụ minh hoạ, link thật sẽ khác.</p>
+  </div>
+</div></section>
+
+<section class="band end"><div class="wrap">
+  <h2 id="doneTitle">Từ ngày mai</h2>
+  <div class="cols">
+    <div><b>Mỗi ngày chỉ cần bỏ ảnh vào thư mục</b>Phần mềm tự đăng lúc 8:00 sáng, không cần mở cửa sổ. Máy tính phải đang bật lúc đó (xem giờ ở thẻ Hệ thống → Tự chạy hằng ngày).</div>
+    <div><b>Muốn tự viết bài</b>Bấm <b>✎ Nội dung</b> cạnh tên mình ở Trang chính, điền tiêu đề, nội dung bài viết, nội dung video, thông tin xưởng rồi Lưu. Đã nhập thì đăng đúng như gõ, không dùng chân bài mặc định. Bỏ trống thì phần mềm tự viết.</div>
+    <div><b>Làm hội nhóm</b>Thẻ <b>Hội nhóm</b>: thêm các nhóm Facebook, mỗi sáng xem dòng "Việc hôm nay", săn bài người đang cần mua, theo dõi khách tới lúc chốt. Xem chi tiết trong Cẩm nang.</div>
+    <div><b>Video đẹp hơn</b>Dùng tool <b>Làm video Reels</b> (file lam-video-v1.2.html, mở bằng Chrome), lưu video thẳng vào thư mục AnhMoi_ của mình.</div>
+    <div><b>Có bản mới</b>Bấm <b>Cập nhật ngay</b> khi dải vàng hiện. Hướng dẫn đầy đủ: <a href="cam-nang.html">Cẩm nang Nam Hồng Đăng Bài</a>.</div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Nam Hồng Đăng Bài 2.2.1 · Hướng dẫn cho người mới · Ô ví dụ màu đen là minh hoạ, tên page và link thật sẽ khác.</div></footer>
+
+<script>
+{
+  const STOPS=[["Cài phần mềm","5 phút"],["Mở, cập nhật","2 phút"],["Lấy cài đặt","5 phút"],["Ổ Drive, thư mục","10 phút"],["Chạy thử","3 phút"],["Đăng thật","5 phút"]];
+  const route=document.getElementById('route');
+  route.insertAdjacentHTML('beforeend',STOPS.map((s,i)=>`<a class="stop" href="#b${i+1}" data-i="${i+1}"><span class="dot">${i+1}</span><b>${s[0]}</b><small>${s[1]}</small></a>`).join(''));
+  const boxes=[...document.querySelectorAll('input[data-s]')];
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem('nh-nguoi-moi')||'{}')||{}}catch(e){}
+  boxes.forEach(b=>{b.checked=!!saved[b.dataset.s];b.addEventListener('change',()=>{saved[b.dataset.s]=b.checked;try{localStorage.setItem('nh-nguoi-moi',JSON.stringify(saved))}catch(e){}show()})});
+  function show(){
+    const done=boxes.filter(b=>b.checked).map(b=>+b.dataset.s);
+    const first=[1,2,3,4,5,6].find(n=>!done.includes(n));
+    document.querySelectorAll('.stop').forEach(a=>{const n=+a.dataset.i;a.classList.toggle('done',done.includes(n));a.classList.toggle('now',n===first)});
+    let last=0;for(let n=1;n<=6;n++){if(done.includes(n))last=n;else break}
+    document.getElementById('fill').style.width=last<=1?'0':`calc((100% - 100%/6) * ${(last-1)/5})`;
+    document.getElementById('progTxt').textContent=done.length===6?'Xong cả 6 bước. Phần mềm đã sẵn sàng.':`Đã xong ${done.length}/6 bước`+(first?` · tiếp theo: bước ${first}, ${STOPS[first-1][0].toLowerCase()}`:'');
+    document.getElementById('doneTitle').textContent=done.length===6?'Xong rồi. Từ ngày mai':'Từ ngày mai';
+  }
+  document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);saved={};try{localStorage.removeItem('nh-nguoi-moi')}catch(e){}show()});
+  show();
+}
+</script>
+
+</body>
+</html>
