@@ -149,5 +149,5 @@ function theTab(ds, lop) {
     if (i === j) khi?.();
   });
   ds.forEach(([ten, p], i) => { thanh.append(el('button', { type: 'button', role: 'tab', onclick: () => mo_(i) }, ten)); p.classList.add('trang'); e.append(p); });
-  return { e, mo: mo_, dau: () => mo_(0) };
+  return { e, thanh, mo: mo_, dau: () => mo_(0) };
 }

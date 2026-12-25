@@ -21,7 +21,7 @@ const UD = {
     this.o_kq = el('div', { class: 'ket-qua', role: 'log', tabindex: '0' });
     this.trang_thai = nho('Sẵn sàng');
     const loai = LOAI_DANG[cfg.loai_dang] ? cfg.loai_dang : 'ca';
-    this.e_chinh = el('section', {}, el('h1', {}, 'Nam Hồng Đăng Bài ', el('span', { class: 'phien-ban' }, `Phiên bản ${PHIEN_BAN}`)), this.tom_tat,
+    this.e_chinh = el('section', {}, this.tom_tat,
       el('fieldset', {}, el('legend', {}, 'Đăng cho nhân viên'), this.ds_nv),
       el('fieldset', {}, el('legend', {}, 'Đăng gì'), hangNut(radio('loai_dang', 'ca', 'Bài viết + video', loai), radio('loai_dang', 'bai', 'Chỉ bài viết (ảnh + nội dung)', loai), radio('loai_dang', 'video', 'Chỉ video (thước phim)', loai), nho('Phần không đăng để nguyên cho lần sau.'))),
       el('fieldset', {}, el('legend', {}, 'Thời gian đăng'), hangNut(lich), hangNut(radio('che_do', 'ngay', 'Đăng ngay tất cả bài', '')),
@@ -361,6 +361,10 @@ const UD = {
     this.noi_dung = new TheNoiDung();
     this.tab = theTab([['Trang chính', chinh, () => this.taiNvChinh()], ['Nội dung', this.noi_dung.e, () => this.noi_dung.lamMoi()], ['Hội nhóm', this.hoi_nhom.e, () => this.hoi_nhom.lamMoi()], ['Cài đặt', this.theCaiDat(), () => this.taiCaiDat()], ['Fanpage', this.theFanpage(), () => this.taiFanpage()],
       ['Nhân viên', this.theNhanVien(), () => this.taiNhanVien()], ['Nhật ký', this.theNhatKy(), () => this.taiNhatKy()], ['Hệ thống', this.theHeThong()]], 'chinh');
+    this.dong_nho = el('p');
+    const ghiNgay = () => { this.dong_nho.textContent = `Phiên bản ${PHIEN_BAN} · Hôm nay ${bayGioChu().slice(0, 10).split('-').reverse().join('/')}`; };
+    ghiNgay(); setInterval(ghiNgay, 60000);
+    document.getElementById('dau').replaceChildren(el('h1', {}, 'Nam Hồng Đăng Bài'), this.dong_nho, this.tab.thanh);
     document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử trước khi đưa lên phần mềm. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);
     this.hoi_nhom.tab.dau();
     this.tab.dau();

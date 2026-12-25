@@ -12,14 +12,16 @@
 *{box-sizing:border-box;-webkit-user-select:text;user-select:text}[hidden]{display:none!important}
 body{margin:0;background:var(--nen);color:var(--chu);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 html{scrollbar-gutter:stable}
-#app{max-width:1700px;margin:auto;padding:10px}
-h1{font-size:23px;color:var(--do);margin:0}h2{font-size:16px;margin:18px 0 6px}h3{margin:0;padding:14px 18px 0;font-size:18px}h4{margin:12px 0 2px}p{margin:6px 0}
+#app{max-width:1264px;margin:auto;padding:12px}
+#dau{position:sticky;top:0;z-index:5;background:#00463c;color:#fff;padding:12px max(12px,calc((100% - 1240px)/2)) 0}#dau p{margin:1px 0 10px;color:#e6f5c8;font-size:13px}
+#dau:empty{display:none}#dau .tab{flex-wrap:nowrap;gap:2px;overflow-x:auto;scrollbar-width:none}#dau .tab button{flex:none;border:0;border-top:3px solid transparent;border-radius:9px 9px 0 0;background:#ffffff14;color:#dfeee9;padding:8px 16px 10px;box-shadow:none}#dau .tab button:hover{background:#ffffff3d;color:#fff}#dau .tab button[aria-selected=true]{background:#e6f5c8;color:#00463c;border-top-color:#f5c518}#dau .tab{counter-reset:so}#dau .tab button::before{counter-increment:so;content:counter(so);opacity:.65;font-weight:500;font-size:12.5px;margin-right:7px}#dau :focus-visible{outline-color:#7cc4ff;outline-offset:-3px}
+h1{font-size:21px;line-height:1.2;margin:0}h2{font-size:16px;margin:18px 0 6px}h3{margin:0;padding:14px 18px 0;font-size:18px}h4{margin:12px 0 2px}p{margin:6px 0}
 .nho{color:var(--nho);font-size:13.5px}.xuong-dong{white-space:pre-wrap;overflow-wrap:anywhere}.canh-bao{color:var(--do);font-weight:600}
 .tab{display:flex;flex-wrap:wrap;gap:3px}
 .tab button{border:1px solid var(--vien);border-bottom:0;border-radius:7px 7px 0 0;background:#e6e8ec;padding:9px 15px;font-weight:600}
 .tab button[aria-selected=true]{background:var(--mat);color:var(--do);box-shadow:inset 0 3px 0 var(--do)}
 .tab.phu button{padding:6px 12px}
-.trang{background:var(--mat);border:1px solid var(--vien);padding:16px;border-radius:0 7px 7px 7px}
+.trang{background:var(--mat);border:1px solid var(--vien);padding:16px;border-radius:0 7px 7px 7px}#app>.khoi-tab>.trang{border-radius:7px}
 .khoi-tab .khoi-tab{margin-top:10px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:1px solid #b9bec6;background:#fbfbfc;border-radius:6px;padding:6px 12px;cursor:pointer}
@@ -55,14 +57,15 @@ dialog{border:0;border-radius:10px;padding:0;box-shadow:0 12px 44px #0005;max-he
 .than{padding:8px 18px;overflow:auto}.chan{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid #eceef1}
 .an-file{position:fixed;left:-999px}
 .noi-dung{padding:10px}.noi-dung .trang{padding:8px 10px}.cong-cu{display:block;width:100%;height:max(620px,calc(100vh - 215px));border:1px solid var(--vien);border-radius:7px;margin-top:8px}
-.phien-ban{font-size:14px;font-weight:600;color:var(--nho);white-space:nowrap}.nguon .hang{margin:3px 0 0}.ten-nguon{overflow-wrap:anywhere}
+.nguon .hang{margin:3px 0 0}.ten-nguon{overflow-wrap:anywhere}
 .ds-khung{margin:0 0 4px}.khung-nv{display:inline-flex;border:1px solid var(--vien);border-radius:6px;overflow:hidden}.khung-nv button{border:0;border-radius:0;font-weight:600}.khung-nv.dang button{background:var(--do);color:#fff}.khung-nv.dang .nho-nut{padding:6px 9px;border-left:1px solid #ffffff55}.tien-do:not(:empty){font-weight:400;font-size:13px;margin-left:4px}
 .hop-khung{position:relative;height:max(620px,calc(100vh - 260px));margin-top:8px}.hop-khung .cong-cu{position:absolute;inset:0;height:100%;margin:0;opacity:0;pointer-events:none;visibility:hidden}.hop-khung .cong-cu.dang{opacity:1;pointer-events:auto;visibility:visible;z-index:1}
 .luoi-anh{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.o-anh>button{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;overflow:hidden;border:3px solid transparent;background:#e4e6ea}.o-anh.co>button{border-color:var(--do)}.o-anh :is(canvas,video){width:100%;height:100%;object-fit:cover;display:block}.o-anh i{position:absolute;top:6px;right:6px;min-width:26px;height:26px;border-radius:13px;border:2px solid #fff;background:#0006;color:#fff;font:700 14px/22px sans-serif}.o-anh.co i{background:var(--do)}.o-anh .hang button{padding:2px 7px;font-size:13px;white-space:nowrap}.ten-anh{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.xem-to{display:block;max-width:100%;max-height:70vh;margin:auto}
-@media(max-width:760px){#app{padding:6px}.trang{padding:10px}.tab button{padding:8px 10px;font-size:14px}.luoi{grid-template-columns:1fr;gap:3px}.luoi>label{padding-top:8px}.san,.hai-cot{grid-template-columns:1fr}.luoi-nv{grid-template-columns:1fr}.ds-page{grid-template-columns:1fr}.cach{display:none}.ket-qua{height:320px}}
+@media(max-width:760px){#app{padding:6px}#dau .tab button{padding:8px 11px 9px}.trang{padding:10px}.tab button{padding:8px 10px;font-size:14px}.luoi{grid-template-columns:1fr;gap:3px}.luoi>label{padding-top:8px}.san,.hai-cot{grid-template-columns:1fr}.luoi-nv{grid-template-columns:1fr}.ds-page{grid-template-columns:1fr}.cach{display:none}.ket-qua{height:320px}}
 </style>
 </head>
 <body>
+<header id="dau"></header>
 <main id="app">Đang mở phần mềm…</main>
 <script type="application/json" id="config-mau">{
   "graph_version": "v27.0",
@@ -2079,7 +2082,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 </script>
 <script>'use strict';
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.2.5';                        // mỗi lần sửa tăng số cuối: 2.2.5, 2.2.6…
+const PHIEN_BAN = '2.2.6';                        // mỗi lần sửa tăng số cuối: 2.2.5, 2.2.6…
 const LA_DEMO = true;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
 const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom
@@ -3057,7 +3060,7 @@ function theTab(ds, lop) {
     if (i === j) khi?.();
   });
   ds.forEach(([ten, p], i) => { thanh.append(el('button', { type: 'button', role: 'tab', onclick: () => mo_(i) }, ten)); p.classList.add('trang'); e.append(p); });
-  return { e, mo: mo_, dau: () => mo_(0) };
+  return { e, thanh, mo: mo_, dau: () => mo_(0) };
 }
 
 /* Sổ Săn Khách Hội Nhóm – dữ liệu và tính toán, chuyển từ hoi_nhom.py 2.2.1.
@@ -4183,7 +4186,7 @@ const UD = {
     this.o_kq = el('div', { class: 'ket-qua', role: 'log', tabindex: '0' });
     this.trang_thai = nho('Sẵn sàng');
     const loai = LOAI_DANG[cfg.loai_dang] ? cfg.loai_dang : 'ca';
-    this.e_chinh = el('section', {}, el('h1', {}, 'Nam Hồng Đăng Bài ', el('span', { class: 'phien-ban' }, `Phiên bản ${PHIEN_BAN}`)), this.tom_tat,
+    this.e_chinh = el('section', {}, this.tom_tat,
       el('fieldset', {}, el('legend', {}, 'Đăng cho nhân viên'), this.ds_nv),
       el('fieldset', {}, el('legend', {}, 'Đăng gì'), hangNut(radio('loai_dang', 'ca', 'Bài viết + video', loai), radio('loai_dang', 'bai', 'Chỉ bài viết (ảnh + nội dung)', loai), radio('loai_dang', 'video', 'Chỉ video (thước phim)', loai), nho('Phần không đăng để nguyên cho lần sau.'))),
       el('fieldset', {}, el('legend', {}, 'Thời gian đăng'), hangNut(lich), hangNut(radio('che_do', 'ngay', 'Đăng ngay tất cả bài', '')),
@@ -4523,6 +4526,10 @@ const UD = {
     this.noi_dung = new TheNoiDung();
     this.tab = theTab([['Trang chính', chinh, () => this.taiNvChinh()], ['Nội dung', this.noi_dung.e, () => this.noi_dung.lamMoi()], ['Hội nhóm', this.hoi_nhom.e, () => this.hoi_nhom.lamMoi()], ['Cài đặt', this.theCaiDat(), () => this.taiCaiDat()], ['Fanpage', this.theFanpage(), () => this.taiFanpage()],
       ['Nhân viên', this.theNhanVien(), () => this.taiNhanVien()], ['Nhật ký', this.theNhatKy(), () => this.taiNhatKy()], ['Hệ thống', this.theHeThong()]], 'chinh');
+    this.dong_nho = el('p');
+    const ghiNgay = () => { this.dong_nho.textContent = `Phiên bản ${PHIEN_BAN} · Hôm nay ${bayGioChu().slice(0, 10).split('-').reverse().join('/')}`; };
+    ghiNgay(); setInterval(ghiNgay, 60000);
+    document.getElementById('dau').replaceChildren(el('h1', {}, 'Nam Hồng Đăng Bài'), this.dong_nho, this.tab.thanh);
     document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử trước khi đưa lên phần mềm. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);
     this.hoi_nhom.tab.dau();
     this.tab.dau();
