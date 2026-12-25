@@ -7,28 +7,30 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob: data:; font-src data:; connect-src 'self' blob: data: https://graph.facebook.com https://graph-video.facebook.com https://rupload.facebook.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; frame-src 'self'">
 <title>Nam Hồng Đăng Bài</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c8102e'/><text x='16' y='22' font-size='16' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'>NH</text></svg>">
-<style>:root{--do:#c8102e;--chu:#1f2328;--nho:#5d6066;--vien:#d4d7dc;--nen:#f3f4f6;--mat:#fff;color-scheme:light}
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2300463c'/><text x='16' y='22' font-size='16' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'>NH</text></svg>">
+<style>:root{--chinh:#00463c;--do:#b3261e;--chu:#13201d;--nho:#56655f;--vien:#d3dcd9;--nen:#f1f5f3;--mat:#fff;color-scheme:light}
 *{box-sizing:border-box;-webkit-user-select:text;user-select:text}[hidden]{display:none!important}
 body{margin:0;background:var(--nen);color:var(--chu);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 html{scrollbar-gutter:stable}
-#app{max-width:1700px;margin:auto;padding:10px}
-h1{font-size:23px;color:var(--do);margin:0}h2{font-size:16px;margin:18px 0 6px}h3{margin:0;padding:14px 18px 0;font-size:18px}h4{margin:12px 0 2px}p{margin:6px 0}
+#app{max-width:1264px;margin:auto;padding:12px}
+#dau{position:sticky;top:0;z-index:5;background:var(--chinh);color:#fff;padding:12px max(12px,calc((100% - 1240px)/2)) 0}#dau p{margin:1px 0 10px;color:#e6f5c8;font-size:13px}
+#dau:empty{display:none}#dau .tab{flex-wrap:nowrap;gap:2px;overflow-x:auto;scrollbar-width:none}#dau .tab button{flex:none;border:0;border-top:3px solid transparent;border-radius:9px 9px 0 0;background:#ffffff14;color:#dfeee9;padding:8px 16px 10px;box-shadow:none}#dau .tab button:hover{background:#ffffff3d;color:#fff}#dau .tab button[aria-selected=true]{background:#e6f5c8;color:var(--chinh);border-top-color:#f5c518}#dau .tab{counter-reset:so}#dau .tab button::before{counter-increment:so;content:counter(so);opacity:.65;font-weight:500;font-size:12.5px;margin-right:7px}#dau :focus-visible{outline-color:#7cc4ff;outline-offset:-3px}
+h1{font-size:21px;line-height:1.2;margin:0}h2{font-size:16px;margin:18px 0 6px}h3{margin:0;padding:14px 18px 0;font-size:18px}h4{margin:12px 0 2px}p{margin:6px 0}
 .nho{color:var(--nho);font-size:13.5px}.xuong-dong{white-space:pre-wrap;overflow-wrap:anywhere}.canh-bao{color:var(--do);font-weight:600}
 .tab{display:flex;flex-wrap:wrap;gap:3px}
-.tab button{border:1px solid var(--vien);border-bottom:0;border-radius:7px 7px 0 0;background:#e6e8ec;padding:9px 15px;font-weight:600}
-.tab button[aria-selected=true]{background:var(--mat);color:var(--do);box-shadow:inset 0 3px 0 var(--do)}
+.tab button{border:1px solid var(--vien);border-bottom:0;border-radius:7px 7px 0 0;background:#e2eae7;padding:9px 15px;font-weight:600}
+.tab button[aria-selected=true]{background:var(--mat);color:var(--chinh);box-shadow:inset 0 3px 0 var(--chinh)}
 .tab.phu button{padding:6px 12px}
-.trang{background:var(--mat);border:1px solid var(--vien);padding:16px;border-radius:0 7px 7px 7px}
+.trang{background:var(--mat);border:1px solid var(--vien);padding:16px;border-radius:0 7px 7px 7px}#app>.khoi-tab>.trang{border-radius:7px}
 .khoi-tab .khoi-tab{margin-top:10px}
 button,input,select,textarea{font:inherit;color:inherit}
-button{border:1px solid #b9bec6;background:#fbfbfc;border-radius:6px;padding:6px 12px;cursor:pointer}
-button:hover{background:#eef0f3}button:disabled{opacity:.55;cursor:default}
-button.chinh{background:var(--do);border-color:var(--do);color:#fff;font-weight:600}button.chinh:hover{background:#a50d26}
+button{border:1px solid #b3c0bb;background:#fbfbfc;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{background:#edf3f0}button:disabled{opacity:.55;cursor:default}
+button.chinh{background:var(--chinh);border-color:var(--chinh);color:#fff;font-weight:600}button.chinh:hover{background:#0b5e51}
 button.rong{width:100%;margin-top:6px}
-:focus-visible{outline:2px solid #1a66d6;outline-offset:1px}
-input:not([type=checkbox],[type=radio]),select,textarea{border:1px solid #b9bec6;border-radius:6px;padding:6px 9px;background:#fff;width:100%;min-width:0}
-input[type=checkbox],input[type=radio]{width:17px;height:17px;margin:0;accent-color:var(--do);flex:none}
+:focus-visible{outline:2px solid #0b7a5c;outline-offset:1px}
+input:not([type=checkbox],[type=radio]),select,textarea{border:1px solid #b3c0bb;border-radius:6px;padding:6px 9px;background:#fff;width:100%;min-width:0}
+input[type=checkbox],input[type=radio]{width:17px;height:17px;margin:0;accent-color:var(--chinh);flex:none}
 textarea{resize:vertical}
 label{display:inline-flex;gap:7px;align-items:center}label.o{display:block;flex:1}label.o input,label.o select,label.o textarea{margin-top:2px}
 fieldset{border:1px solid var(--vien);border-radius:7px;margin:10px 0;padding:8px 12px 10px;min-width:0}legend{font-weight:600;padding:0 5px;font-size:14px}
@@ -43,8 +45,8 @@ fieldset{border:1px solid var(--vien);border-radius:7px;margin:10px 0;padding:8p
 .ket-qua{background:#14161a;color:#d7dde5;font:13.5px/1.5 Consolas,ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:7px;padding:11px;height:max(240px,calc(100vh - 610px));overflow:auto;margin-top:10px}.ket-qua a{color:#6cb6ff}
 .bang{overflow:auto;max-height:46vh;min-height:130px;border:1px solid var(--vien);border-radius:6px}
 .bang table{border-collapse:collapse;table-layout:fixed;width:100%;min-width:860px;font-size:14px}
-.bang th{position:sticky;top:0;background:#eceef1;text-align:left;font-weight:600}.bang th,.bang td{padding:6px 8px;border-bottom:1px solid #e8eaed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bang tbody tr{cursor:default}.bang tbody tr:hover{background:#f5f7fa}.bang .dang-chon,.bang .dang-chon:hover{background:#d6e6fb}
+.bang th{position:sticky;top:0;background:#e8efec;text-align:left;font-weight:600}.bang th,.bang td{padding:6px 8px;border-bottom:1px solid #e6ecea;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bang tbody tr{cursor:default}.bang tbody tr:hover{background:#f3f8f5}.bang .dang-chon,.bang .dang-chon:hover{background:#e6f5c8}
 .do td{color:#b02a1c}.xanh td{color:#1e7d32}.mo td{color:#73777f}.cho td{color:#2f5f9e}
 .ds-page{display:grid;grid-template-columns:repeat(var(--cot),1fr);gap:5px 18px;max-height:260px;overflow:auto;border:1px solid var(--vien);border-radius:6px;padding:9px}
 .lich-su{border:1px solid var(--vien);background:#f7f7f8;border-radius:6px;padding:8px;margin-top:8px;min-height:90px;max-height:170px;overflow:auto;font-size:13.5px}
@@ -52,14 +54,18 @@ fieldset{border:1px solid var(--vien);border-radius:7px;margin:10px 0;padding:8p
 .ban-moi{display:flex;gap:10px;align-items:center;background:#fff4d6;border:1px solid #ecd58f;border-radius:7px;padding:7px 12px;margin-bottom:9px}
 .xem-anh{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.xem-anh img{width:96px;height:96px;object-fit:cover;border-radius:5px;background:#ddd}
 dialog{border:0;border-radius:10px;padding:0;box-shadow:0 12px 44px #0005;max-height:calc(100vh - 24px);color:inherit}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0006}
-.than{padding:8px 18px;overflow:auto}.chan{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid #eceef1}
+.than{padding:8px 18px;overflow:auto}.chan{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid #e8efec}
 .an-file{position:fixed;left:-999px}
-.noi-dung{padding:10px}.noi-dung .trang{padding:8px 10px}.cong-cu{display:block;width:100%;height:max(620px,calc(100vh - 215px));border:1px solid var(--vien);border-radius:7px;margin-top:8px}
-.phien-ban{font-size:14px;font-weight:600;color:var(--nho);white-space:nowrap}.nguon .hang{margin:3px 0 0}.ten-nguon{overflow-wrap:anywhere}
-@media(max-width:760px){#app{padding:6px}.trang{padding:10px}.tab button{padding:8px 10px;font-size:14px}.luoi{grid-template-columns:1fr;gap:3px}.luoi>label{padding-top:8px}.san,.hai-cot{grid-template-columns:1fr}.luoi-nv{grid-template-columns:1fr}.ds-page{grid-template-columns:1fr}.cach{display:none}.ket-qua{height:320px}}
+.noi-dung{padding:10px;position:relative}.dong-bo{position:absolute;right:10px;top:10px;margin:0;max-width:calc(100% - 260px);flex-wrap:nowrap}.dong-bo button{padding:4px 10px;font-size:13.5px;white-space:nowrap}.noi-dung .trang{padding:8px 10px}.cong-cu{display:block;width:100%;height:max(620px,calc(100vh - 215px));border:1px solid var(--vien);border-radius:7px;margin-top:8px}
+.nguon .hang{margin:3px 0 0}.ten-nguon{overflow-wrap:anywhere}
+.ds-khung{margin:0 0 4px}.khung-nv{display:inline-flex;border:1px solid var(--vien);border-radius:6px;overflow:hidden}.khung-nv button{border:0;border-radius:0;font-weight:600}.khung-nv.dang button{background:var(--chinh);color:#fff}.khung-nv.dang .nho-nut{padding:6px 9px;border-left:1px solid #ffffff55}.tien-do:not(:empty){font-weight:400;font-size:13px;margin-left:4px}
+.hop-khung{position:relative;height:max(620px,calc(100vh - 260px));margin-top:8px}.hop-khung .cong-cu{position:absolute;inset:0;height:100%;margin:0;opacity:0;pointer-events:none;visibility:hidden}.hop-khung .cong-cu.dang{opacity:1;pointer-events:auto;visibility:visible;z-index:1}
+.luoi-anh{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}.o-anh>button{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;overflow:hidden;border:3px solid transparent;background:#e4e6ea}.o-anh.co>button{border-color:var(--chinh)}.o-anh :is(canvas,video){width:100%;height:100%;object-fit:cover;display:block}.o-anh i{position:absolute;top:6px;right:6px;min-width:26px;height:26px;border-radius:13px;border:2px solid #fff;background:#0006;color:#fff;font:700 14px/22px sans-serif}.o-anh.co i{background:var(--chinh)}.o-anh .hang button{padding:2px 7px;font-size:13px;white-space:nowrap}.ten-anh{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.xem-to{display:block;max-width:100%;max-height:70vh;margin:auto}
+@media(max-width:760px){.dong-bo{position:static;max-width:none;margin-bottom:6px;flex-wrap:wrap}#app{padding:6px}#dau .tab button{padding:8px 11px 9px}.trang{padding:10px}.tab button{padding:8px 10px;font-size:14px}.luoi{grid-template-columns:1fr;gap:3px}.luoi>label{padding-top:8px}.san,.hai-cot{grid-template-columns:1fr}.luoi-nv{grid-template-columns:1fr}.ds-page{grid-template-columns:1fr}.cach{display:none}.ket-qua{height:320px}}
 </style>
 </head>
 <body>
+<header id="dau"></header>
 <main id="app">Đang mở phần mềm…</main>
 <script type="application/json" id="config-mau">{
   "graph_version": "v27.0",
@@ -2076,7 +2082,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 </script>
 <script>'use strict';
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.2.4';                        // mỗi lần sửa tăng số cuối: 2.2.5, 2.2.6…
+const PHIEN_BAN = '2.2.7';                        // mỗi lần sửa tăng số cuối: 2.2.5, 2.2.6…
 const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
 const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom
@@ -3054,7 +3060,7 @@ function theTab(ds, lop) {
     if (i === j) khi?.();
   });
   ds.forEach(([ten, p], i) => { thanh.append(el('button', { type: 'button', role: 'tab', onclick: () => mo_(i) }, ten)); p.classList.add('trang'); e.append(p); });
-  return { e, mo: mo_, dau: () => mo_(0) };
+  return { e, thanh, mo: mo_, dau: () => mo_(0) };
 }
 
 /* Sổ Săn Khách Hội Nhóm – dữ liệu và tính toán, chuyển từ hoi_nhom.py 2.2.1.
@@ -3863,15 +3869,233 @@ class TheHoiNhom {
   }
 }
 
+/* Dùng chung cài đặt Chèn logo, Làm video giữa các máy, qua một thư mục nằm trong "Thư mục gốc" (Google Drive).
+   Mỗi máy chỉ ghi file của chính nó (<mã máy>.json) và đọc file của mọi máy, nên Drive chép chậm cũng không ghi đè nhau.
+   Mỗi mục kèm số lần sửa của từng máy (vv). Bản nào đã biết hết các lần sửa của bản kia thì dùng bản đó;
+   hai máy cùng sửa mà chưa thấy bản của nhau thì hỏi, không tự chọn theo giờ.
+   Chỉ các mục liệt kê trong gomMay() được ghi ra file. KHÔNG BAO GIỜ đưa config (mã Facebook, khóa bí mật, khóa Claude) vào đây. */
+const TM_CAI_DAT = LA_DEMO ? 'NamHong_CaiDat_demo' : 'NamHong_CaiDat';   // bản demo dùng thư mục riêng
+const DAU_LS = LA_DEMO ? 'demo:' : '';            // demo ghi cài đặt công cụ vào chỗ riêng, chưa có thì đọc của bản chính
+const docLS = k => localStorage.getItem(DAU_LS + k) ?? (DAU_LS ? localStorage.getItem(k) : null);
+const MUC_LOGO = ['wm-settings', 'wm-logo', 'wm-logo-id'], MUC_VIDEO = ['vd-settings', 'vd-logo', 'vd-nv', 'vd-mau', 'vd-emp', 'vd-emp-cu'];
+const MUC_JSON = /(^|\|)(wm-settings|vd-settings|vd-nv|vd-mau)$/;
+
+const xepKhoa = v => Array.isArray(v) ? v.map(xepKhoa) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, xepKhoa(v[k])])) : v;
+/** Đưa giá trị về một dạng để so sánh; bỏ phần tự đổi mỗi ngày hoặc theo bài nhạc, vì đó không phải anh sửa. */
+function chuanMuc(k, v) {
+  if (!v || !MUC_JSON.test(k)) return v;
+  try {
+    const o = JSON.parse(v);
+    if (k.endsWith('vd-settings')) { delete o.mStart; if (o.autoKieu !== false) { delete o.secPer; delete o.trans; } }
+    return JSON.stringify(xepKhoa(o));
+  } catch (e) { return v; }
+}
+function dauVan(v) {
+  if (v === undefined) return 'chua co';
+  let a = 5381, b = 52711;
+  for (let i = 0; i < (v || '').length; i++) { const c = v.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) + c | 0; }
+  return v === null ? 'xoa' : `${v.length}.${a >>> 0}.${b >>> 0}`;
+}
+
+const troiHon = (a, b) => Object.keys(b || {}).every(m => (a?.[m] || 0) >= b[m]);   // a đã gồm mọi lần sửa của b
+const gopVv = (a, b) => { const c = { ...a }; for (const m in b) c[m] = Math.max(c[m] || 0, b[m]); return c; };
+
+/** Hai kho nhỏ của công cụ: thư viện logo và logo riêng từng người. */
+function moKho(ten, bang, khoa) {
+  return new Promise((ok, hong) => {
+    const r = indexedDB.open(ten, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(bang, khoa);
+    r.onsuccess = () => ok(r.result); r.onerror = () => hong(r.error);
+  });
+}
+async function trongKho([ten, bang, khoa], che_do, viec) {
+  const d = await moKho(ten, bang, khoa);
+  try {
+    return await new Promise((ok, hong) => { const t = d.transaction(bang, che_do), r = viec(t.objectStore(bang)); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => hong(t.error); });
+  } finally { d.close(); }
+}
+const KHO_LOGO = ['namhong-icons', 'icons', { keyPath: 'id' }], khoKhung = id => ['namhong-video' + (id ? '-' + id : ''), 'kv', undefined];
+
+class DongBo {
+  constructor(nd) {
+    this.nd = nd;                                     // TheNoiDung
+    this.chu = nho(); this.nut = nut('Đồng bộ ngay', () => this.chay(true));
+    this.e = el('div', { class: 'hang dong-bo' }, this.chu, this.nut);
+    addEventListener('storage', e => { if (e.key?.startsWith(DAU_LS) && /^(wm|vd|e:)/.test(e.key.slice(DAU_LS.length))) this.hen(); });   // công cụ vừa lưu cài đặt
+    document.addEventListener('visibilitychange', () => { if (this.da_chay) this.chay(false); });
+  }
+  hen() { clearTimeout(this.cho); this.cho = setTimeout(() => this.chay(false), 2500); }
+  bao(s) { this.chu.textContent = s; }
+
+  /** hoi = true khi anh vừa bấm: được phép hiện hộp hỏi. Chạy ngầm thì chỉ báo chữ. */
+  async chay(hoi) {
+    if (this.dang) { this.lai = true; return this.dang; }
+    clearTimeout(this.cho);
+    this.dang = this.lam(hoi).catch(e => { console.warn(e); this.bao('Chưa đồng bộ được: ' + (e.message || e)); });
+    await this.dang;
+    this.dang = null;
+    if (this.lai) { this.lai = false; this.hen(); }
+  }
+  async lam(hoi) {
+    const goc = await kv.doc('goc');
+    if (!goc) return this.bao('Chọn Thư mục gốc ở thẻ Cài đặt để dùng chung cài đặt hai máy');
+    if (goc.queryPermission && await goc.queryPermission({ mode: 'readwrite' }) !== 'granted' && !(hoi && await xinQuyen(goc))) return this.bao('Bấm “Đồng bộ ngay” để cho phép mở thư mục');
+    this.da_chay = true;
+    for (let i = 0; i < 3; i++) if (!await this.motLuot(await goc.getDirectoryHandle(TM_CAI_DAT, { create: true }), hoi)) break;   // vừa nhận thêm khung thì chạy lại để nhận cài đặt của khung đó
+  }
+
+  khoaKhung(k) { return k.nv ? 'nv:' + k.nv : 'ten:' + k.ten; }
+  async gomMay(cu) {
+    const m = new Map(), kh = this.nd.dsKhung();
+    if (JSON.stringify(kh) !== JSON.stringify(docConfig().khung_video)) await this.nd.luuKhung(kh);
+    const them = (k, v) => { if (v !== null && v !== undefined) m.set(k, chuanMuc(k, v)); };
+    for (const k of MUC_LOGO) them(k, docLS(k));
+    this.blob = new Map();
+    for (const { blob, ...con } of await trongKho(KHO_LOGO, 'readonly', s => s.getAll())) { them('bt:' + con.id, JSON.stringify(xepKhoa(con))); this.blob.set(String(con.id), blob); }
+    for (const k of kh.ds) {
+      const dau = this.khoaKhung(k);
+      if (!k.nv && !/^Nhân viên \d+$/.test(k.ten)) them('khung:' + k.ten, k.ten);
+      for (const x of MUC_VIDEO) them(`${dau}|${x}`, docLS(`e:${k.id}:${x}`));
+      for (const kho of [khoKhung(''), khoKhung(k.id)]) {      // logo riêng: kho của khung, chưa có thì của kho chung cũ
+        const khoa = await trongKho(kho, 'readonly', s => s.getAllKeys(IDBKeyRange.bound('logo:', 'logo:\uffff')));
+        for (const x of khoa) {
+          if (kho[0] === 'namhong-video' && k.nv && x !== 'logo:' + cacDoan(this.nd.nvCuaKhung(k.id)?.thu_muc_anh).at(-1)) continue;
+          const v = await trongKho(kho, 'readonly', s => s.get(x));
+          if (typeof v === 'string') them(`${dau}|${x}`, v);
+        }
+      }
+    }
+    for (const [k, b] of Object.entries(cu)) if (/^(khung|bt):/.test(k) && b.h !== 'xoa' && !m.has(k)) m.set(k, null);   // trước có, nay không còn: đã xóa ở máy này
+    for (const [k, b] of Object.entries(cu)) if (/^(khung|bt):/.test(k) && b.h === 'xoa' && !m.has(k)) m.set(k, null);
+    return m;
+  }
+  tenMuc(k) {
+    if (k.startsWith('wm-')) return 'Chèn logo';
+    if (k.startsWith('bt:')) return 'Thư viện logo';
+    if (k.startsWith('khung:')) return 'Khung làm video ' + k.slice(6);
+    return 'Làm video của ' + k.split('|')[0].replace(/^(nv|ten):/, '');
+  }
+  cacTen(ds) { return [...new Set(ds.map(k => this.tenMuc(k)))]; }
+  khungCua(k) { const dau = k.split('|')[0]; return this.nd.dsKhung().ds.find(x => k.startsWith('khung:') ? !x.nv && x.ten === k.slice(6) : this.khoaKhung(x) === dau); }
+  /** Công cụ đang có ảnh hoặc đang xuất thì chưa đổi cài đặt dưới tay anh. */
+  dangDung(k) {
+    const f = /^(wm-|bt:)/.test(k) ? this.nd.khung.logo : this.nd.kv[this.khungCua(k)?.id];
+    return !!f && !!f.contentWindow?.NH?.dangDung?.();
+  }
+
+  async motLuot(tm, hoi) {
+    const nho_ = await kv.doc('dong_bo') || { may: crypto.randomUUID().slice(0, 8), muc: {} }, cu = nho_.muc, may = nho_.may;
+    const day_ = await this.gomMay(cu), xa = new Map(), file_minh = may + '.json';
+    let chu_minh = '';
+    for await (const h of tm.values()) {
+      if (h.kind !== 'file' || !h.name.endsWith('.json')) continue;
+      try {
+        const chu = await (await h.getFile()).text(), o = JSON.parse(chu), minh = h.name === file_minh;
+        if (minh) chu_minh = chu;
+        for (const [k, x] of Object.entries(o.muc)) {
+          if (minh && day_.has(k)) continue;           // của chính máy này: bản trong trình duyệt mới là bản đúng
+          const c = xa.get(k);
+          if (!c || (!troiHon(c.vv, x.vv) && (troiHon(x.vv, c.vv) || x.luc > c.luc))) xa.set(k, x);
+        }
+      } catch (e) { console.warn('bỏ qua file cài đặt chưa đọc được', h.name, e); }     // Drive chưa chép xong: lần sau đọc lại
+    }
+    const ra = {}, moi = { ...cu }, nhan = [], trung = [];
+    const giu = (k, v, luc, vv) => { ra[k] = { v, luc, vv }; moi[k] = { luc, vv, h: dauVan(v) }; };
+    for (const k of new Set([...day_.keys(), ...xa.keys()])) {
+      const L = day_.get(k), B = cu[k], X = xa.get(k);
+      if (L === undefined) { ra[k] = X; nhan.push(k); continue; }
+      const da_sua = !B || dauVan(L) !== B.h, vv = da_sua ? { ...B?.vv, [may]: Math.max(B?.vv[may] || 0, X?.vv[may] || 0) + 1 } : B.vv, luc = da_sua ? Date.now() : B.luc;
+      if (X && L === X.v) { giu(k, L, Math.max(X.luc, B?.luc || 0), gopVv(da_sua ? B?.vv : vv, X.vv)); continue; }
+      giu(k, L, luc, vv);
+      if (X && !troiHon(vv, X.vv)) (troiHon(X.vv, vv) ? nhan : trung).push(k);
+    }
+    let bo_ngo = 0;
+    if (trung.length) {
+      const luc = new Date(Math.max(...trung.map(k => xa.get(k).luc)) + LECH).toISOString();
+      const chon = hoi ? await hop('Cài đặt hai máy khác nhau', doanChu(`Các phần này trên máy khác không giống máy này:\n${this.cacTen(trung).map(t => '• ' + t).join('\n')}\n\nMáy kia sửa lúc ${luc.slice(11, 16)} ngày ${luc.slice(8, 10)}/${luc.slice(5, 7)}. Anh muốn dùng bản nào cho cả hai máy?`),
+        [['Lấy bản của máy kia', 'xa', 'chinh'], ['Giữ bản của máy này', 'day'], ['Để sau', null]]) : null;
+      for (const k of trung) if (chon === 'xa') nhan.push(k); else if (chon === 'day') { const vv = gopVv(moi[k].vv, xa.get(k).vv); giu(k, day_.get(k), Date.now(), { ...vv, [may]: (vv[may] || 0) + 1 }); } else bo_ngo++;
+    }
+    const kq = nhan.length ? await this.nhanVe(tm, nhan, xa, day_) : { xong: [], cho: [], them_khung: false };
+    for (const k of kq.xong) giu(k, xa.get(k).v, xa.get(k).luc, gopVv(moi[k]?.vv, xa.get(k).vv));
+
+    for (const [k, x] of Object.entries(ra)) {        // ảnh logo trong thư viện: mỗi ảnh một file, chép một lần
+      const id = k.startsWith('bt:') && x.v !== null && k.slice(3), b = id && this.blob.get(id);
+      if (b && !await coFile(tm, 'logo_' + id)) await ghiFile(tm, 'logo_' + id, b);
+    }
+    const chu = JSON.stringify({ ghi_chu: 'Cài đặt Chèn logo, Làm video của phần mềm Nam Hồng Đăng Bài. Đừng xóa thư mục này.', may, muc: xepKhoa(ra) });
+    if (chu !== chu_minh) await ghiFile(tm, file_minh, chu);
+    await kv.ghi('dong_bo', { may, muc: moi });
+
+    const ten = this.cacTen(kq.xong);
+    if (ten.length) await db('nhat_ky', 'readwrite', s => s.add([bayGioChu(), '', 'đồng bộ cài đặt', '', 'Nhận từ máy khác: ' + ten.join(', ')]));
+    this.bao(bo_ngo ? 'Cài đặt hai máy khác nhau, bấm “Đồng bộ ngay” để chọn bản dùng'
+      : kq.cho.length ? `Có cài đặt mới từ máy khác (${this.cacTen(kq.cho).join(', ')}): làm xong ảnh đang mở, bấm “Đồng bộ ngay”`
+        : `Dùng chung hai máy: xong lúc ${bayGioChu().slice(11)}${ten.length ? ', vừa nhận ' + ten.join(', ') : ''}`);
+    return kq.them_khung;
+  }
+
+  /** Ghi các mục nhận từ máy khác vào máy này. Trả về mục đã ghi và mục phải chờ. */
+  async nhanVe(tm, ds, xa, day_) {
+    const kq = { xong: [], cho: [], them_khung: false };
+    for (const k of ds) {
+      const v = xa.get(k).v, kh = /^(wm-|bt:)/.test(k) ? null : this.khungCua(k);
+      if (k.startsWith('khung:')) {
+        const c = this.nd.dsKhung();
+        if (v === null && !kh) { kq.xong.push(k); continue; }
+        if (this.dangDung(k) || (v === null && c.ds.length < 2)) { kq.cho.push(k); continue; }
+        if (v === null) c.ds = c.ds.filter(x => x.id !== kh.id); else if (!kh) { c.so++; c.ds.push({ id: 'e' + c.so, ten: v, nv: '' }); kq.them_khung = true; }
+        await this.nd.luuKhung(c); kq.xong.push(k); kq.ve = true;
+        continue;
+      }
+      if (kh === undefined) continue;                  // khung của nhân viên máy này chưa khai: để đó
+      if (this.dangDung(k)) { kq.cho.push(k); continue; }
+      if (k.startsWith('bt:')) {
+        const id = k.slice(3);
+        if (v === null) { if (LA_DEMO) continue; const con = day_.get(k) && JSON.parse(day_.get(k)).id; if (con) await trongKho(KHO_LOGO, 'readwrite', s => s.delete(con)); }   // demo không xóa logo của bản chính
+        else {
+          let f; try { f = await (await tm.getFileHandle('logo_' + id)).getFile(); } catch (e) { kq.cho.push(k); continue; }   // Drive chưa chép ảnh tới
+          const blob = new Blob([await f.arrayBuffer()], { type: 'image/png' });
+          await trongKho(KHO_LOGO, 'readwrite', s => s.put({ ...JSON.parse(v), blob }));
+          this.blob.set(id, blob);
+        }
+        this.dongKhung(null); kq.xong.push(k);
+        continue;
+      }
+      const x = k.includes('|') ? k.slice(k.indexOf('|') + 1) : k, ls = kh ? `e:${kh.id}:${x}` : x;
+      this.dongKhung(kh?.id ?? null);                  // đóng khung trước rồi mới ghi, để khung cũ không lưu đè
+      if (x.startsWith('logo:')) await trongKho(khoKhung(kh.id), 'readwrite', s => s.put(v, x));
+      else if (dauVan(chuanMuc(k, docLS(ls)) ?? undefined) !== dauVan(day_.get(k))) { kq.cho.push(k); continue; }   // vừa sửa trong lúc đang đồng bộ
+      else {
+        let ghi = v;
+        if (MUC_JSON.test(k) && k.endsWith('settings')) try { ghi = JSON.stringify({ ...JSON.parse(docLS(ls) || '{}'), ...JSON.parse(v) }); } catch (e) { /* giữ nguyên v */ }
+        localStorage.setItem(DAU_LS + ls, ghi);
+      }
+      kq.xong.push(k);
+    }
+    if (this.da_dong || kq.ve) { this.da_dong = false; if (this.nd.san_sang && !this.nd.e.hidden) this.nd.tab.mo(this.nd.dang_mo); }
+    return kq;
+  }
+  /** Bỏ khung công cụ đang mở để lần mở tới đọc cài đặt mới. id = null là Chèn logo. */
+  dongKhung(id) {
+    const nd = this.nd, f = id === null ? nd.khung.logo : nd.kv[id];
+    if (!f) return;
+    f.remove(); this.da_dong = true;
+    if (id === null) delete nd.khung.logo; else { delete nd.kv[id]; delete nd.tien_do[id]; }
+  }
+}
+
 /* Thẻ Nội dung: Chèn logo và Làm video (cong-cu/*.html, lấy từ Công cụ Nam Hồng 2.19).
    Ảnh gốc từ điện thoại nằm ở AnhGoc. Ảnh có logo lưu vào thư mục tự chọn (Làm video lấy ảnh từ đó)
-   và vào AnhMoi_<Tên> để Trang chính đăng; video lưu vào AnhMoi_<Tên>. */
+   và vào AnhMoi_<Tên> để Trang chính đăng; video lưu vào AnhMoi_<Tên>.
+   Làm video: mỗi người một khung riêng chạy song song, danh sách khung ở cài đặt khung_video {so, dang_mo, ds: [{id, ten, nv}], bo}. */
 const TU_ANH_LOGO = '*logo';                       // tên thư mục thật không có dấu *
 const DUOI_GOC_ANH = /\.(jpe?g|png|webp)$/i, DUOI_GOC_CLIP = /\.(mp4|mov|m4v|webm)$/i;
 
 class TheNoiDung {
   constructor() {
-    this.khung = {};
+    this.khung = {}; this.kv = {}; this.tien_do = {};     // kv: các khung Làm video đang mở, theo id
+    this.thanh_nv = el('div', { class: 'hang ds-khung', role: 'tablist', 'aria-label': 'Làm video cho' }); this.hop_khung = el('div', { class: 'hop-khung' });
     this.nv = el('select', { 'aria-label': 'Lưu để đăng cho', onchange: () => this.baoNoiLuu() });
     this.ten_luu = el('b');
     this.nut_bo = nut('Bỏ', () => this.datNoiLuu(''));
@@ -3879,25 +4103,98 @@ class TheNoiDung {
     this.o_logo = el('div'); this.o_video = el('div');
     this.bao = { logo: nho(), video: nho() };
     this.chon = { logo: this.oChonGoc(), video: this.oChonGoc() };
-    const thanh = (loai, chu, ...them) => el('div', { class: 'hang' }, loai === 'logo' ? 'Ảnh gốc:' : 'Lấy từ:', this.chon[loai], nut(chu, () => this.layGoc(loai), 'chinh'), nut('Đổi thư mục gốc ảnh…', () => this.doiGoc()), ...them);
+    const thanh = (loai, chu, ...them) => el('div', { class: 'hang' }, loai === 'logo' ? 'Ảnh gốc:' : 'Lấy từ:', this.chon[loai], nut(chu, () => this.layGoc(loai), 'chinh'), nut('Chọn từng ảnh…', () => this.chonAnh(loai)), nut('Đổi thư mục gốc ảnh…', () => this.doiGoc()), ...them);
     const logo = el('section', {}, thanh('logo', 'Lấy ảnh', el('label', {}, this.bo_cu, 'Bỏ qua ảnh đã chèn logo')),
       hangNut('Ảnh xong lưu vào:', this.ten_luu, nut('Chọn thư mục…', () => this.chonNoiLuu()), this.nut_bo, cach(), 'Lưu để đăng cho:', this.nv), this.bao.logo, this.o_logo);
-    const video = el('section', {}, thanh('video', 'Lấy ảnh, clip'), this.bao.video, this.o_video);
+    this.o_video.append(this.hop_khung);
+    const video = el('section', {}, this.thanh_nv, thanh('video', 'Lấy ảnh, clip'), this.bao.video, this.o_video);
     video.addEventListener('roi', () => this.dungXem());
     this.tab = theTab([['Chèn logo', logo, () => this.moCongCu('logo')], ['Làm video', video, () => this.moCongCu('video')]], 'phu');
-    this.e = el('section', { class: 'noi-dung' }, this.tab.e);
-    this.e.addEventListener('roi', () => this.dungXem());
+    this.dong_bo = new DongBo(this);
+    this.e = el('section', { class: 'noi-dung' }, this.dong_bo.e, this.tab.e);
+    this.e.addEventListener('roi', () => { this.dungXem(); this.dong_bo.hen(); });
     this.dang_mo = 0;
     window.CAU_NOI = {                                   // 2 công cụ gọi ra ngoài qua đây
+      dau_ls: DAU_LS,
       noiLuu: () => [docConfig().thu_muc_anh_logo, this.nvDangChon()?.thu_muc_anh].filter(Boolean).map(p => cacDoan(p).at(-1)).join(' và '),
       luuAnh: (ten, blob, goc) => this.luuAnh(ten, blob, goc),
       thuMucNhanVien: () => this.thuMucNhanVien(),
       chonGoc: async () => { const h = await chonThuMuc('nh-goc'); if (h) await kv.ghi('goc', h); return h && this.thuMucNhanVien(); },
       hoiCo, hoiChu,
+      thuMucKhung: async id => { const nv = this.nvCuaKhung(id); return nv && timThuMuc(nv.thu_muc_anh, true); },
+      tienDo: (id, chu) => { this.tien_do[id] = chu; const o = this.thanh_nv.querySelector(`[data-id="${id}"] .tien-do`); if (o) o.textContent = chu; },
+      ghiViec: (o, id) => db('nhat_ky', 'readwrite', s => s.add([bayGioChu(), id ? this.dsKhung().ds.find(k => k.id === id)?.ten || '' : this.nv.value, o.tool === 'video' ? 'làm video' : 'chèn logo', '', `${o.qty} ${o.tool === 'video' ? 'video' : 'ảnh'} · ${o.note || ''}`])),
     };
   }
   oChonGoc() { return el('select', { 'aria-label': 'Thư mục ảnh gốc' }, el('option', { value: '' }, 'AnhGoc')); }
-  dungXem() { this.khung.video?.contentWindow.postMessage({ nh: 'pause' }, location.origin); }
+  dungXem(tru) { for (const [id, k] of Object.entries(this.kv)) if (id !== tru) k.contentWindow?.postMessage({ nh: 'pause' }, location.origin); }
+
+  /* ---------- Làm video: mỗi người một khung ---------- */
+  /** Danh sách khung. Đã khai nhân viên thì mỗi nhân viên một khung; chưa khai thì 5 khung như Công cụ Nam Hồng. */
+  dsKhung() {
+    const cfg = docConfig(), nv = (cfg.nhan_vien || []).filter(n => n.thu_muc_anh).map(n => n.ten);
+    const kh = { so: 0, dang_mo: '', ds: [], bo: [], ...cfg.khung_video };
+    const them = (ten, nv_) => { kh.so++; kh.ds.push({ id: 'e' + kh.so, ten, nv: nv_ }); };
+    kh.ds = kh.ds.filter(k => !k.nv || nv.includes(k.nv));
+    kh.bo = kh.bo.filter(t => nv.includes(t));
+    if (nv.length) kh.ds = kh.ds.filter(k => k.nv || !/^Nhân viên \d+$/.test(k.ten) || this.kv[k.id]);
+    for (const t of nv) if (!kh.ds.some(k => k.nv === t) && !kh.bo.includes(t)) them(t, t);
+    if (!kh.ds.length) { if (nv.length) { kh.bo = []; nv.forEach(t => them(t, t)); } else for (let i = 1; i <= 5; i++) them('Nhân viên ' + i, ''); }
+    if (!kh.ds.some(k => k.id === kh.dang_mo)) kh.dang_mo = kh.ds[0].id;
+    return kh;
+  }
+  async luuKhung(kh) { const cfg = docConfig(); cfg.khung_video = kh; await luuConfig(cfg); this.dong_bo.hen(); }
+  nvCuaKhung(id) { const ten = this.dsKhung().ds.find(k => k.id === id)?.nv; return ten ? docConfig().nhan_vien.find(n => n.ten === ten) : null; }
+  dangLamVideo() { return Object.entries(this.tien_do).some(([id, t]) => t && this.kv[id]); }
+  veThanhNv(kh) {
+    this.thanh_nv.replaceChildren('Làm video cho:', ...kh.ds.map(k => {
+      const mo_ = k.id === kh.dang_mo;
+      return el('span', { class: 'khung-nv' + (mo_ ? ' dang' : ''), 'data-id': k.id }, el('button', { type: 'button', role: 'tab', 'aria-selected': String(mo_), onclick: () => this.moKhung(k.id) }, k.ten, ' ', el('span', { class: 'tien-do' }, this.tien_do[k.id] || '')),
+        mo_ && nut('✎', () => this.doiTenKhung(k.id), 'nho-nut'), mo_ && kh.ds.length > 1 && nut('✕', () => this.boKhung(k.id), 'nho-nut'));
+    }), nut('+ Thêm người', () => this.themKhung()));
+    for (const [i, t] of [[0, 'Đổi tên'], [1, 'Bỏ khung này']]) this.thanh_nv.querySelectorAll('.nho-nut')[i]?.setAttribute('aria-label', t);
+  }
+  async moKhung(id) {
+    const kh = this.dsKhung();
+    if (id && kh.ds.some(k => k.id === id)) kh.dang_mo = id;
+    if (JSON.stringify(kh) !== JSON.stringify(docConfig().khung_video)) await this.luuKhung(kh);
+    for (const i of Object.keys(this.kv)) if (!kh.ds.some(k => k.id === i)) { this.kv[i].remove(); delete this.kv[i]; delete this.tien_do[i]; }
+    const moi = kh.dang_mo;
+    let k = this.kv[moi];
+    if (!k) {
+      k = this.kv[moi] = this.taoKhung('lam-video.html', '#emp=' + moi, 'Làm video – ' + kh.ds.find(x => x.id === moi).ten);
+      this.hop_khung.append(k);
+    }
+    for (const [i, x] of Object.entries(this.kv)) x.classList.toggle('dang', i === moi);
+    this.dungXem(moi);
+    this.veThanhNv(kh);
+    return k.xong;
+  }
+  async doiTenKhung(id) {
+    const ten = await hoiChu('Đổi tên', 'Tên người làm video:', this.dsKhung().ds.find(k => k.id === id).ten);
+    if (!ten?.trim()) return;
+    const kh = this.dsKhung();
+    kh.ds.find(k => k.id === id).ten = ten.trim().slice(0, 30);
+    await this.luuKhung(kh); this.veThanhNv(kh);
+  }
+  async themKhung() {
+    const ten = await hoiChu('Thêm người', 'Tên người làm video:');
+    if (!ten?.trim()) return;
+    const kh = this.dsKhung();
+    const nv = kh.bo.find(t => chuanTen(t) === chuanTen(ten)) || '';   // nhân viên từng bị bỏ khung: nối lại đúng thư mục
+    kh.bo = kh.bo.filter(t => t !== nv);
+    kh.so++; kh.ds.push({ id: 'e' + kh.so, ten: ten.trim().slice(0, 30), nv });
+    await this.luuKhung(kh); await this.moKhung('e' + kh.so);
+  }
+  async boKhung(id) {
+    if (this.tien_do[id]) return baoTin('Đang làm video', 'Chờ khung này làm xong video rồi hãy bỏ.');
+    const k = this.dsKhung().ds.find(x => x.id === id);
+    if (!await hoiCo('Bỏ khung', `Bỏ khung làm video của ${k.ten}?\nẢnh, video trong thư mục và nhân viên ở thẻ Nhân viên vẫn giữ nguyên.`)) return;
+    const kh = this.dsKhung();
+    kh.ds = kh.ds.filter(x => x.id !== id);
+    if (k.nv) kh.bo.push(k.nv);
+    await this.luuKhung(kh); await this.moKhung();
+  }
 
   baoNoiLuu() {
     const p = docConfig().thu_muc_anh_logo;
@@ -3966,7 +4263,7 @@ class TheNoiDung {
     if (!tm) return baoTin('Không mở được thư mục', `Chưa mở được thư mục “${p}” trên máy này. Sang Chèn logo, bấm “Chọn thư mục…” để chọn lại.`);
     for await (const h of tm.values()) if (h.kind === 'file' && (DUOI_GOC_ANH.test(h.name) || DUOI_GOC_CLIP.test(h.name))) files.push({ file: await h.getFile(), rel: h.name });
     this.bao.video.textContent = files.length ? `Đã lấy ${files.length} ảnh, clip từ ${p}.` : `Thư mục ${p} chưa có ảnh, clip.`;
-    if (files.length) (await this.moCongCu('video')).contentWindow.postMessage({ nh: 'photos', files, thay: true }, location.origin);
+    if (files.length) await this.guiAnh('video', files, { thay: true });
   }
   async layGoc(loai) {
     if (this.chon[loai].value === TU_ANH_LOGO) return this.layAnhLogo();
@@ -3989,7 +4286,52 @@ class TheNoiDung {
     const bo = lay.length - files.length;
     bao.textContent = `${files.length ? `Đã lấy ${files.length} ${loai === 'logo' ? 'ảnh' : 'ảnh, clip'}` : 'Không có ảnh mới'} từ ${p}${con ? '/' + con : ''}.`
       + (bo ? ` Bỏ qua ${bo} ảnh đã chèn logo trên máy này.` : '') + (heic ? ` Có ${heic} ảnh HEIC của iPhone chưa đọc được: trên iPhone chọn Cài đặt → Camera → Định dạng → Tương thích nhất.` : '');
-    if (files.length) (await this.moCongCu(loai)).contentWindow.postMessage({ nh: 'photos', files }, location.origin);
+    if (files.length) await this.guiAnh(loai, files);
+  }
+  /** Chọn từng ảnh theo thứ tự rồi đưa sang công cụ (như thẻ Tải ảnh của Công cụ Nam Hồng). */
+  async chonAnh(loai) {
+    const tu_logo = this.chon[loai].value === TU_ANH_LOGO, con = this.chon[loai].value, p = tu_logo ? docConfig().thu_muc_anh_logo : this.duongDanGoc();
+    let tm = await timThuMuc(p);
+    if (!tm) return tu_logo ? this.layAnhLogo() : this.layGoc(loai);   // hai hàm này đã có phần hướng dẫn khi chưa có thư mục
+    if (con && !tu_logo) tm = await tm.getDirectoryHandle(con);
+    const ds = [], da_logo = new Set(await kv.doc('da_logo') || []), da_video = new Set(await kv.doc('da_video') || []);
+    this.bao[loai].textContent = 'Đang đọc thư mục…';
+    for (const x of tu_logo ? (await this.docGoc(tm)).filter(x => !x.rel.includes('/')) : await this.docGoc(tm, con ? con + '/' : ''))
+      if (DUOI_GOC_ANH.test(x.h.name) || (loai === 'video' && DUOI_GOC_CLIP.test(x.h.name))) ds.push({ rel: x.rel, file: await x.h.getFile() });
+    this.bao[loai].textContent = '';
+    if (!ds.length) return baoTin('Chưa có ảnh', `Thư mục ${p} chưa có ảnh nào.`);
+    ds.sort((a, b) => b.file.lastModified - a.file.lastModified);
+    const chon = [], url = [], dem = nho();
+    let mo_ = true, hang_doi = Promise.resolve();
+    const ve = () => { ds.forEach(d => { const i = chon.indexOf(d); d.o.classList.toggle('co', i >= 0); d.so.textContent = i >= 0 ? i + 1 : ''; d.nut.setAttribute('aria-pressed', String(i >= 0)); }); dem.textContent = `Đang chọn ${chon.length} / ${ds.length}. Bấm ảnh theo thứ tự muốn đưa sang.`; };
+    const anhNho = async d => {                          // ảnh thu nhỏ, làm lần lượt khi cuộn tới để không nặng máy
+      if (!mo_) return;
+      const u = URL.createObjectURL(d.file); url.push(u);
+      if (!DUOI_GOC_ANH.test(d.file.name)) { d.hinh.replaceWith(el('video', { src: u, muted: true, preload: 'metadata' })); return; }
+      try {
+        const b = await createImageBitmap(d.file, { resizeWidth: 240, resizeQuality: 'medium' }), c = el('canvas', { width: b.width, height: b.height });
+        c.getContext('2d').drawImage(b, 0, 0); b.close(); d.hinh.replaceWith(c);
+      } catch (e) { d.hinh.textContent = 'Không đọc được'; }
+    };
+    const luoi = el('div', { class: 'luoi-anh' }), theo = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { theo.unobserve(e.target); const d = ds.find(x => x.o === e.target); hang_doi = hang_doi.then(() => anhNho(d)); } }, { rootMargin: '300px' });
+    const xemTo = d => { const u = URL.createObjectURL(d.file); return hop(d.rel, DUOI_GOC_ANH.test(d.file.name) ? el('img', { class: 'xem-to', src: u, alt: d.rel }) : el('video', { class: 'xem-to', src: u, controls: true }), [['Đóng', true]], 1100).then(() => URL.revokeObjectURL(u)); };
+    for (const d of ds) {
+      const k = this.dauAnh(d.file), nhan = [da_logo.has(k) && 'Đã chèn logo', da_video.has(k) && 'Đã làm video'].filter(Boolean).join(' · ');
+      d.hinh = el('span', { class: 'cho-anh' }); d.so = el('i');
+      d.nut = el('button', { type: 'button', title: d.rel, 'aria-label': 'Chọn ' + d.rel, onclick: () => { const i = chon.indexOf(d); if (i >= 0) chon.splice(i, 1); else chon.push(d); ve(); } }, d.hinh, d.so);
+      d.o = el('div', { class: 'o-anh' }, d.nut, el('div', { class: 'hang sat' }, el('span', { class: 'ten-anh', title: d.rel }, d.rel.split('/').pop()), nut('Xem to', () => xemTo(d))), nhan && nho(nhan));
+      luoi.append(d.o); theo.observe(d.o);
+    }
+    ve();
+    const dong_y = await hop(loai === 'logo' ? 'Chọn ảnh đưa vào Chèn logo' : `Chọn ảnh, clip đưa vào Làm video`, [hangNut(nut('Chọn hết', () => { chon.splice(0, chon.length, ...ds); ve(); }), nut('Bỏ hết', () => { chon.length = 0; ve(); }), dem), luoi],
+      [['Đưa ảnh đã chọn sang', async () => { if (chon.length) return true; await baoTin('Chưa chọn ảnh', 'Bấm vào ít nhất một ảnh.'); return undefined; }, 'chinh'], ['Hủy', null]], 1100);
+    mo_ = false; theo.disconnect(); url.forEach(u => URL.revokeObjectURL(u));
+    if (dong_y) await this.guiAnh(loai, chon.map(({ file, rel }) => ({ file, rel })), { thu_tu: true }, `Đã đưa ${chon.length} ảnh đã chọn sang.`);
+  }
+  async guiAnh(loai, files, them, bao) {
+    (await this.moCongCu(loai)).contentWindow.postMessage({ nh: 'photos', files, ...them }, location.origin);
+    if (bao) this.bao[loai].textContent = bao;
+    if (loai === 'video') await kv.ghi('da_video', [...new Set([...await kv.doc('da_video') || [], ...files.map(f => this.dauAnh(f.file))])].slice(-5000));
   }
   dauAnh(f) { return `${f.name}|${f.size}|${f.lastModified}`; }
   async luuAnh(ten, blob, goc) {
@@ -4022,17 +4364,22 @@ class TheNoiDung {
     if (cu === '' || ds.some(n => n.ten === cu)) this.nv.value = cu;
     this.baoNoiLuu();
     await this.taiDsGoc();      // xin quyền mở thư mục ngay lúc vừa bấm thẻ
+    if (await kv.doc('goc')) await this.dong_bo.chay(true); else this.dong_bo.bao('Chọn Thư mục gốc ở thẻ Cài đặt để dùng chung cài đặt hai máy');   // nhận cài đặt trước khi mở công cụ
+    this.san_sang = true;
     this.tab.mo(this.dang_mo);
   }
   /** Mở công cụ lần đầu thì tải, sau đó giữ nguyên để chuyển thẻ qua lại không mất việc đang làm. */
   moCongCu(loai) {
     this.dang_mo = loai === 'logo' ? 0 : 1;
-    if (this.khung[loai]) { if (loai === 'logo') this.khung.logo.contentWindow.postMessage({ nh: 'noi-luu' }, location.origin); return this.khung[loai].xong; }
-    const [file, ten] = loai === 'logo' ? ['chen-logo.html', 'Chèn logo'] : ['lam-video.html', 'Làm video'];
-    const k = this.khung[loai] = el('iframe', { class: 'cong-cu', title: ten, src: `${file}?ban=${PHIEN_BAN}`, allow: 'clipboard-write' });
+    if (loai === 'video') return this.moKhung();
+    if (this.khung.logo) { this.khung.logo.contentWindow.postMessage({ nh: 'noi-luu' }, location.origin); return this.khung.logo.xong; }
+    this.o_logo.replaceChildren(this.khung.logo = this.taoKhung('chen-logo.html', '', 'Chèn logo'));
+    return this.khung.logo.xong;
+  }
+  taoKhung(file, duoi, ten) {
+    const k = el('iframe', { class: 'cong-cu', title: ten, src: `${file}?ban=${PHIEN_BAN}${duoi}`, allow: 'clipboard-write' });
     k.xong = new Promise(ok => { k.addEventListener('load', () => ok(k), { once: true }); });
-    this['o_' + loai].replaceChildren(k);
-    return k.xong;
+    return k;
   }
 }
 
@@ -4059,7 +4406,7 @@ const UD = {
     this.o_kq = el('div', { class: 'ket-qua', role: 'log', tabindex: '0' });
     this.trang_thai = nho('Sẵn sàng');
     const loai = LOAI_DANG[cfg.loai_dang] ? cfg.loai_dang : 'ca';
-    this.e_chinh = el('section', {}, el('h1', {}, 'Nam Hồng Đăng Bài ', el('span', { class: 'phien-ban' }, `Phiên bản ${PHIEN_BAN}`)), this.tom_tat,
+    this.e_chinh = el('section', {}, this.tom_tat,
       el('fieldset', {}, el('legend', {}, 'Đăng cho nhân viên'), this.ds_nv),
       el('fieldset', {}, el('legend', {}, 'Đăng gì'), hangNut(radio('loai_dang', 'ca', 'Bài viết + video', loai), radio('loai_dang', 'bai', 'Chỉ bài viết (ảnh + nội dung)', loai), radio('loai_dang', 'video', 'Chỉ video (thước phim)', loai), nho('Phần không đăng để nguyên cho lần sau.'))),
       el('fieldset', {}, el('legend', {}, 'Thời gian đăng'), hangNut(lich), hangNut(radio('che_do', 'ngay', 'Đăng ngay tất cả bài', '')),
@@ -4327,6 +4674,7 @@ const UD = {
       const moi = { ...nv, ten: t, pages: pg.lay(), thu_muc_anh: tm.value.trim().replace(/\\/g, '/') };
       if (g.length) moi.khung_gio = g; else delete moi.khung_gio;
       if (pc.value.trim()) moi.ghi_chu_noi_dung = pc.value.trim(); else delete moi.ghi_chu_noi_dung;
+      for (const k of c.khung_video?.ds || []) if (nv.ten && k.nv === nv.ten) { if (k.ten === nv.ten) k.ten = t; k.nv = t; }
       for (const k of ['noi_dung_lan_toi', 'chan_bai_rieng', 'nguon_lan_toi']) if (nv.ten && nv.ten !== t && c[k]?.[nv.ten]) { c[k][t] = c[k][nv.ten]; delete c[k][nv.ten]; }
       if (i === null) ds.push(moi); else ds[i] = moi;
       await luuConfig(c);
@@ -4398,6 +4746,10 @@ const UD = {
     this.noi_dung = new TheNoiDung();
     this.tab = theTab([['Trang chính', chinh, () => this.taiNvChinh()], ['Nội dung', this.noi_dung.e, () => this.noi_dung.lamMoi()], ['Hội nhóm', this.hoi_nhom.e, () => this.hoi_nhom.lamMoi()], ['Cài đặt', this.theCaiDat(), () => this.taiCaiDat()], ['Fanpage', this.theFanpage(), () => this.taiFanpage()],
       ['Nhân viên', this.theNhanVien(), () => this.taiNhanVien()], ['Nhật ký', this.theNhatKy(), () => this.taiNhatKy()], ['Hệ thống', this.theHeThong()]], 'chinh');
+    this.dong_nho = el('p');
+    const ghiNgay = () => { this.dong_nho.textContent = `Phiên bản ${PHIEN_BAN} · Hôm nay ${bayGioChu().slice(0, 10).split('-').reverse().join('/')}`; };
+    ghiNgay(); setInterval(ghiNgay, 60000);
+    document.getElementById('dau').replaceChildren(el('h1', {}, 'Nam Hồng Đăng Bài'), this.dong_nho, this.tab.thanh);
     document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử trước khi đưa lên phần mềm. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);
     this.hoi_nhom.tab.dau();
     this.tab.dau();
@@ -4407,7 +4759,7 @@ const UD = {
       if (e.data === 'config') { DEM.config = await kv.doc('config'); this.taiNvChinh(); }
       if (e.data === 'hoi_nhom') { DEM.hoi_nhom = chuanHoaHoiNhom(await kv.doc('hoi_nhom')); this.hoi_nhom.lamMoi(); }
     });
-    window.addEventListener('beforeunload', e => { if (this.dang_chay) e.preventDefault(); });
+    window.addEventListener('beforeunload', e => { if (this.dang_chay || this.noi_dung.dangLamVideo()) e.preventDefault(); });
     navigator.storage?.persist?.().catch(() => {});
     const han = congNgay(homNay(), -14);
     for (const k of await kv.khoa('kq:')) if (k.slice(3, 13) < han) await kv.xoa(k);
