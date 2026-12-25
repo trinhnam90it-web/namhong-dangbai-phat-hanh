@@ -23,7 +23,7 @@ const UD = {
     const loai = LOAI_DANG[cfg.loai_dang] ? cfg.loai_dang : 'ca';
     this.e_chinh = el('section', {}, this.tom_tat,
       el('fieldset', {}, el('legend', {}, 'Đăng cho nhân viên'), this.ds_nv),
-      el('fieldset', {}, el('legend', {}, 'Đăng gì'), hangNut(radio('loai_dang', 'ca', 'Bài viết + video', loai), radio('loai_dang', 'bai', 'Chỉ bài viết (ảnh + nội dung)', loai), radio('loai_dang', 'video', 'Chỉ video (thước phim)', loai), nho('Phần không đăng để nguyên cho lần sau.'))),
+      el('fieldset', {}, el('legend', {}, 'Đăng gì'), hangNut(radio('loai_dang', 'ca', 'Bài viết + video', loai), radio('loai_dang', 'bai', 'Chỉ bài viết (ảnh + nội dung)', loai), radio('loai_dang', 'video', 'Chỉ video (thước phim)', loai), nho('Phần không đăng để nguyên cho lần sau. Video lấy từ thư mục của từng người, làm ở thẻ Nội dung → Làm video.'))),
       el('fieldset', {}, el('legend', {}, 'Thời gian đăng'), hangNut(lich), hangNut(radio('che_do', 'ngay', 'Đăng ngay tất cả bài', '')),
         hangNut(radio('che_do', 'hen', 'Hẹn giờ:', ''), this.gio_hen, 'ngày', this.ngay_hen, nho('ví dụ 15:30 hoặc nhiều giờ: 15:30, 20:00 (mỗi page một giờ)'))),
       hangNut(nut('Chạy thử (không đăng)', () => this.chayDang(true)), nut('Đăng thật', () => this.chayDang(false), 'chinh'), nut('Mở thư mục kết quả', () => this.moKetQua()), nut('Mở thư mục ảnh', () => this.moThuMucAnh()), day(), this.trang_thai),
@@ -65,7 +65,7 @@ const UD = {
         const t = await timThuMuc(nguon[loai] || mac_dinh);
         if (!t) { dem_tm.textContent = 'Chưa mở được thư mục này trên máy này.'; return; }
         const { anh, video } = await timFileMoi(t);
-        dem_tm.textContent = loai === 'anh' ? `Đang có ${anh.length} ảnh.` : video.length ? `Đang có ${video.length} video, sẽ đăng: ${video[0].name}` : 'Chưa có video: phần mềm tự ghép video từ ảnh.';
+        dem_tm.textContent = loai === 'anh' ? `Đang có ${anh.length} ảnh.` : video.length ? `Đang có ${video.length} video, sẽ đăng: ${video[0].name}` : 'Chưa có video: làm ở thẻ Nội dung → Làm video.';
       };
       const o = el('div', { class: 'nguon' }, hangNut(chu, ten_tm, day(), nut('Chọn…', async () => {
         const p = await chonThuMucLayDuongDan(nguon[loai] || mac_dinh);
@@ -101,13 +101,14 @@ const UD = {
       } catch (e) { return baoTin('Giờ hẹn chưa đúng', `${e.message}\n\nNgày ghi dạng 25/12/2026, giờ ghi dạng 15:30.`); }
     }
     if (!thu && LA_DEMO) return baoTin('Bản demo không đăng thật', 'Đây là bản xem thử nên chỉ “Chạy thử” được. Ảnh, video anh vừa lưu vào AnhMoi vẫn nằm trong thư mục; muốn đăng thì mở bản đang dùng.');
+    args.thu_muc = await moThuMucCanDung(cfg, args.ds_nv);
     if (!thu) {
+      const thieu = args.loai_dang === 'bai' ? [] : await chuaCoVideo(cfg, args.ds_nv, args.thu_muc);
       const khi = { lich: 'theo giờ đã cài (giờ đã qua thì đăng ngay)', ngay: 'ĐĂNG NGAY tất cả', hen: `hẹn ${this.gio_hen.value} ngày ${this.ngay_hen.value}` }[args.che_do];
       const rieng = (args.ds_nv.length ? args.ds_nv.map(n => n.ten) : [KHOA_CHUNG]).flatMap(k => { const r = cfg.nguon_lan_toi?.[k] || {}, t = k === KHOA_CHUNG ? '' : k + ' · '; return [r.anh && `  ${t}Ảnh: ${r.anh}`, r.video && `  ${t}Video: ${r.video}`].filter(Boolean); });
-      if (!await hoiCo('Đăng thật', `Đăng thật lên Facebook?\n\nNhân viên: ${args.ds_nv.map(n => n.ten).join(', ') || 'các fanpage đăng chung'}\nĐăng: ${LOAI_DANG[args.loai_dang]}\nThời gian: ${khi}\n\n${rieng.length ? `Thư mục chọn riêng (đăng xong để nguyên):\n${rieng.join('\n')}\n\n` : ''}Ảnh, video đã đăng ở thư mục mặc định sẽ chuyển vào thư mục da_dang.\nGiữ trang này mở tới khi hiện “Xong”.`)) return;
+      if (!await hoiCo('Đăng thật', `Đăng thật lên Facebook?\n\nNhân viên: ${args.ds_nv.map(n => n.ten).join(', ') || 'các fanpage đăng chung'}\nĐăng: ${LOAI_DANG[args.loai_dang]}\nThời gian: ${khi}\n\n${thieu.length ? `CHƯA CÓ VIDEO: ${thieu.join(', ')}. ${args.loai_dang === 'video' ? 'Những người này sẽ không đăng gì.' : 'Những người này chỉ đăng bài viết, ảnh đăng xong sẽ chuyển vào da_dang. Muốn có video thì bấm Không, sang thẻ Nội dung → Làm video trước.'}\n\n` : ''}${rieng.length ? `Thư mục chọn riêng (đăng xong để nguyên):\n${rieng.join('\n')}\n\n` : ''}Ảnh, video đã đăng ở thư mục mặc định sẽ chuyển vào thư mục da_dang.\nGiữ trang này mở tới khi hiện “Xong”.`)) return;
       if (cfg.loai_dang !== args.loai_dang) { cfg.loai_dang = args.loai_dang; await luuConfig(cfg); }
     }
-    args.thu_muc = await moThuMucCanDung(cfg, args.ds_nv);
     await this.chayViec(thu ? 'CHẠY THỬ' : 'ĐĂNG THẬT', () => lenhChay(args));
   },
   /** Chạy việc lâu, chữ hiện ở ô kết quả. Khóa chung để hai tab không cùng đăng một lúc. */
@@ -133,7 +134,7 @@ const UD = {
   },
   async moKetQua() {
     const ds = (await kv.khoa('kq:')).sort().reverse();
-    await hop('Kết quả', [doanChu('Gói đăng nhóm, video tự ghép và bài viết của các lần chạy (giữ 14 ngày trong trình duyệt máy này).'), ds.length ? ds.map(k => hangNut(el('span', {}, k.slice(3)),
+    await hop('Kết quả', [doanChu('Gói đăng nhóm và bài viết của các lần chạy (giữ 14 ngày trong trình duyệt máy này).'), ds.length ? ds.map(k => hangNut(el('span', {}, k.slice(3)),
       day(), /\.(html|mp4)$/.test(k) && nut('Mở', async () => mo(URL.createObjectURL(await kv.doc(k)))), nut('Tải về', async () => taiXuong(k.split('/').pop(), await kv.doc(k))))) : nho('Chưa có. Bấm “Chạy thử” để tạo.')], [['Đóng', true]], 720);
   },
   async moThuMucAnh(duong_dan) {
@@ -158,7 +159,6 @@ const UD = {
       return [el('label', { for: 'cd_' + khoa }, ten), el('div', {}, el('div', { class: 'hang sat' }, o[khoa], chon && nut('Chọn…', () => chon(o[khoa]))), goi_y && nho(goi_y))];
     };
     const tm = async e => { const p = await chonThuMucLayDuongDan(e.value); if (p) e.value = p; };
-    const nhac = async e => { const f = await chonFile('.mp3,.m4a,.wav'); if (f) { await kv.ghi('nhac:' + f.name, f); e.value = f.name; } };
     const goc = await kv.doc('goc'), ten_goc = el('b', {}, goc ? goc.name : 'chưa chọn');
     this.o_ai = el('input', { type: 'checkbox', checked: !!cfg.dung_claude });
     this.o_nhom = el('textarea', { rows: '6', wrap: 'off', 'aria-label': 'Hội nhóm Facebook' }, (cfg.nhom || []).map(n => `${n.ten || ''} | ${n.link || ''}`).join('\n'));
@@ -169,21 +169,20 @@ const UD = {
         el('h2', {}, 'Thông tin xưởng (gắn cuối mỗi bài)'), muc('Tên xưởng', 'ten_xuong', tt.ten_xuong), muc('SĐT / Zalo', 'sdt', tt.sdt), muc('Địa chỉ', 'dia_chi', tt.dia_chi), muc('Hashtag', 'hashtag', (tt.hashtag || []).join(' '), { goi_y: 'cách nhau dấu cách' }),
         el('h2', {}, 'Ảnh và giờ đăng'), muc('Thư mục ảnh chung', 'thu_muc_anh', cfg.thu_muc_anh, { chon: tm, goi_y: 'dùng khi chưa chia nhân viên' }), muc('Thư mục kết quả', 'thu_muc_xuat', cfg.thu_muc_xuat, { chon: tm, goi_y: 'để trống = giữ trong trình duyệt, xem ở nút “Mở thư mục kết quả”' }),
         muc('Giờ đăng trong ngày', 'khung_gio', (cfg.khung_gio || []).join(', '), { goi_y: 'ví dụ 08:45, 11:15, 19:45' }), muc('Số ảnh mỗi bài', 'so_anh_moi_bai', cfg.so_anh_moi_bai ?? 4, { goi_y: '0 = đăng tất cả ảnh' }),
-        muc('Mỗi page lùi bao nhiêu ảnh', 'so_anh_xoay_moi_page', cfg.so_anh_xoay_moi_page ?? 3, { goi_y: 'page 2 bắt đầu từ ảnh 4, page 3 từ ảnh 7…' }), muc('Số ảnh trong video', 'so_anh_trong_video', cfg.so_anh_trong_video ?? 8), muc('Giây mỗi ảnh trong video', 'giay_moi_anh', cfg.giay_moi_anh ?? 2.5),
-        muc('Nhạc nền video', 'nhac_nen', cfg.nhac_nen, { chon: nhac, goi_y: 'để trống = không nhạc' }),
+        muc('Mỗi page lùi bao nhiêu ảnh', 'so_anh_xoay_moi_page', cfg.so_anh_xoay_moi_page ?? 3, { goi_y: 'page 2 bắt đầu từ ảnh 4, page 3 từ ảnh 7…' }),
         el('h2', {}, 'Viết bài bằng AI (không bắt buộc)'), el('span'), el('label', {}, this.o_ai, 'Dùng Claude viết bài (cần khóa Claude)'), muc('Khóa Claude', 'anthropic_api_key', cfg.anthropic_api_key, { an: true })),
       el('h2', {}, 'Hội nhóm Facebook (mỗi dòng:  Tên nhóm | link nhóm)'), this.o_nhom,
       hangNut(nut('Lưu cài đặt', () => this.luuCaiDat(), 'chinh'), nut('Nhập cài đặt từ máy khác (config.json)…', () => this.nhapConfig())));
   },
   async luuCaiDat() {
     const b = Object.fromEntries(Object.entries(this.o_cd).map(([k, e]) => [k, e.value.trim()]));
-    const nguyen = ['so_anh_moi_bai', 'so_anh_trong_video', 'so_anh_xoay_moi_page'], giay = Number(b.giay_moi_anh.replace(',', '.'));
-    if (nguyen.some(k => !/^\d+$/.test(b[k])) || !(giay > 0)) return baoTin('Sai số', 'Số ảnh phải là số nguyên, giây mỗi ảnh là số (ví dụ 2.5).');
+    const nguyen = ['so_anh_moi_bai', 'so_anh_xoay_moi_page'];
+    if (nguyen.some(k => !/^\d+$/.test(b[k]))) return baoTin('Sai số', 'Số ảnh phải là số nguyên.');
     const gio = tachGio(b.khung_gio);
     if (!gio.length || !gio.every(gioDung)) return baoTin('Sai giờ', 'Giờ đăng phải có dạng 08:45, cách nhau dấu phẩy.');
     const cfg = docConfig();
     cfg.thong_tin = { ...cfg.thong_tin, ten_xuong: b.ten_xuong, sdt: b.sdt, dia_chi: b.dia_chi, hashtag: b.hashtag.split(/\s+/).filter(h => h.replace(/#/g, '')).map(h => h.startsWith('#') ? h : '#' + h) };
-    Object.assign(cfg, { thu_muc_anh: b.thu_muc_anh.replace(/\\/g, '/'), thu_muc_xuat: b.thu_muc_xuat.replace(/\\/g, '/'), khung_gio: gio, giay_moi_anh: giay, nhac_nen: b.nhac_nen, anthropic_api_key: b.anthropic_api_key, dung_claude: this.o_ai.checked,
+    Object.assign(cfg, { thu_muc_anh: b.thu_muc_anh.replace(/\\/g, '/'), thu_muc_xuat: b.thu_muc_xuat.replace(/\\/g, '/'), khung_gio: gio, anthropic_api_key: b.anthropic_api_key, dung_claude: this.o_ai.checked,
       nhom: this.o_nhom.value.split('\n').filter(d => d.includes('|')).map(d => { const i = d.indexOf('|'); return { ten: d.slice(0, i).trim(), link: d.slice(i + 1).trim() }; }).filter(n => n.ten || n.link) });
     for (const k of nguyen) cfg[k] = +b[k];
     await luuConfig(cfg);

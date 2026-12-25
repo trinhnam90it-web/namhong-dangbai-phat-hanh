@@ -379,10 +379,20 @@ async function moThuMucCanDung(cfg, ds_nv) {
   return { anh: kq, xuat };
 }
 
+/** Tên những người chưa có video trong thư mục, để báo trước khi đăng. */
+async function chuaCoVideo(cfg, ds_nv, thu_muc) {
+  const kq = [];
+  for (const [ten, tm_anh] of ds_nv.length ? ds_nv.map(n => [n.ten, n.thu_muc_anh]) : [[KHOA_CHUNG, cfg.thu_muc_anh]]) {
+    const tm = thu_muc.anh.get(nguonCua(cfg, ten, tm_anh).video);
+    if (tm && !(await timFileMoi(tm)).video.length) kq.push(ten === KHOA_CHUNG ? 'thư mục ảnh chung' : ten);
+  }
+  return kq;
+}
+
 async function lenhChay(args) {
   const cfg = docConfig();
   inRa(`Phần mềm đăng bài Nam Hồng - phiên bản ${PHIEN_BAN}`);
-  if (args.thu) inRa('CHẠY THỬ: làm video, viết bài, tạo gói đăng nhóm. KHÔNG đăng lên Facebook.');
+  if (args.thu) inRa('CHẠY THỬ: viết bài, tạo gói đăng nhóm. KHÔNG đăng lên Facebook.');
   if (!tatCaPage(cfg).length) inRa('Chưa kết nối fanpage nào. Vào thẻ Fanpage để kết nối Facebook.');
   if (args.che_do === 'hen') inRa('Hẹn giờ: ' + args.gio_hen_unix.map(hienGio).join(', '));
   else if (args.che_do === 'ngay') inRa('Đăng ngay tất cả bài.');
@@ -431,13 +441,14 @@ async function chayMotNhom(cfg, args) {
   let [file_tu_viet, tu_viet] = await docNoiDungTuViet(khac);
   const co_noi_dung = !!(nd_phan_mem || tu_viet);
   inRa(`Có ${anh_goc.length} ảnh, ${video_goc.length} video mới.`);
+  if (dang_video && !video_goc.length && (nguon.video === nguon.anh || tm_video)) inRa(`  CHƯA CÓ VIDEO trong ${nguon.video}: ${loai === 'video' ? 'không có gì để đăng' : 'lần này chỉ đăng bài viết'}. Muốn đăng video thì làm ở thẻ Nội dung → Làm video.`);
   if (loai === 'bai') {
     if (!anh_goc.length && !co_noi_dung) return inRa('Chỉ đăng bài viết nhưng chưa có ảnh và chưa có nội dung (nhập ở nút “Nội dung” hoặc noi_dung.txt). Bỏ qua.');
     if (video_goc.length) inRa(`  Chỉ đăng bài viết: ${video_goc.length} video để nguyên trong thư mục cho lần sau.`);
     video_goc = [];
   } else if (loai === 'video') {
-    if (!video_goc.length && anh_goc.length < 2) return inRa('Chỉ đăng video nhưng thư mục chưa có video (và không đủ 2 ảnh để tự ghép). Bỏ qua.');
-    if (video_goc.length && anh_goc.length) inRa(`  Chỉ đăng video: ${anh_goc.length} ảnh để nguyên trong thư mục cho lần sau.`);
+    if (!video_goc.length) return inRa('Bỏ qua.');
+    if (anh_goc.length) inRa(`  Chỉ đăng video: ${anh_goc.length} ảnh để nguyên trong thư mục cho lần sau.`);
   } else if (!anh_goc.length && !video_goc.length) return inRa(`Không có ảnh mới trong ${nguon.anh}. Hôm nay chưa chụp ảnh?`);
 
   const ra = [], xuat = async (ten, blob, giu) => {   // kết quả: ghi vào thư mục kết quả nếu có chọn; bản gọn giữ trong trình duyệt
@@ -462,18 +473,11 @@ async function chayMotNhom(cfg, args) {
     await xuat(ten, blob, false);
   }
 
-  // 2. video thước phim: dùng video tự quay nếu có, không thì ghép từ ảnh
-  let reel = null, dung_anh_lam_video = false;
+  // 2. video thước phim: chỉ dùng video có sẵn trong thư mục (làm ở thẻ Làm video), không tự ghép từ ảnh
+  let reel = null;
   if (dang_video && video_goc.length) {
     if (video_goc.length > 1) inRa(`  Có ${video_goc.length} video, mỗi lần đăng 1 video: ${video_goc[0].name}`);
     reel = { ten: video_goc[0].name, blob: await video_goc[0].getFile() };
-  } else if (dang_video && anh.length >= 2) {
-    inRa('Đang ghép video từ ảnh...');
-    dung_anh_lam_video = true;
-    const nhac = cfg.nhac_nen ? await kv.doc('nhac:' + cfg.nhac_nen) : null;
-    if (cfg.nhac_nen && !nhac) inRa('  Chưa chọn file nhạc nền trên máy này (thẻ Cài đặt), video không có nhạc.');
-    reel = { ten: 'reel.mp4', blob: await lamVideoTuAnh(anh.slice(0, cfg.so_anh_trong_video ?? 8), +(cfg.giay_moi_anh ?? 2.5), nhac) };
-    await xuat('reel.mp4', reel.blob, true);
   }
 
   // 3. viết bài
@@ -558,7 +562,7 @@ async function chayMotNhom(cfg, args) {
   }
 
   // 6. dọn ảnh gốc ở thư mục mặc định; thư mục chọn riêng không đụng tới
-  const da_dung = [...(!nguon.rieng_anh && (dang_bai || dung_anh_lam_video) ? anh_goc : []), ...(!nguon.rieng_video && dang_video ? video_goc : [])];
+  const da_dung = [...(!nguon.rieng_anh && dang_bai ? anh_goc : []), ...(!nguon.rieng_video && dang_video ? video_goc : [])];
   const tm_don = nguon.rieng_anh ? tm_video : tm;
   if (!nguon.rieng_anh && file_tu_viet && so_ok) da_dung.push(file_tu_viet);
   let luu_tru = null;

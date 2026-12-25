@@ -32,9 +32,8 @@ if demo:
     assert js.count("MA_DUNG = '';") == 1
     js = js.replace("MA_DUNG = '';", f"MA_DUNG = '{ma}';")
 ban = re.search(r"PHIEN_BAN = '(\d+\.\d+\.\d+)'", js)[1]
-muxer = "/* mp4-muxer 5.2.1 - MIT License - Copyright (c) 2023 Vanilagy - https://github.com/Vanilagy/mp4-muxer */\n" + doc("mp4-muxer.js")
 boi_den = ("/*BOIDEN*/", doc("boi-den.js"))
-trang = dien(doc("khung.html"), ("/*CSS*/", doc("giao-dien.css")), ("/*CONFIG*/", doc("config.mau.json")), ("/*MUXER*/", muxer), boi_den, ("/*JS*/", js))
+trang = dien(doc("khung.html"), ("/*CSS*/", doc("giao-dien.css")), ("/*CONFIG*/", doc("config.mau.json")), boi_den, ("/*JS*/", js))
 if demo:
     trang = trang.replace("<title>Nam Hồng Đăng Bài</title>", "<title>DEMO – Nam Hồng Đăng Bài</title>")
 (ra / "index.html").write_text(trang, encoding="utf-8")

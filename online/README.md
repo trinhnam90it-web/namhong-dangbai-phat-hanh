@@ -7,7 +7,7 @@ không qua máy chủ hay dịch vụ trung gian. Mã Facebook, cài đặt, nh�
 **Không đưa `config.json`, mã `EAA…`, App Secret lên kho này (kho công khai).**
 
 ## Sửa và ra bản mới
-1. Sửa file trong `nguon/` (`2_loi.js`: đăng bài · `3_video.js`: làm video · `5_`, `6_`: Hội nhóm · `7_the_noi_dung.js` và `cong-cu/`: thẻ Nội dung · `8_ung_dung.js`: các thẻ · `boi-den.js`: bôi đen, sao chép chữ).
+1. Sửa file trong `nguon/` (`2_loi.js`: đăng bài · `5_`, `6_`: Hội nhóm · `7_the_noi_dung.js` và `cong-cu/`: thẻ Nội dung · `8_ung_dung.js`: các thẻ · `boi-den.js`: bôi đen, sao chép chữ).
 2. Làm demo thì **không** đổi số phiên bản. Khi anh Nam duyệt lên bản chính mới tăng số cuối của `PHIEN_BAN` trong `nguon/1_kho.js` (2.3.0 → 2.3.1 … 2.3.9 → 2.4.0) và ghi vào lịch sử bên dưới.
 3. Chạy `python3 online/nguon/dong_goi.py` → ra `index.html`, `chen-logo.html`, `lam-video.html`, `phien-ban.json`, `ma-nguon.zip` (toàn bộ mã nguồn, nút Backup dùng).
    Bản xem thử: `python3 online/nguon/dong_goi.py demo` → ra `online-demo/` (kho dữ liệu riêng, chặn đăng thật).
@@ -18,6 +18,7 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
+- **2.3.3 (25/12/2026)** – Trang chính bỏ tự ghép video từ ảnh (và 3 ô cài đặt của nó), chỉ đăng video có sẵn trong thư mục; ai chưa có video thì báo trước khi đăng.
 - **2.3.2 (25/12/2026)** – Làm video: mỗi kinh doanh chọn một thư mục riêng, lấy ảnh và lưu video cùng chỗ đó (thư mục nằm trong AnhMoi_chenlogo cũng được); bỏ hộp chặn “Không dùng được”; hỏi trước khi đổi thư mục đăng bài.
 - **2.3.1 (25/12/2026)** – Chèn logo bỏ ô “Lưu để đăng cho”, ảnh chỉ lưu vào một thư mục anh chọn; thư mục chưa mở được thì hỏi chọn lại trước khi xuất.
 - **2.3.0 (25/12/2026)** – Cập nhật dữ liệu và Backup mỗi phần chọn một thư mục riêng, file lưu thẳng vào đó; số phiên bản chỉ tăng khi lên bản chính.
