@@ -1,7 +1,6 @@
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.2.1', BAN_ONLINE = 3;
+const PHIEN_BAN = '2.2.4';                        // mỗi lần sửa tăng số cuối: 2.2.5, 2.2.6…
 const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
-const TEN_BAN = `${PHIEN_BAN} (bản ${LA_DEMO ? 'demo' : 'online'} ${BAN_ONLINE})`;
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
 const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom
 const kenh = 'BroadcastChannel' in window ? new BroadcastChannel(KHO) : null;
@@ -29,7 +28,7 @@ const kv = {
   xoa: k => db('kv', 'readwrite', s => s.delete(k)),
   khoa: async dau => (await db('kv', 'readonly', s => s.getAllKeys(IDBKeyRange.bound(dau, dau + '\uffff')))),
 };
-/** Bản demo mở lần đầu: chép cài đặt, thư mục đã chọn, Hội nhóm từ bản đang dùng. Chỉ đọc, không sửa gì ở kho kia. */
+/** Bản demo mở lần đầu ở mỗi phiên bản: chép cài đặt, thư mục đã chọn, Hội nhóm từ bản đang dùng. Chỉ đọc, không sửa gì ở kho kia. */
 async function chepTuBanDangDung() {
   const d = await new Promise(ok => {
     const r = indexedDB.open('nam-hong-dang-bai');

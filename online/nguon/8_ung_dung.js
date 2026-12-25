@@ -21,7 +21,7 @@ const UD = {
     this.o_kq = el('div', { class: 'ket-qua', role: 'log', tabindex: '0' });
     this.trang_thai = nho('Sẵn sàng');
     const loai = LOAI_DANG[cfg.loai_dang] ? cfg.loai_dang : 'ca';
-    this.e_chinh = el('section', {}, el('h1', {}, 'Nam Hồng Đăng Bài'), this.tom_tat,
+    this.e_chinh = el('section', {}, el('h1', {}, 'Nam Hồng Đăng Bài ', el('span', { class: 'phien-ban' }, `Phiên bản ${PHIEN_BAN}`)), this.tom_tat,
       el('fieldset', {}, el('legend', {}, 'Đăng cho nhân viên'), this.ds_nv),
       el('fieldset', {}, el('legend', {}, 'Đăng gì'), hangNut(radio('loai_dang', 'ca', 'Bài viết + video', loai), radio('loai_dang', 'bai', 'Chỉ bài viết (ảnh + nội dung)', loai), radio('loai_dang', 'video', 'Chỉ video (thước phim)', loai), nho('Phần không đăng để nguyên cho lần sau.'))),
       el('fieldset', {}, el('legend', {}, 'Thời gian đăng'), hangNut(lich), hangNut(radio('che_do', 'ngay', 'Đăng ngay tất cả bài', '')),
@@ -37,7 +37,7 @@ const UD = {
   },
   taiNvChinh() {
     const cfg = docConfig(), ds = cfg.nhan_vien || [], da_nhap = cfg.noi_dung_lan_toi || {};
-    const nutNd = (khoa, ten) => { const co = coNhapNoiDung(da_nhap[khoa]); return nut(co ? '✎ Nội dung: ĐÃ NHẬP' : '✎ Nội dung: tự viết', () => this.hopNoiDung(khoa, ten), co ? 'chinh' : ''); };
+    const nutNd = (khoa, ten) => { const co = coNhapNoiDung(da_nhap[khoa]), r = cfg.nguon_lan_toi?.[khoa]; return nut((co ? '✎ Nội dung: ĐÃ NHẬP' : '✎ Nội dung: tự viết') + (r ? ' · ảnh/video: chọn riêng' : ''), () => this.hopNoiDung(khoa, ten), co || r ? 'chinh' : ''); };
     const het = co => { this.bo_chon = new Set(co ? [] : ds.map(n => n.ten)); this.taiNvChinh(); };
     this.ds_nv.replaceChildren(nho('Bấm "Nội dung" để gõ tiêu đề, nội dung, thông tin xưởng; bỏ trống thì phần mềm tự viết. Đăng xong tự xóa tiêu đề và nội dung.'),
       ...(ds.length ? [el('div', { class: 'luoi-nv' }, ds.map(n => el('div', { class: 'hang' }, el('label', {}, el('input', { type: 'checkbox', checked: !this.bo_chon.has(n.ten),
@@ -54,10 +54,35 @@ const UD = {
     const tinh = () => { const [b, v] = ghepNoiDungNhap(chuanHoaNoiDung(lay())).map(x => ganChanBai(cfg, x, chan.value)); dem.textContent = `Bài viết: ${b.length} ký tự · Video: ${v.length} ký tự`; };
     for (const o of [td, bai, vid, chan]) o.addEventListener('input', tinh);
     tinh();
-    const luu = async nd => { await datNoiDung(khoa, nd, chan.value); return true; };
+    // nơi lấy ảnh, video: bỏ trống = thư mục mặc định đã khai ở thẻ Nhân viên (hoặc Thư mục ảnh chung)
+    const mac_dinh = khoa === KHOA_CHUNG ? cfg.thu_muc_anh : cfg.nhan_vien.find(n => n.ten === khoa)?.thu_muc_anh, nguon = { ...cfg.nguon_lan_toi?.[khoa] };
+    const dongNguon = (loai, chu) => {
+      const ten_tm = el('b', { class: 'ten-nguon' }), dem_tm = nho(), bo = nut('Mặc định', () => { nguon[loai] = ''; return ve(); });
+      const ve = async () => {
+        bo.hidden = !nguon[loai];
+        ten_tm.textContent = nguon[loai] || `${mac_dinh} (mặc định)`;
+        dem_tm.textContent = '';
+        const t = await timThuMuc(nguon[loai] || mac_dinh);
+        if (!t) { dem_tm.textContent = 'Chưa mở được thư mục này trên máy này.'; return; }
+        const { anh, video } = await timFileMoi(t);
+        dem_tm.textContent = loai === 'anh' ? `Đang có ${anh.length} ảnh.` : video.length ? `Đang có ${video.length} video, sẽ đăng: ${video[0].name}` : 'Chưa có video: phần mềm tự ghép video từ ảnh.';
+      };
+      const o = el('div', { class: 'nguon' }, hangNut(chu, ten_tm, day(), nut('Chọn…', async () => {
+        const p = await chonThuMucLayDuongDan(nguon[loai] || mac_dinh);
+        if (!p) return;
+        const [a, b] = [await timThuMuc(p), await timThuMuc(mac_dinh)];
+        nguon[loai] = a && b && await a.isSameEntry(b) ? '' : p;   // chọn đúng thư mục mặc định thì coi như không chọn
+        await ve();
+      }), bo), dem_tm);
+      return { o, ve };
+    };
+    const ng_anh = dongNguon('anh', 'Ảnh:'), ng_video = dongNguon('video', 'Video:');
+    ng_anh.ve().then(ng_video.ve).catch(() => {});             // lần lượt, để chỉ hỏi quyền mở thư mục một lần
+    const luu = async nd => { await datNoiDung(khoa, nd, chan.value); await datNguon(khoa, nguon.anh || '', nguon.video || ''); return true; };
     const o = (t, e) => el('label', { class: 'o' }, t, e);
     if (await hop(`Nội dung đăng lần tới – ${ten}`, [
       el('p', { class: 'nho' }, `Đăng lên các fanpage của ${ten}. Đã nhập tiêu đề / nội dung thì đăng đúng như gõ, KHÔNG dùng chân bài mặc định của Cài đặt. Bỏ trống mục 1 và 2 = phần mềm tự viết như cũ.`),
+      el('fieldset', {}, el('legend', {}, 'Ảnh và video lấy từ đâu'), ng_anh.o, ng_video.o, nho('Không chọn → lấy thư mục mặc định. Thư mục chọn riêng chỉ dùng cho lần đăng tới, đăng xong ảnh, video trong đó để nguyên.')),
       el('fieldset', {}, el('legend', {}, '1. Tiêu đề (dùng chung cho bài viết và video)'), td, nho('Bỏ trống → video lấy dòng đầu của nội dung bài viết làm tiêu đề.')),
       el('fieldset', {}, el('legend', {}, '2. Nội dung'), o('Nội dung bài viết (đăng kèm ảnh):', bai), o('Nội dung video (chú thích thước phim):', vid), nho('Bỏ trống → video chỉ đăng tiêu đề + thông tin xưởng, phần mềm không tự viết thêm.')),
       el('fieldset', {}, el('legend', {}, '3. Thông tin xưởng gắn cuối bài (dùng chung cho bài viết và video)'), chan, hangNut(nho('Giữ lại cho các lần sau. Bỏ trống = không gắn gì.'), day(), nut('Chép từ Cài đặt', () => { chan.value = chanMacDinh(cfg); tinh(); }))), dem],
@@ -78,7 +103,8 @@ const UD = {
     if (!thu && LA_DEMO) return baoTin('Bản demo không đăng thật', 'Đây là bản xem thử nên chỉ “Chạy thử” được. Ảnh, video anh vừa lưu vào AnhMoi vẫn nằm trong thư mục; muốn đăng thì mở bản đang dùng.');
     if (!thu) {
       const khi = { lich: 'theo giờ đã cài (giờ đã qua thì đăng ngay)', ngay: 'ĐĂNG NGAY tất cả', hen: `hẹn ${this.gio_hen.value} ngày ${this.ngay_hen.value}` }[args.che_do];
-      if (!await hoiCo('Đăng thật', `Đăng thật lên Facebook?\n\nNhân viên: ${args.ds_nv.map(n => n.ten).join(', ') || 'các fanpage đăng chung'}\nĐăng: ${LOAI_DANG[args.loai_dang]}\nThời gian: ${khi}\n\nẢnh, video đã đăng sẽ chuyển vào thư mục da_dang.\nGiữ trang này mở tới khi hiện “Xong”.`)) return;
+      const rieng = (args.ds_nv.length ? args.ds_nv.map(n => n.ten) : [KHOA_CHUNG]).flatMap(k => { const r = cfg.nguon_lan_toi?.[k] || {}, t = k === KHOA_CHUNG ? '' : k + ' · '; return [r.anh && `  ${t}Ảnh: ${r.anh}`, r.video && `  ${t}Video: ${r.video}`].filter(Boolean); });
+      if (!await hoiCo('Đăng thật', `Đăng thật lên Facebook?\n\nNhân viên: ${args.ds_nv.map(n => n.ten).join(', ') || 'các fanpage đăng chung'}\nĐăng: ${LOAI_DANG[args.loai_dang]}\nThời gian: ${khi}\n\n${rieng.length ? `Thư mục chọn riêng (đăng xong để nguyên):\n${rieng.join('\n')}\n\n` : ''}Ảnh, video đã đăng ở thư mục mặc định sẽ chuyển vào thư mục da_dang.\nGiữ trang này mở tới khi hiện “Xong”.`)) return;
       if (cfg.loai_dang !== args.loai_dang) { cfg.loai_dang = args.loai_dang; await luuConfig(cfg); }
     }
     args.thu_muc = await moThuMucCanDung(cfg, args.ds_nv);
@@ -111,7 +137,7 @@ const UD = {
       day(), /\.(html|mp4)$/.test(k) && nut('Mở', async () => mo(URL.createObjectURL(await kv.doc(k)))), nut('Tải về', async () => taiXuong(k.split('/').pop(), await kv.doc(k))))) : nho('Chưa có. Bấm “Chạy thử” để tạo.')], [['Đóng', true]], 720);
   },
   async moThuMucAnh(duong_dan) {
-    const cfg = docConfig(), ds = duong_dan ? [duong_dan] : cfg.nhan_vien?.length ? cfg.nhan_vien.map(n => n.thu_muc_anh) : [cfg.thu_muc_anh], than = [], url = [];
+    const cfg = docConfig(), ds = duong_dan ? [duong_dan] : [...new Set((cfg.nhan_vien?.length ? cfg.nhan_vien.map(n => nguonCua(cfg, n.ten, n.thu_muc_anh)) : [nguonCua(cfg, KHOA_CHUNG, cfg.thu_muc_anh)]).flatMap(n => [n.anh, n.video]))], than = [], url = [];
     for (const p of ds) {
       const tm = await timThuMuc(p);
       than.push(el('h4', {}, p));
@@ -238,7 +264,7 @@ const UD = {
     const cfg = docConfig(), nv = cfg.nhan_vien[i];
     if (!await hoiCo('Xóa nhân viên', `Xóa ${nv.ten}?\n(Thư mục ảnh của người này vẫn giữ nguyên.)`)) return;
     cfg.nhan_vien.splice(i, 1);
-    for (const k of ['noi_dung_lan_toi', 'chan_bai_rieng']) if (cfg[k]) delete cfg[k][nv.ten];
+    for (const k of ['noi_dung_lan_toi', 'chan_bai_rieng', 'nguon_lan_toi']) if (cfg[k]) delete cfg[k][nv.ten];
     await luuConfig(cfg);
     this.bang_nv.id = null; this.taiNhanVien(); this.taiNvChinh();
   },
@@ -263,7 +289,7 @@ const UD = {
       const moi = { ...nv, ten: t, pages: pg.lay(), thu_muc_anh: tm.value.trim().replace(/\\/g, '/') };
       if (g.length) moi.khung_gio = g; else delete moi.khung_gio;
       if (pc.value.trim()) moi.ghi_chu_noi_dung = pc.value.trim(); else delete moi.ghi_chu_noi_dung;
-      for (const k of ['noi_dung_lan_toi', 'chan_bai_rieng']) if (nv.ten && nv.ten !== t && c[k]?.[nv.ten]) { c[k][t] = c[k][nv.ten]; delete c[k][nv.ten]; }
+      for (const k of ['noi_dung_lan_toi', 'chan_bai_rieng', 'nguon_lan_toi']) if (nv.ten && nv.ten !== t && c[k]?.[nv.ten]) { c[k][t] = c[k][nv.ten]; delete c[k][nv.ten]; }
       if (i === null) ds.push(moi); else ds[i] = moi;
       await luuConfig(c);
       if (!await timThuMuc(moi.thu_muc_anh, true)) await baoTin('Chưa nối thư mục', `Đã lưu nhân viên, nhưng chưa mở được ${moi.thu_muc_anh} trên máy này.\nVào thẻ Cài đặt chọn “Thư mục gốc trên máy này”, hoặc bấm Chọn… ở đây.`);
@@ -293,8 +319,8 @@ const UD = {
   /* ------------------------------------------------ Hệ thống */
   theHeThong() {
     const taiJson = (ten, d) => taiXuong(ten, new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }));
-    return el('section', {}, el('h2', {}, 'Cách chạy'), el('p', { class: 'nho' }, 'Bản online không tự chạy hằng ngày: mỗi lần đăng anh bấm “Đăng thật” ở Trang chính và giữ trang mở tới khi xong. Bài đã hẹn giờ thì Facebook giữ và tự đăng, tắt máy vẫn lên.'),
-      el('h2', {}, 'Cập nhật phần mềm'), hangNut(`Phiên bản đang dùng: ${TEN_BAN}`, nut('Kiểm tra bản mới', async () => { if (!await this.kiemTraBanMoi()) await baoTin('Đã mới nhất', `Anh đang dùng bản mới nhất (${TEN_BAN}).`); })),
+    return el('section', {}, el('h2', {}, 'Cách chạy'), el('p', { class: 'nho' }, 'Phần mềm không tự chạy hằng ngày: mỗi lần đăng anh bấm “Đăng thật” ở Trang chính và giữ trang mở tới khi xong. Bài đã hẹn giờ thì Facebook giữ và tự đăng, tắt máy vẫn lên.'),
+      el('h2', {}, 'Cập nhật phần mềm'), hangNut(`Phiên bản đang dùng: ${PHIEN_BAN}`, nut('Kiểm tra bản mới', async () => { if (!await this.kiemTraBanMoi()) await baoTin('Đã mới nhất', `Anh đang dùng bản mới nhất (${PHIEN_BAN}).`); })),
       el('h2', {}, 'Dữ liệu'), el('p', { class: 'nho' }, 'Cài đặt, quyền fanpage, nhật ký và Hội nhóm lưu trong trình duyệt của máy này; cập nhật phần mềm không làm mất. Xóa dữ liệu duyệt web của Chrome thì mất, nên thỉnh thoảng tải bản lưu về.'),
       el('p', { class: 'nho' }, 'Sang máy khác: tải 2 file dưới đây, chép bằng USB sang máy kia rồi nhập vào. Không gửi config.json qua chat vì có mã bí mật.'),
       hangNut(nut('Tải cài đặt (config.json)', () => taiJson('config.json', docConfig())), nut('Nhập cài đặt từ máy khác (config.json)…', () => this.nhapConfig())),
@@ -313,17 +339,18 @@ const UD = {
     const r = await fetch('phien-ban.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('Không kiểm tra được bản mới.');
     const b = await r.json();
-    if (b.ban_online <= BAN_ONLINE) return false;
-    this.thanh_moi.replaceChildren(el('b', {}, `Có phiên bản mới ${b.phien_ban} (bản online ${b.ban_online}).`), day(), nut('Cập nhật ngay', () => {
+    const so = v => String(v).split('.').reduce((t, x) => t * 1000 + +x, 0);
+    if (so(b.phien_ban) <= so(PHIEN_BAN)) return false;
+    this.thanh_moi.replaceChildren(el('b', {}, `Có phiên bản mới ${b.phien_ban}.`), day(), nut('Cập nhật ngay', () => {
       if (this.dang_chay) return baoTin('Đang bận', 'Chờ phần mềm chạy xong rồi cập nhật.');
-      location.replace(`${location.pathname}?ban=${b.ban_online}`);
+      location.replace(`${location.pathname}?ban=${b.phien_ban}`);
     }, 'chinh'));
     this.thanh_moi.hidden = false;
     return true;
   },
 
   async moMay() {
-    if (LA_DEMO && !await kv.doc('config')) await chepTuBanDangDung();
+    if (LA_DEMO && await kv.doc('ban_demo') !== PHIEN_BAN) { await chepTuBanDangDung(); await kv.ghi('ban_demo', PHIEN_BAN); }
     DEM.config = await kv.doc('config') || JSON.parse(document.getElementById('config-mau').textContent);
     DEM.hoi_nhom = chuanHoaHoiNhom(await kv.doc('hoi_nhom'));
     inRa = s => this.ghi(s);
@@ -333,7 +360,7 @@ const UD = {
     this.noi_dung = new TheNoiDung();
     this.tab = theTab([['Trang chính', chinh, () => this.taiNvChinh()], ['Nội dung', this.noi_dung.e, () => this.noi_dung.lamMoi()], ['Hội nhóm', this.hoi_nhom.e, () => this.hoi_nhom.lamMoi()], ['Cài đặt', this.theCaiDat(), () => this.taiCaiDat()], ['Fanpage', this.theFanpage(), () => this.taiFanpage()],
       ['Nhân viên', this.theNhanVien(), () => this.taiNhanVien()], ['Nhật ký', this.theNhatKy(), () => this.taiNhatKy()], ['Hệ thống', this.theHeThong()]], 'chinh');
-    document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử thẻ Nội dung. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);
+    document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử trước khi đưa lên phần mềm. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);
     this.hoi_nhom.tab.dau();
     this.tab.dau();
     this.ghi('Chào anh! Lần đầu dùng trên máy này, làm lần lượt:\n  0. Đang dùng bản cài máy: thẻ Cài đặt → "Nhập cài đặt từ máy khác (config.json)…" là có đủ, bỏ qua bước 2, 3.\n  1. Thẻ Cài đặt: chọn Thư mục gốc trên máy này; điền SĐT, địa chỉ → Lưu.\n  2. Thẻ Fanpage: điền ID + khóa bí mật ứng dụng, dán mã EAA… → Kết nối.\n  3. Thẻ Nhân viên: thêm nhân viên, tick fanpage giao cho từng người.\n  4. Tick nhân viên, chọn thời gian đăng, bấm "Chạy thử" để xem trước, "Đăng thật" để đăng.\nKết quả có link từng bài, bấm vào link để mở.');

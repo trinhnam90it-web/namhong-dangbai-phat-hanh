@@ -26,7 +26,7 @@ js = "\n".join(p.read_text(encoding="utf-8") for p in sorted(d.glob("[0-9]_*.js"
 if demo:
     assert js.count("LA_DEMO = false;") == 1
     js = js.replace("LA_DEMO = false;", "LA_DEMO = true;")
-m = re.search(r"PHIEN_BAN = '([\d.]+)', BAN_ONLINE = (\d+)", js)
+ban = re.search(r"PHIEN_BAN = '(\d+\.\d+\.\d+)'", js)[1]
 muxer = "/* mp4-muxer 5.2.1 - MIT License - Copyright (c) 2023 Vanilagy - https://github.com/Vanilagy/mp4-muxer */\n" + doc("mp4-muxer.js")
 boi_den = ("/*BOIDEN*/", doc("boi-den.js"))
 trang = dien(doc("khung.html"), ("/*CSS*/", doc("giao-dien.css")), ("/*CONFIG*/", doc("config.mau.json")), ("/*MUXER*/", muxer), boi_den, ("/*JS*/", js))
@@ -35,5 +35,6 @@ if demo:
 (ra / "index.html").write_text(trang, encoding="utf-8")
 for ten in ("chen-logo.html", "lam-video.html"):
     (ra / ten).write_text(dien(doc("cong-cu/" + ten), boi_den), encoding="utf-8")
-(ra / "phien-ban.json").write_text(json.dumps({"phien_ban": m[1], "ban_online": int(m[2])}) + "\n", encoding="utf-8")
-print(ra, "index.html", len(trang) // 1024, "KB · bản", m[2], "demo" if demo else "")
+# ban_online: chỉ để trang bản cũ (“bản online 3” trở về trước) còn mở trên máy nhận ra có bản mới
+(ra / "phien-ban.json").write_text(json.dumps({"phien_ban": ban, "ban_online": int(ban.split(".")[2])}) + "\n", encoding="utf-8")
+print(ra, "index.html", len(trang) // 1024, "KB · phiên bản", ban, "demo" if demo else "")

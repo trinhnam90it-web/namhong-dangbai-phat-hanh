@@ -196,6 +196,17 @@ function ganChanBai(cfg, bai, chan = null) {
   if (bai.includes(chan) || so_dt.some(x => x.length >= 9 && so_bai.includes(x))) return bai;
   return `${bai}\n\n${chan}`;
 }
+/** Nơi lấy ảnh, video cho lần đăng tới: thư mục chọn riêng ở hộp Nội dung, bỏ trống thì thư mục mặc định của nhân viên. */
+function nguonCua(cfg, khoa, mac_dinh) {
+  const r = cfg.nguon_lan_toi?.[khoa] || {};
+  return { anh: r.anh || mac_dinh, video: r.video || mac_dinh, rieng_anh: !!r.anh, rieng_video: !!r.video };
+}
+async function datNguon(khoa, anh, video) {
+  const cfg = docConfig(), ng = cfg.nguon_lan_toi ||= {};
+  if (anh || video) ng[khoa] = { anh, video }; else delete ng[khoa];
+  await luuConfig(cfg);
+}
+
 async function datNoiDung(khoa, noi_dung, chan) {
   const cfg = docConfig();
   const nd = cfg.noi_dung_lan_toi ||= {}, cb = cfg.chan_bai_rieng ||= {};
@@ -362,14 +373,15 @@ async function canhBaoThuMucCon(tm, con) {
 /** Mở (và xin quyền) các thư mục cần dùng ngay lúc vừa bấm nút, trước khi chạy việc lâu. */
 async function moThuMucCanDung(cfg, ds_nv) {
   const kq = new Map();
-  for (const p of new Set(ds_nv.length ? ds_nv.map(n => n.thu_muc_anh) : [cfg.thu_muc_anh])) kq.set(p, await timThuMuc(p));
+  const nguon = ds_nv.length ? ds_nv.map(n => nguonCua(cfg, n.ten, n.thu_muc_anh)) : [nguonCua(cfg, KHOA_CHUNG, cfg.thu_muc_anh)];
+  for (const p of new Set(nguon.flatMap(n => [n.anh, n.video]))) kq.set(p, await timThuMuc(p));
   const xuat = await kv.doc('tm:' + (cfg.thu_muc_xuat || '')) ? await timThuMuc(cfg.thu_muc_xuat) : null;
   return { anh: kq, xuat };
 }
 
 async function lenhChay(args) {
   const cfg = docConfig();
-  inRa(`Phần mềm đăng bài Nam Hồng - phiên bản ${TEN_BAN}`);
+  inRa(`Phần mềm đăng bài Nam Hồng - phiên bản ${PHIEN_BAN}`);
   if (args.thu) inRa('CHẠY THỬ: làm video, viết bài, tạo gói đăng nhóm. KHÔNG đăng lên Facebook.');
   if (!tatCaPage(cfg).length) inRa('Chưa kết nối fanpage nào. Vào thẻ Fanpage để kết nối Facebook.');
   if (args.che_do === 'hen') inRa('Hẹn giờ: ' + args.gio_hen_unix.map(hienGio).join(', '));
@@ -396,15 +408,25 @@ function inTongKet(args) {
 }
 
 async function chayMotNhom(cfg, args) {
-  const ngay = homNay(), tm = args.thu_muc.anh.get(cfg.thu_muc_anh);
+  const ngay = homNay(), khoa_nd = cfg._ten_nv || KHOA_CHUNG, nguon = nguonCua(cfg, khoa_nd, cfg.thu_muc_anh);
+  const tm = args.thu_muc.anh.get(nguon.anh), tm_video = args.thu_muc.anh.get(nguon.video);
+  for (const [co, t, p] of [[nguon.rieng_anh, tm, nguon.anh], [nguon.rieng_video, tm_video, nguon.video]]) {
+    if (co && !t) return inRa(`Không mở được thư mục anh chọn riêng: ${p}.\nBấm nút “Nội dung” ở Trang chính, bấm Chọn… để chọn lại, hoặc bấm “Mặc định”.`);
+  }
   if (!tm) {
     inRa(`Không mở được thư mục ảnh ${cfg.thu_muc_anh} trên máy này.\nVào thẻ Cài đặt → “Thư mục gốc trên máy này” → Chọn…, chọn thư mục đang chứa thư mục ảnh đó (ví dụ My Drive).`);
     return;
   }
   const loai = args.loai_dang, dang_bai = loai !== 'video', dang_video = loai !== 'bai';
   let { anh: anh_goc, video: video_goc, con, khac } = await timFileMoi(tm);
+  if (nguon.video !== nguon.anh) {
+    if (!tm_video) inRa(`  Không mở được thư mục mặc định ${nguon.video} nên không tìm video có sẵn ở đó.`);
+    video_goc = tm_video ? (await timFileMoi(tm_video)).video : [];
+  }
+  if (nguon.rieng_anh) inRa(`Ảnh lấy từ thư mục chọn riêng: ${nguon.anh}`);
+  if (nguon.rieng_video) inRa(`Video lấy từ thư mục chọn riêng: ${nguon.video}`);
   if (!anh_goc.length) await canhBaoThuMucCon(tm, con);
-  const khoa_nd = cfg._ten_nv || KHOA_CHUNG, nd_luu = cfg.noi_dung_lan_toi?.[khoa_nd];
+  const nd_luu = cfg.noi_dung_lan_toi?.[khoa_nd];
   const nd_phan_mem = coNhapNoiDung(nd_luu) ? chuanHoaNoiDung(nd_luu) : null;
   let [file_tu_viet, tu_viet] = await docNoiDungTuViet(khac);
   const co_noi_dung = !!(nd_phan_mem || tu_viet);
@@ -416,7 +438,7 @@ async function chayMotNhom(cfg, args) {
   } else if (loai === 'video') {
     if (!video_goc.length && anh_goc.length < 2) return inRa('Chỉ đăng video nhưng thư mục chưa có video (và không đủ 2 ảnh để tự ghép). Bỏ qua.');
     if (video_goc.length && anh_goc.length) inRa(`  Chỉ đăng video: ${anh_goc.length} ảnh để nguyên trong thư mục cho lần sau.`);
-  } else if (!anh_goc.length && !video_goc.length) return inRa(`Không có ảnh mới trong ${cfg.thu_muc_anh}. Hôm nay chưa chụp ảnh?`);
+  } else if (!anh_goc.length && !video_goc.length) return inRa(`Không có ảnh mới trong ${nguon.anh}. Hôm nay chưa chụp ảnh?`);
 
   const ra = [], xuat = async (ten, blob, giu) => {   // kết quả: ghi vào thư mục kết quả nếu có chọn; bản gọn giữ trong trình duyệt
     ra.push(ten);
@@ -443,6 +465,7 @@ async function chayMotNhom(cfg, args) {
   // 2. video thước phim: dùng video tự quay nếu có, không thì ghép từ ảnh
   let reel = null, dung_anh_lam_video = false;
   if (dang_video && video_goc.length) {
+    if (video_goc.length > 1) inRa(`  Có ${video_goc.length} video, mỗi lần đăng 1 video: ${video_goc[0].name}`);
     reel = { ten: video_goc[0].name, blob: await video_goc[0].getFile() };
   } else if (dang_video && anh.length >= 2) {
     inRa('Đang ghép video từ ảnh...');
@@ -518,7 +541,7 @@ async function chayMotNhom(cfg, args) {
 
   // 5. gói đăng nhóm + tin nhắn (lỗi ở bước phụ này không chặn bước dọn file)
   try {
-    const noi = args.thu ? cfg.thu_muc_anh : `${cfg.thu_muc_anh}/da_dang/${ngay}`;
+    const noi = args.thu || nguon.rieng_anh ? nguon.anh : `${cfg.thu_muc_anh}/da_dang/${ngay}`;
     await xuat(`goi_dang_nhom_${ngay}.html`, await taoGoiDangNhom(cfg, ngay, bai, anh, reel?.ten, noi), true);
     inRa('Đã tạo gói đăng nhóm: bấm “Mở thư mục kết quả” để xem.');
   } catch (e) { inRa(`  Không tạo được gói đăng nhóm (${e.message}); bài trên page vẫn đã đăng.`); }
@@ -529,16 +552,22 @@ async function chayMotNhom(cfg, args) {
     inRa('Đã dùng xong nội dung nhập tay, lần sau phần mềm tự viết (trừ khi nhập nội dung mới).');
   }
 
-  // 6. dọn ảnh gốc
-  const da_dung = [...(dang_bai || dung_anh_lam_video ? anh_goc : []), ...(dang_video ? video_goc : [])];
-  if (file_tu_viet && so_ok) da_dung.push(file_tu_viet);
+  if ((nguon.rieng_anh || nguon.rieng_video) && so_ok) {
+    await datNguon(khoa_nd, '', '');
+    inRa('Ảnh, video trong thư mục chọn riêng để nguyên, không chuyển đi. Lần sau phần mềm lấy lại từ thư mục mặc định.');
+  }
+
+  // 6. dọn ảnh gốc ở thư mục mặc định; thư mục chọn riêng không đụng tới
+  const da_dung = [...(!nguon.rieng_anh && (dang_bai || dung_anh_lam_video) ? anh_goc : []), ...(!nguon.rieng_video && dang_video ? video_goc : [])];
+  const tm_don = nguon.rieng_anh ? tm_video : tm;
+  if (!nguon.rieng_anh && file_tu_viet && so_ok) da_dung.push(file_tu_viet);
   let luu_tru = null;
   for (const h of da_dung) {
     try {
-      luu_tru ||= await (await tm.getDirectoryHandle('da_dang', { create: true })).getDirectoryHandle(ngay, { create: true });
-      await chuyenFile(tm, h, luu_tru);
+      luu_tru ||= await (await tm_don.getDirectoryHandle('da_dang', { create: true })).getDirectoryHandle(ngay, { create: true });
+      await chuyenFile(tm_don, h, luu_tru);
     } catch (e) { inRa(`  Không chuyển được ${h.name} vào da_dang (${e.message}). Hãy tự chuyển, nếu không lần sau sẽ đăng lại.`); }
   }
-  if (!so_ok) inRa(`Chưa đăng được bài nào. Ảnh, video đã chuyển vào ${tm.name}/da_dang/${ngay}; muốn đăng lại thì chép trở ra.`);
+  if (!so_ok) inRa(!da_dung.length ? 'Chưa đăng được bài nào. Ảnh, video vẫn để nguyên.' : `Chưa đăng được bài nào. Ảnh, video đã chuyển vào ${tm_don.name}/da_dang/${ngay}; muốn đăng lại thì chép trở ra.`);
   inRa('Xong.');
 }

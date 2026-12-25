@@ -164,7 +164,7 @@ class TheNoiDung {
     this.dang_mo = loai === 'logo' ? 0 : 1;
     if (this.khung[loai]) { if (loai === 'logo') this.khung.logo.contentWindow.postMessage({ nh: 'noi-luu' }, location.origin); return this.khung[loai].xong; }
     const [file, ten] = loai === 'logo' ? ['chen-logo.html', 'Chèn logo'] : ['lam-video.html', 'Làm video'];
-    const k = this.khung[loai] = el('iframe', { class: 'cong-cu', title: ten, src: `${file}?ban=${BAN_ONLINE}`, allow: 'clipboard-write' });
+    const k = this.khung[loai] = el('iframe', { class: 'cong-cu', title: ten, src: `${file}?ban=${PHIEN_BAN}`, allow: 'clipboard-write' });
     k.xong = new Promise(ok => { k.addEventListener('load', () => ok(k), { once: true }); });
     this['o_' + loai].replaceChildren(k);
     return k.xong;

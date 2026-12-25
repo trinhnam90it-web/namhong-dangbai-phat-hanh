@@ -1,7 +1,8 @@
 :root{--do:#c8102e;--chu:#1f2328;--nho:#5d6066;--vien:#d4d7dc;--nen:#f3f4f6;--mat:#fff;color-scheme:light}
 *{box-sizing:border-box;-webkit-user-select:text;user-select:text}[hidden]{display:none!important}
 body{margin:0;background:var(--nen);color:var(--chu);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-#app{max-width:1180px;margin:auto;padding:10px}
+html{scrollbar-gutter:stable}
+#app{max-width:1700px;margin:auto;padding:10px}
 h1{font-size:23px;color:var(--do);margin:0}h2{font-size:16px;margin:18px 0 6px}h3{margin:0;padding:14px 18px 0;font-size:18px}h4{margin:12px 0 2px}p{margin:6px 0}
 .nho{color:var(--nho);font-size:13.5px}.xuong-dong{white-space:pre-wrap;overflow-wrap:anywhere}.canh-bao{color:var(--do);font-weight:600}
 .tab{display:flex;flex-wrap:wrap;gap:3px}
@@ -43,5 +44,6 @@ fieldset{border:1px solid var(--vien);border-radius:7px;margin:10px 0;padding:8p
 dialog{border:0;border-radius:10px;padding:0;box-shadow:0 12px 44px #0005;max-height:calc(100vh - 24px);color:inherit}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0006}
 .than{padding:8px 18px;overflow:auto}.chan{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid #eceef1}
 .an-file{position:fixed;left:-999px}
-#app:has(>.khoi-tab>.noi-dung:not([hidden])){max-width:1700px}.noi-dung{padding:10px}.noi-dung .trang{padding:8px 10px}.cong-cu{display:block;width:100%;height:max(620px,calc(100vh - 215px));border:1px solid var(--vien);border-radius:7px;margin-top:8px}
+.noi-dung{padding:10px}.noi-dung .trang{padding:8px 10px}.cong-cu{display:block;width:100%;height:max(620px,calc(100vh - 215px));border:1px solid var(--vien);border-radius:7px;margin-top:8px}
+.phien-ban{font-size:14px;font-weight:600;color:var(--nho);white-space:nowrap}.nguon .hang{margin:3px 0 0}.ten-nguon{overflow-wrap:anywhere}
 @media(max-width:760px){#app{padding:6px}.trang{padding:10px}.tab button{padding:8px 10px;font-size:14px}.luoi{grid-template-columns:1fr;gap:3px}.luoi>label{padding-top:8px}.san,.hai-cot{grid-template-columns:1fr}.luoi-nv{grid-template-columns:1fr}.ds-page{grid-template-columns:1fr}.cach{display:none}.ket-qua{height:320px}}

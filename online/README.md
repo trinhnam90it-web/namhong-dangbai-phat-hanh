@@ -1,4 +1,4 @@
-# Nam Hồng Đăng Bài – bản online
+# Nam Hồng Đăng Bài
 
 Mở bằng Chrome / Edge trên máy tính: https://trinhnam90it-web.github.io/namhong-dangbai-phat-hanh/online/
 
@@ -8,7 +8,7 @@ không qua máy chủ hay dịch vụ trung gian. Mã Facebook, cài đặt, nh�
 
 ## Sửa và ra bản mới
 1. Sửa file trong `nguon/` (`2_loi.js`: đăng bài · `3_video.js`: làm video · `5_`, `6_`: Hội nhóm · `7_the_noi_dung.js` và `cong-cu/`: thẻ Nội dung · `8_ung_dung.js`: các thẻ · `boi-den.js`: bôi đen, sao chép chữ).
-2. Tăng `BAN_ONLINE` trong `nguon/1_kho.js`, ghi thêm vào lịch sử bên dưới.
+2. Tăng số cuối của `PHIEN_BAN` trong `nguon/1_kho.js` (2.2.4 → 2.2.5…), ghi thêm vào lịch sử bên dưới.
 3. Chạy `python3 online/nguon/dong_goi.py` → ra `index.html`, `chen-logo.html`, `lam-video.html`, `phien-ban.json`.
    Bản xem thử: `python3 online/nguon/dong_goi.py demo` → ra `online-demo/` (kho dữ liệu riêng, chặn đăng thật).
 4. Đẩy lên `main`, và chép các file đó vào `online/` của nhánh `gh-pages` (đang là trang web).
@@ -17,6 +17,10 @@ Chú ý: workflow `dang-huong-dan.yml` ở kho phần mềm ghi đè cả nhánh
 Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, hoặc sửa workflow cho giữ thư mục này.
 
 ## Lịch sử
+Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
+- **2.2.4 (25/12/2026, đang ở bản demo)** – hộp Nội dung chọn được nơi lấy ảnh, video cho lần đăng tới; ghi phiên bản cạnh tên phần mềm;
+  mọi thẻ dùng chung một khung rộng;
+  bỏ cách đánh số “bản online”, từ đây dùng một số phiên bản duy nhất.
 - **Bản online 3 (25/12/2026)** – Chèn logo và Làm video bỏ số phiên bản riêng; Chèn logo lưu thêm vào thư mục tự chọn,
   Làm video mặc định lấy ảnh từ thư mục đó.
 - **Bản online 2 (chỉ ra bản demo)** – thẻ Nội dung sau Trang chính, gồm Chèn logo (1.11) và
