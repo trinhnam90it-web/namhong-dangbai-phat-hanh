@@ -392,7 +392,7 @@ window.NH=(()=>{
   if(on)document.documentElement.classList.add('nh');
   document.documentElement.dataset.theme='light';
   const save=async(ten,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ten;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
-  return {on,cha:on?window.parent.CAU_NOI:null,save,log(o){try{window.parent.CAU_NOI?.ghiViec(o,NH.emp)}catch(e){}}};
+  return {on,cha:on?window.parent.CAU_NOI:null,save,dau:on&&window.parent.CAU_NOI?.dau_ls||'',log(o){try{window.parent.CAU_NOI?.ghiViec(o,NH.emp)}catch(e){}}};
 })();
 </script>
 <script>
@@ -2320,7 +2320,8 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const store={get(k){try{const v=localStorage.getItem(NH.key?NH.key(k):k);return v===null&&NH.mau?NH.mau(k):v}catch(e){return null}},set(k,v){try{localStorage.setItem(NH.key?NH.key(k):k,v)}catch(e){}}};
+const store={get(k){try{const kh=NH.key?NH.key(k):k,v=(NH.dau?localStorage.getItem(NH.dau+kh):null)??localStorage.getItem(kh);return v===null&&NH.mau?NH.mau(k):v}catch(e){return null}},set(k,v){try{localStorage.setItem(NH.dau+(NH.key?NH.key(k):k),v)}catch(e){}}};
+NH.dangDung=()=>isBusy||items.length>0;   // đồng bộ cài đặt hỏi trước khi mở lại khung
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
