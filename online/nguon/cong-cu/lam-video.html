@@ -2331,7 +2331,7 @@ const status=t=>{$('status').textContent=t};
 const hoi=async s=>NH.cha?NH.cha.hoiCo('Làm video',s):confirm(s);   // hộp hỏi của phần mềm: chữ bôi đen được
 
 // ---------- kho nhỏ trong trình duyệt (giữ thư mục đã chọn, nhạc nền) ----------
-function idb(chung){return new Promise((res,rej)=>{const r=indexedDB.open('namhong-video'+(NH.emp&&!chung?'-'+NH.emp:''),1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idb(chung){return new Promise((res,rej)=>{const r=indexedDB.open('namhong-video'+(NH.emp&&!chung?'-'+(NH.dau?'demo-':'')+NH.emp:''),1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function kvGet(k,chung){try{const db=await idb(chung);const v=await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)});db.close();
   return v===undefined&&NH.emp&&!chung?kvGet(k,true):v}catch(e){return undefined}}   // khung chưa có thì lấy của kho chung cũ
 async function kvSet(k,v){try{const db=await idb();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch(e){}}

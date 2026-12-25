@@ -18,6 +18,7 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
+- **2.2.8 (25/12/2026, đang ở bản demo)** – thẻ Hệ thống: tải sao lưu về (một file có mật khẩu, gồm mọi dữ liệu), tải sao lưu lên để khôi phục, quay lại được.
 - **2.2.7 (25/12/2026)** – đổi mọi màu đỏ sang tông xanh của đầu trang (trừ báo lỗi và nút xóa). Lên bản chính, gồm cả 2.2.5 và 2.2.6.
 - **2.2.6 (25/12/2026, gộp vào 2.2.7)** – phần đầu trang xanh rêu, thẻ đánh số, thẻ đang chọn màu chanh như Công cụ Nam Hồng;
   mọi thẻ chung một khung 1240px; cài đặt Chèn logo, Làm video dùng chung giữa các máy qua thư mục NamHong_CaiDat trong Thư mục gốc.

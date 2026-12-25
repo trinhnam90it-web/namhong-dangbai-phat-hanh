@@ -43,7 +43,7 @@ async function trongKho([ten, bang, khoa], che_do, viec) {
     return await new Promise((ok, hong) => { const t = d.transaction(bang, che_do), r = viec(t.objectStore(bang)); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => hong(t.error); });
   } finally { d.close(); }
 }
-const KHO_LOGO = ['namhong-icons', 'icons', { keyPath: 'id' }], khoKhung = id => ['namhong-video' + (id ? '-' + id : ''), 'kv', undefined];
+const KHO_LOGO = ['namhong-icons', 'icons', { keyPath: 'id' }], khoKhung = id => ['namhong-video' + (id ? '-' + (LA_DEMO ? 'demo-' : '') + id : ''), 'kv', undefined];
 
 class DongBo {
   constructor(nd) {

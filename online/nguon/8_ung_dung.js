@@ -320,10 +320,11 @@ const UD = {
   /* ------------------------------------------------ Hệ thống */
   theHeThong() {
     const taiJson = (ten, d) => taiXuong(ten, new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }));
-    return el('section', {}, el('h2', {}, 'Cách chạy'), el('p', { class: 'nho' }, 'Phần mềm không tự chạy hằng ngày: mỗi lần đăng anh bấm “Đăng thật” ở Trang chính và giữ trang mở tới khi xong. Bài đã hẹn giờ thì Facebook giữ và tự đăng, tắt máy vẫn lên.'),
+    this.sao_luu = new SaoLuu(this);
+    return el('section', {}, this.sao_luu.e, el('h2', {}, 'Cách chạy'), el('p', { class: 'nho' }, 'Phần mềm không tự chạy hằng ngày: mỗi lần đăng anh bấm “Đăng thật” ở Trang chính và giữ trang mở tới khi xong. Bài đã hẹn giờ thì Facebook giữ và tự đăng, tắt máy vẫn lên.'),
       el('h2', {}, 'Cập nhật phần mềm'), hangNut(`Phiên bản đang dùng: ${PHIEN_BAN}`, nut('Kiểm tra bản mới', async () => { if (!await this.kiemTraBanMoi()) await baoTin('Đã mới nhất', `Anh đang dùng bản mới nhất (${PHIEN_BAN}).`); })),
-      el('h2', {}, 'Dữ liệu'), el('p', { class: 'nho' }, 'Cài đặt, quyền fanpage, nhật ký và Hội nhóm lưu trong trình duyệt của máy này; cập nhật phần mềm không làm mất. Xóa dữ liệu duyệt web của Chrome thì mất, nên thỉnh thoảng tải bản lưu về.'),
-      el('p', { class: 'nho' }, 'Sang máy khác: tải 2 file dưới đây, chép bằng USB sang máy kia rồi nhập vào. Không gửi config.json qua chat vì có mã bí mật.'),
+      el('h2', {}, 'Dữ liệu'), el('p', { class: 'nho' }, 'Dữ liệu lưu trong trình duyệt của máy này; cập nhật phần mềm không làm mất. Xóa dữ liệu duyệt web của Chrome thì mất, nên thỉnh thoảng tải bản sao lưu về.'),
+      el('p', { class: 'nho' }, 'File riêng từng phần (dùng với bản cài máy). Các file này không có mật khẩu: không gửi config.json qua chat vì có mã bí mật.'),
       hangNut(nut('Tải cài đặt (config.json)', () => taiJson('config.json', docConfig())), nut('Nhập cài đặt từ máy khác (config.json)…', () => this.nhapConfig())),
       hangNut(nut('Tải Hội nhóm (hoi_nhom.json)', () => taiJson('hoi_nhom.json', DEM.hoi_nhom)), nut('Nhập Hội nhóm (hoi_nhom.json)…', async () => {
         const d = await this.docJson();
@@ -371,6 +372,7 @@ const UD = {
     this.ghi('Chào anh! Lần đầu dùng trên máy này, làm lần lượt:\n  0. Đang dùng bản cài máy: thẻ Cài đặt → "Nhập cài đặt từ máy khác (config.json)…" là có đủ, bỏ qua bước 2, 3.\n  1. Thẻ Cài đặt: chọn Thư mục gốc trên máy này; điền SĐT, địa chỉ → Lưu.\n  2. Thẻ Fanpage: điền ID + khóa bí mật ứng dụng, dán mã EAA… → Kết nối.\n  3. Thẻ Nhân viên: thêm nhân viên, tick fanpage giao cho từng người.\n  4. Tick nhân viên, chọn thời gian đăng, bấm "Chạy thử" để xem trước, "Đăng thật" để đăng.\nKết quả có link từng bài, bấm vào link để mở.');
     if (!CO_THU_MUC) this.ghi('CHÚ Ý: trình duyệt này không mở được thư mục ảnh nên không đăng bài được. Mở link bằng Chrome hoặc Edge trên máy tính.');
     kenh?.addEventListener('message', async e => {           // tab khác vừa lưu: lấy bản mới, tránh ghi đè nhau
+      if (e.data === 'tai_lai') return location.reload();      // tab khác vừa khôi phục bản sao lưu
       if (e.data === 'config') { DEM.config = await kv.doc('config'); this.taiNvChinh(); }
       if (e.data === 'hoi_nhom') { DEM.hoi_nhom = chuanHoaHoiNhom(await kv.doc('hoi_nhom')); this.hoi_nhom.lamMoi(); }
     });
@@ -378,6 +380,7 @@ const UD = {
     navigator.storage?.persist?.().catch(() => {});
     const han = congNgay(homNay(), -14);
     for (const k of await kv.khoa('kq:')) if (k.slice(3, 13) < han) await kv.xoa(k);
+    this.sao_luu.baoSauKhiThay();
     this.kiemTraBanMoi().catch(() => {});                    // mất mạng thì thôi, không làm phiền
   },
 };
