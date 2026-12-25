@@ -341,9 +341,9 @@ html.khung :is(#nvList,#nvAdd,#nextEmp,#empBox,#pickRoot0,.khong-khung),html:not
       <div class="box">
         <h3>Kho nhạc</h3>
         <p class="note" id="khoNote"></p>
-        <div class="btns"><button class="btn sm" id="khoCreate" hidden>Tạo thư mục KhoNhac</button><button class="btn sm" id="khoPick">Chọn thư mục kho nhạc…</button><button class="btn sm" id="khoRandom" hidden>🔀 Bài ngẫu nhiên</button><button class="btn sm" id="khoReload" hidden title="Đọc lại kho nhạc" aria-label="Đọc lại kho nhạc">↻</button></div>
+        <div class="btns"><button class="btn sm pri" id="khoMo" hidden></button><button class="btn sm" id="khoPick">Chọn thư mục nhạc…</button><button class="btn sm" id="khoRandom" hidden>🔀 Bài ngẫu nhiên</button><button class="btn sm" id="khoReload" hidden title="Đọc lại kho nhạc" aria-label="Đọc lại kho nhạc">↻</button></div>
         <div class="kho" id="khoList" hidden></div>
-        <label class="chk" id="khoAutoL" hidden><input type="checkbox" id="khoAuto"> Mỗi lần lấy ảnh mới, tự chọn 1 bài ngẫu nhiên trong kho (không lặp bài vừa dùng)</label>
+        <label class="chk" id="khoAutoL" hidden><input type="checkbox" id="khoAuto"> Chọn ngẫu nhiên: mỗi video tự lấy một bài khác nhau</label>
       </div>
       <div class="btns"><button class="btn" id="pickMusic">Chọn file nhạc hoặc video…</button><button class="btn sm" id="clearMusic" hidden>Bỏ nhạc</button></div>
       <input type="file" id="musicIn" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.ogg,.mp4,.mov,.webm">
@@ -2353,7 +2353,7 @@ const save=()=>{const s=JSON.stringify(S);if(s!==daLuu){daLuu=s;store.set('vd-se
 
 let items=[];           // {type:'photo'|'video', name, thumb, url, bmp | el, dur, file}
 let logoImg=null, logoUrl='';
-let musicBuf=null, musicName='', musicFromMau=false, beats=[];
+let musicBuf=null, musicName='', musicFromMau=false, beats=[], musicKho='', musicDaXuat=false;   // musicKho: đường dẫn bài lấy từ kho nhạc
 let mau=null;           // kết quả phân tích video mẫu: {name,dur,cuts,avgShot,trans,bpm}
 let isBusy=false;
 const DUOI_ANH=/\.(jpe?g|png|webp)$/i, DUOI_VIDEO=/\.(mp4|mov|m4v|webm)$/i, DUOI_VIDEO_DANG=/\.(mp4|mov|m4v)$/i;
@@ -2452,80 +2452,102 @@ async function setLogo(url,remember){
 // ---------- kho nhạc: thư mục KhoNhac cạnh các AnhMoi_, thư mục con = nhóm (Sôi động, Nhẹ nhàng…) ----------
 const DUOI_NHAC=/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|mp4|webm)$/i;
 const LA_KHO=n=>/^kho\s*[_-]?\s*nh[aạ]c$/i.test(n.normalize('NFC'));
-let khoDir=null, khoTracks=[], khoAudio=null, khoPlaying=-1;
-async function findKho(){
-  khoDir=null;
-  for(const g of [root,NH.cha&&await NH.cha.gocDrive()])if(!khoDir&&g&&(NH.emp||!/^AnhMoi/i.test(g.name))&&await g.queryPermission({mode:'readwrite'}).catch(()=>'')==='granted'){
-    for await(const [n,x] of g.entries())if(x.kind==='directory'&&LA_KHO(n)){khoDir=x;break}
+let khoDir=null, khoCho=null, khoTracks=[], khoAudio=null, khoPlaying='';   // khoCho: kho đã chọn nhưng trình duyệt cần cho phép lại; khoPlaying: đường dẫn bài đang nghe thử
+async function findKho(hoi){
+  khoDir=khoCho=null;
+  const chon=NH.cha?await NH.cha.khoNhac(hoi):null;     // kho anh đã chọn luôn được ưu tiên
+  if(chon){if(chon.duoc)khoDir=chon.h;else khoCho=chon.h}
+  else{
+    const h=await kvGet('kho');if(h&&await h.queryPermission({mode:'read'}).catch(()=>'')==='granted')khoDir=h;
+    for(const g of [root,NH.cha&&await NH.cha.gocDrive()])if(!khoDir&&g&&(NH.emp||!/^AnhMoi/i.test(g.name))&&await g.queryPermission({mode:'readwrite'}).catch(()=>'')==='granted'){
+      for await(const [n,x] of g.entries())if(x.kind==='directory'&&LA_KHO(n)){khoDir=x;break}
+    }
   }
-  if(!khoDir){const h=await kvGet('kho');if(h&&await h.queryPermission({mode:'read'}).catch(()=>'')==='granted')khoDir=h}
   await loadKho();
 }
+async function docKho(tm,nhom,ra){   // đọc cả các thư mục con; p là đường dẫn để phân biệt bài trùng tên
+  for await(const [n,x] of tm.entries()){
+    if(n.startsWith('.'))continue;
+    if(x.kind==='directory')await docKho(x,nhom?nhom+' / '+n:n,ra);
+    else if(DUOI_NHAC.test(n))ra.push({name:n,group:nhom,h:x,p:nhom+'/'+n});
+  }
+  return ra;
+}
 async function loadKho(){
-  khoTracks=[];
-  if(khoDir){try{
-    for await(const [n,x] of khoDir.entries()){
-      if(x.kind==='file'&&DUOI_NHAC.test(n))khoTracks.push({name:n,group:'',h:x});
-      else if(x.kind==='directory')for await(const [m,y] of x.entries())if(y.kind==='file'&&DUOI_NHAC.test(m))khoTracks.push({name:m,group:n,h:y});
-    }}catch(e){khoDir=null}}
-  khoTracks.sort((a,b)=>a.group.localeCompare(b.group,'vi')||a.name.localeCompare(b.name,'vi',{numeric:true}));
+  const tm=khoDir;let ds=[];
+  if(tm)try{ds=await docKho(tm,'',[])}catch(e){if(khoDir===tm){khoDir=null;khoCho=tm}}
+  if(khoDir&&khoDir!==tm)return;                        // vừa đổi kho trong lúc đang đọc
+  khoTracks=ds.sort((a,b)=>a.group.localeCompare(b.group,'vi')||a.name.localeCompare(b.name,'vi',{numeric:true}));
   renderKho();
 }
 const tenBai=n=>n.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ');
+const laBaiDang=t=>!musicFromMau&&(musicKho?musicKho===t.p:musicName===t.name);
 function renderKho(){
   const box=$('khoList'),note=$('khoNote');box.innerHTML='';
-  $('khoCreate').hidden=!!khoDir||!root||/^AnhMoi/i.test(root?.name||'');
-  $('khoPick').textContent=khoDir?'Đổi thư mục kho…':'Chọn thư mục kho nhạc…';
+  $('khoMo').hidden=!khoCho;$('khoMo').textContent='Mở lại kho '+(khoCho?.name||'');
+  $('khoPick').textContent=khoDir||khoCho?'Đổi thư mục nhạc…':'Chọn thư mục nhạc…';
   $('khoRandom').hidden=$('khoAutoL').hidden=khoTracks.length<2;$('khoReload').hidden=!khoDir;
   box.hidden=!khoDir;
-  if(!khoDir){note.innerHTML='Tạo 1 thư mục tên <b>KhoNhac</b> nằm cạnh các thư mục AnhMoi_&lt;Tên&gt; rồi bỏ file nhạc MP3 vào. Tool tự tìm thấy. Có thể chia thư mục con theo kiểu nhạc: <b>Soi dong</b>, <b>Nhe nhang</b>…';return}
+  if(!khoDir){note.textContent=khoCho?'Chưa mở được kho nhạc '+khoCho.name+'. Bấm “Mở lại kho” rồi chọn Cho phép.':'Bấm “Chọn thư mục nhạc…”, chọn thư mục nhạc trên Google Drive. Mỗi máy chọn một lần, dùng chung cho mọi người.';return}
   note.textContent='Kho: '+khoDir.name+' · '+khoTracks.length+' bài. Bấm ▶ để nghe thử, “Dùng” để chọn.';
   if(!khoTracks.length){const d=document.createElement('div');d.className='empty';d.textContent='Thư mục '+khoDir.name+' chưa có bài nào. Bỏ file MP3 vào rồi bấm ↻.';box.append(d);return}
   let g=null;
-  khoTracks.forEach((t,i)=>{
+  khoTracks.forEach(t=>{
     if(t.group!==g){g=t.group;if(g){const h=document.createElement('div');h.className='grp';h.textContent=g;box.append(h)}}
-    const r=document.createElement('div');r.className='tr'+(musicName===t.name&&!musicFromMau?' on':'');
-    const pl=document.createElement('button');pl.textContent=khoPlaying===i?'❚❚':'▶';pl.setAttribute('aria-label',(khoPlaying===i?'Dừng nghe ':'Nghe thử ')+tenBai(t.name));pl.onclick=()=>nghe(i);
+    const r=document.createElement('div');r.className='tr'+(laBaiDang(t)?' on':'');
+    const pl=document.createElement('button');pl.textContent=khoPlaying===t.p?'❚❚':'▶';pl.setAttribute('aria-label',(khoPlaying===t.p?'Dừng nghe ':'Nghe thử ')+tenBai(t.name));pl.onclick=()=>nghe(t);
     const sp=document.createElement('span');sp.textContent=tenBai(t.name);sp.title=t.name;
-    const ok=document.createElement('button');ok.textContent=musicName===t.name&&!musicFromMau?'Đang dùng':'Dùng';ok.onclick=()=>dungBai(i);
+    const ok=document.createElement('button');ok.textContent=laBaiDang(t)?'Đang dùng':'Dùng';ok.onclick=()=>dungBai(t);
     r.append(pl,sp,ok);box.append(r);
   });
 }
-async function nghe(i){
-  if(!khoAudio){khoAudio=new Audio();khoAudio.onended=()=>{khoPlaying=-1;renderKho()}}
+async function nghe(t){
+  if(!khoAudio){khoAudio=new Audio();khoAudio.onended=()=>{khoPlaying='';renderKho()}}
   if(khoAudio.src){khoAudio.pause();URL.revokeObjectURL(khoAudio.src)}
-  if(khoPlaying===i){khoPlaying=-1;khoAudio.removeAttribute('src');renderKho();return}
+  if(khoPlaying===t.p){khoPlaying='';khoAudio.removeAttribute('src');renderKho();return}
   stopPreview();
-  try{khoAudio.src=URL.createObjectURL(await khoTracks[i].h.getFile());await khoAudio.play();khoPlaying=i}catch(e){khoPlaying=-1;status('Không phát được bài này.')}
+  try{khoAudio.src=URL.createObjectURL(await t.h.getFile());await khoAudio.play();khoPlaying=t.p}catch(e){khoPlaying='';status('Không phát được bài này.')}
   renderKho();
 }
-function dungNghe(){if(khoAudio&&khoPlaying>=0){khoAudio.pause();khoPlaying=-1;renderKho()}}
-async function dungBai(i){
-  const t=khoTracks[i];if(!t)return false;dungNghe();
+function dungNghe(){if(khoAudio&&khoPlaying){khoAudio.pause();khoPlaying='';renderKho()}}
+// các bài vừa dùng: mọi khung nhớ chung để video của các kinh doanh không trùng nhạc
+const KHOA_BAI=(NH.dau||'')+'nhac-gan-day';
+const baiGanDay=()=>{try{return JSON.parse(localStorage.getItem(KHOA_BAI)||'[]')}catch(e){return []}};
+async function dungBai(t){
+  if(!t)return false;dungNghe();
   if(musicFromMau||S.mauMusic){S.mauMusic=false;$('mauMusic').checked=false;save()}
-  const ok=await setMusic(await t.h.getFile(),t.name,'music');
-  if(ok){S.mStart=0;$('mStart').value=0;showMStart();save();
-    let rc=[];try{rc=JSON.parse(store.get('vd-recent')||'[]')}catch(e){}
-    rc=[t.name,...rc.filter(x=>x!==t.name)].slice(0,Math.min(5,Math.max(1,khoTracks.length-1)));store.set('vd-recent',JSON.stringify(rc));changed('music')}
+  let f;try{f=await t.h.getFile()}catch(e){status('Không mở được bài '+tenBai(t.name)+'.');return false}
+  try{localStorage.setItem(KHOA_BAI,JSON.stringify([t.p,...baiGanDay().filter(x=>x!==t.p)].slice(0,500)))}catch(e){}   // giữ chỗ trước để khung đang chạy cùng lúc không chọn trùng
+  const ok=await setMusic(f,t.name,'music');
+  if(ok){musicKho=t.p;S.mStart=0;$('mStart').value=0;showMStart();save();
+    changed('music')}
   renderKho();return ok;
 }
+/** Chọn một bài chưa dùng gần đây; hết lượt thì lấy bài dùng lâu nhất. */
 async function baiNgauNhien(){
-  if(khoTracks.length<1)return;
-  let rc=[];try{rc=JSON.parse(store.get('vd-recent')||'[]')}catch(e){}
-  let pool=khoTracks.map((t,i)=>i).filter(i=>!rc.includes(khoTracks[i].name)&&khoTracks[i].name!==musicName);
-  if(!pool.length)pool=khoTracks.map((t,i)=>i).filter(i=>khoTracks[i].name!==musicName);
-  if(!pool.length)pool=[0];
-  const i=pool[Math.floor(Math.random()*pool.length)];
-  if(await dungBai(i))return tenBai(khoTracks[i].name);
+  if(khoCho)await findKho(true);else await loadKho();   // có nhạc mới trong thư mục thì nhận luôn
+  for(let lan=0;lan<4;lan++){
+    const rc=baiGanDay(),con=khoTracks.filter(t=>!t.hong),moi=con.filter(t=>!rc.includes(t.p));
+    const t=moi.length?moi[Math.floor(Math.random()*moi.length)]:con.sort((a,b)=>rc.indexOf(b.p)-rc.indexOf(a.p))[0];
+    if(!t)break;
+    if(await dungBai(t))return tenBai(t.name);
+    t.hong=true;                                        // file hỏng: thử bài khác
+  }
+  status(khoTracks.length?'Không đọc được nhạc trong kho.':'Chưa có kho nhạc để chọn bài.');
 }
+/** Đang bật chọn ngẫu nhiên: video sau không dùng lại bài của video trước. */
+async function nhacChoVideo(){if(S.khoAuto&&!musicFromMau&&(!musicBuf||musicDaXuat))await baiNgauNhien()}
 $('khoRandom').onclick=async()=>{const n=await baiNgauNhien();if(n)status('Đã chọn nhạc: '+n)};
+$('khoAuto').addEventListener('change',async()=>{if(S.khoAuto&&!musicBuf&&!isBusy){const n=await baiNgauNhien();if(n)status('Đã chọn nhạc: '+n)}});
 $('khoReload').onclick=()=>loadKho();
-$('khoCreate').onclick=async()=>{try{if(!await ensurePerm(root))return;khoDir=await root.getDirectoryHandle('KhoNhac',{create:true});await loadKho();status('Đã tạo thư mục KhoNhac trong '+root.name+'. Bỏ file nhạc MP3 vào đó rồi bấm ↻.')}catch(e){status('Không tạo được thư mục KhoNhac ('+e.name+').')}};
+$('khoMo').onclick=()=>findKho(true);
 $('khoPick').onclick=async()=>{
   if(!FSA){status('Trình duyệt này không mở thư mục được. Hãy dùng Chrome hoặc Edge.');return}
+  if(NH.cha){dungNghe();if(await NH.cha.chonKhoNhac())await findKho();return}
   try{const h=await window.showDirectoryPicker({id:'nh-kho',mode:'read'});await kvSet('kho',h);khoDir=h;await loadKho()}
   catch(e){if(e.name!=='AbortError')status('Không mở được thư mục ('+e.name+').')}
 };
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&khoDir&&!isBusy)loadKho()});
 
 // ---------- nhạc ----------
 async function decodeAudio(blob){
@@ -2542,7 +2564,7 @@ $('clearMusic').onclick=()=>{musicBuf=null;musicName='';beats=[];
   if(musicFromMau){S.mauMusic=false;$('mauMusic').checked=false;save()}else kvSet('music',null);
   musicFromMau=false;showMusic();stopPreview();changed('music')};
 async function setMusic(blob,name,remember,fromMau){
-  status('Đang đọc nhạc…');
+  status('Đang đọc nhạc…');musicKho='';musicDaXuat=false;
   if(!fromMau&&/\.(mp4|mov|m4v|webm)$/i.test(name))name='Nhạc lấy từ video: '+name;
   try{const b=await decodeAudio(blob);if(!b)throw new Error('silent');
     musicBuf=b;musicName=name;musicFromMau=!!fromMau;
@@ -3150,8 +3172,9 @@ async function run(job){
   finally{isBusy=false;updateButtons();NH.cha?.tienDo(NH.emp,'')}
 }
 $('download').onclick=()=>run(async()=>{
+  if(items.length)await nhacChoVideo();
   if(!checkLen())return;
-  const {blob,warnAudio}=await makeVideo();
+  const {blob,warnAudio}=await makeVideo();musicDaXuat=true;
   const ten='video_'+stamp()+'.mp4',mbs=(blob.size/1048576).toFixed(1)+' MB';
   if(NH.on){status('Video xong ('+mbs+'). Đang chờ bạn đồng ý lưu file…');
     try{await NH.save(ten,blob)}catch(e){status(e.code==='declined'?'Bạn đã huỷ lưu video.':'Không lưu được video ('+(e.code||e.message)+').');return}
@@ -3164,12 +3187,13 @@ $('download').onclick=()=>run(async()=>{
 });
 $('saveEmp').onclick=async()=>{if(isBusy)return;if(!NH.emp||curEmpDir()||await NH.cha.chonThuMucKhung(NH.emp)){if(NH.emp)await moTM();luuVideo()}};
 const luuVideo=()=>run(async()=>{
+  if(items.length)await nhacChoVideo();
   if(!checkLen())return;
   const dir=dstDir();if(!dir){status('Chưa chọn thư mục để lưu video.');return}
   if(!await ensurePerm(dir))return;
   const old=[];for await(const [n,h] of dir.entries())if(h.kind==='file'&&DUOI_VIDEO_DANG.test(n))old.push(n);
   if(old.length&&!await hoi('Thư mục '+dir.name+' đang có video chưa đăng:\n'+old.join('\n')+'\n\nPhần mềm đăng bài mỗi lần chỉ đăng 1 video. Chuyển các video này vào thư mục con "video_cu" (không xoá) và dùng video mới?'))return;
-  const {blob,warnAudio}=await makeVideo();
+  const {blob,warnAudio}=await makeVideo();musicDaXuat=true;
   status('Đang lưu vào '+dir.name+'…');
   if(old.length){const sub=await dir.getDirectoryHandle('video_cu',{create:true});
     for(const n of old){const f=await (await dir.getFileHandle(n)).getFile();const dst=await uniqueName(sub,n);const w=await (await sub.getFileHandle(dst,{create:true})).createWritable();await w.write(f);await w.close();await dir.removeEntry(n)}}
@@ -3370,7 +3394,7 @@ $('loadEmp').onclick=()=>run(async()=>{
   const files=[];for(const h of [...r.anh,...r.clip])files.push(await h.getFile());
   if(!files.length){status('Thư mục '+nguon.name+' chưa có ảnh hay clip mới.');return}
   await addFiles(files,true);NH.cha?.daVideo(files);
-  let bai='';if(S.khoAuto&&khoTracks.length)bai=await baiNgauNhien()||'';
+  let bai='';if(S.khoAuto)bai=await baiNgauNhien()||'';
   if(!/Không mở được|video sẽ dài/.test($('status').textContent))status('Đã lấy '+items.filter(x=>x.type==='photo').length+' ảnh và '+items.filter(x=>x.type==='video').length+' clip của '+empLabel(d.name)+' (từ '+nguon.name+').'+(bai?' Nhạc: '+bai+'.':''));
 });
 
@@ -3379,7 +3403,7 @@ function chonThe(t){
   if(!document.querySelector(`#tabs button[data-tab="${t}"]`))t='nv';
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));
   document.querySelectorAll('aside section[data-tab]').forEach(s=>s.classList.toggle('hien',t==='tat'||s.dataset.tab===t));
-  $('aside').scrollTop=0;store.set('vd-the',t);
+  $('aside').scrollTop=0;store.set('vd-the',t);if(t==='nhac'&&khoDir)loadKho();   // thư mục có thêm nhạc thì hiện ngay
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)chonThe(b.dataset.tab)});
 chonThe(store.get('vd-the')||(NH.on&&!NH.cha?'anh':'nv'));
@@ -3405,10 +3429,11 @@ chonThe(store.get('vd-the')||(NH.on&&!NH.cha?'anh':'nv'));
 /* Nhận ảnh, clip gốc từ thanh trên của thẻ Nội dung */
 window.addEventListener('message',e=>{
   const m=e.data;if(window.parent===window||e.source!==window.parent||!m)return;
-  if(m.nh==='pause'&&playing)stopPreview();
+  if(m.nh==='pause'){if(playing)stopPreview();dungNghe()}
+  if(m.nh==='kho')findKho();
   if(m.nh==='thu-muc')moTM();
   if(m.nh==='lay'&&!isBusy)moTM().then(()=>{$('loadEmp').click();chonThe('anh')});
-  if(m.nh==='photos'&&Array.isArray(m.files)){addFiles(m.files.map(x=>x.file),m.thay,m.thu_tu);chonThe('anh')}
+  if(m.nh==='photos'&&Array.isArray(m.files)){addFiles(m.files.map(x=>x.file),m.thay,m.thu_tu).then(()=>S.khoAuto&&!isBusy&&run(async()=>{const n=await baiNgauNhien();if(n)status('Đã chọn nhạc: '+n)}));chonThe('anh')}
 });
 </script>
 <script>/* Mọi chữ bôi đen, sao chép được nhờ user-select:text trong CSS (kể cả chữ trên nút và thẻ).

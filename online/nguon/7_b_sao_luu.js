@@ -1,9 +1,9 @@
 /* Sao lưu toàn bộ dữ liệu của máy này vào MỘT file có mật khẩu, và khôi phục từ file đó (thẻ Hệ thống).
    File chứa mã Facebook, khóa bí mật nên luôn mã hóa: PBKDF2-SHA256 + AES-GCM, làm ngay trong trình duyệt, không gửi đi đâu.
    Dạng file: một dòng JSON {nhan, dang, phien_ban, luc, vong, muoi, iv} + xuống dòng + phần đã mã hóa.
-   Không chép được: quyền mở thư mục (goc, tm_du_lieu, tm_backup, tm:…) vì trình duyệt cấp theo từng máy. */
+   Không chép được: quyền mở thư mục (goc, tm_du_lieu, tm_backup, tm_nhac, tm:…) vì trình duyệt cấp theo từng máy. */
 const NHAN_SL = 'NamHongDangBai-SaoLuu', VONG_SL = 600000;
-const KHOA_KHONG_CHEP = /^(goc|he_thong|tm_du_lieu|tm_backup|khoa_drive|dl_drive|dong_bo|ban_demo|truoc_khoi_phuc|lan_sao_luu|lan_backup)$|^tm:/;
+const KHOA_KHONG_CHEP = /^(goc|he_thong|tm_du_lieu|tm_backup|tm_nhac|khoa_drive|dl_drive|dong_bo|ban_demo|truoc_khoi_phuc|lan_sao_luu|lan_backup)$|^tm:/;
 const LS_CONG_CU = /^(wm-|vd-|e:)/;
 const laThuMuc = v => typeof FileSystemHandle !== 'undefined' && v instanceof FileSystemHandle;
 const soBan = v => String(v).split('.').reduce((t, x) => t * 1000 + +x, 0);

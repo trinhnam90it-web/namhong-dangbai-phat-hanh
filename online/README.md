@@ -18,6 +18,7 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
+- **2.3.4 (25/12/2026)** – Làm video, mục Nhạc: chọn thư mục nhạc một lần mỗi máy, dùng chung cho mọi người; đọc cả thư mục con, nghe thử, chọn bài; chọn ngẫu nhiên mỗi video một bài khác nhau. Phần mềm chỉ đọc thư mục nhạc.
 - **2.3.3 (25/12/2026)** – Trang chính bỏ tự ghép video từ ảnh (và 3 ô cài đặt của nó), chỉ đăng video có sẵn trong thư mục; ai chưa có video thì báo trước khi đăng.
 - **2.3.2 (25/12/2026)** – Làm video: mỗi kinh doanh chọn một thư mục riêng, lấy ảnh và lưu video cùng chỗ đó (thư mục nằm trong AnhMoi_chenlogo cũng được); bỏ hộp chặn “Không dùng được”; hỏi trước khi đổi thư mục đăng bài.
 - **2.3.1 (25/12/2026)** – Chèn logo bỏ ô “Lưu để đăng cho”, ảnh chỉ lưu vào một thư mục anh chọn; thư mục chưa mở được thì hỏi chọn lại trước khi xuất.

@@ -33,6 +33,9 @@ class TheNoiDung {
       noiLuu: () => cacDoan(docConfig().thu_muc_anh_logo).at(-1) || '',
       moNoiLuu: () => this.moNoiLuu(),
       luuAnh: (ten, blob, goc) => this.luuAnh(ten, blob, goc),
+      // kho nhạc: mỗi máy chọn một lần, mọi khung dùng chung; chỉ xin quyền đọc, không ghi gì vào đó
+      khoNhac: async hoi => { const h = await kv.doc('tm_nhac'); return h && { h, duoc: hoi ? await xinQuyen(h, 'read') : !h.queryPermission || await h.queryPermission({ mode: 'read' }) === 'granted' }; },
+      chonKhoNhac: async () => { const h = await chonThuMuc('nh-kho', 'read'); if (h) { await kv.ghi('tm_nhac', h); for (const k of Object.values(this.kv)) k.contentWindow?.postMessage({ nh: 'kho' }, location.origin); } return !!h; },
       thuMucNhanVien: () => this.thuMucNhanVien(), gocDrive: () => kv.doc('goc'),
       hoiCo, hoiChu,
       thuMucKhung: id => this.thuMucKhung(id),

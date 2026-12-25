@@ -1,5 +1,5 @@
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.3.3';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
+const PHIEN_BAN = '2.3.4';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
 const MA_DUNG = '';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
 const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
@@ -59,8 +59,8 @@ async function luuConfig(cfg) {
 const CO_THU_MUC = 'showDirectoryPicker' in window;
 const cacDoan = p => String(p || '').replace(/\\/g, '/').split('/').filter(Boolean);
 
-async function xinQuyen(h) {
-  const q = { mode: 'readwrite' };
+async function xinQuyen(h, mode = 'readwrite') {
+  const q = { mode };
   if (!h.queryPermission) return true;
   try {
     if (await h.queryPermission(q) === 'granted') return true;
@@ -71,12 +71,12 @@ async function xinQuyen(h) {
   try { return await h.requestPermission(q) === 'granted'; } catch (e) { return false; }
 }
 
-async function chonThuMuc(id) {
+async function chonThuMuc(id, mode = 'readwrite') {
   if (!CO_THU_MUC) {
     await baoTin('Trình duyệt chưa hỗ trợ', 'Mở link này bằng Chrome hoặc Edge trên máy tính để chọn thư mục ảnh.');
     return null;
   }
-  try { return await window.showDirectoryPicker({ id, mode: 'readwrite' }); }
+  try { return await window.showDirectoryPicker({ id, mode }); }
   catch (e) {
     if (e.name !== 'AbortError') await baoTin('Không mở được thư mục', String(e.message || e));
     return null;
