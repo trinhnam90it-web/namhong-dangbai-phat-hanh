@@ -15,7 +15,7 @@
    PICTURE: khung xem trước lớn chính là ảnh thật của người dùng với logo phủ lên.
    COLOUR and TYPE: nền than chì #16181b, bàn sáng trắng ngà, điểm nhấn đỏ đèn buồng tối #e5484d; Be Vietnam Pro.
    LAYOUT: thanh cài đặt bên trái, xem trước lớn bên phải, dải ảnh bên dưới; điện thoại xếp chồng. */
-:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#16181b);--panel:light-dark(#ffffff,#1f2226);--ink:light-dark(#17191c,#eceae5);--mute:light-dark(#5d6168,#9ea3aa);--line:light-dark(#dcdad5,#2f3338);--acc:#0b7a5c;--table:light-dark(#e4e2dd,#0e0f11)}
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f3,#16181b);--panel:light-dark(#ffffff,#1f2226);--ink:light-dark(#13201d,#eceae5);--mute:light-dark(#56655f,#9ea3aa);--line:light-dark(#d3dcd9,#2f3338);--acc:#00463c;--table:light-dark(#e0e8e5,#0e0f11)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -326,7 +326,7 @@ window.NH=(()=>{
   if(on)document.documentElement.classList.add('nh');
   document.documentElement.dataset.theme='light';
   const save=async(ten,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ten;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
-  return {on,cha:on?window.parent.CAU_NOI:null,save,log(){}};
+  return {on,cha:on?window.parent.CAU_NOI:null,save,dau:on&&window.parent.CAU_NOI?.dau_ls||'',log(o){try{window.parent.CAU_NOI?.ghiViec(o,NH.emp)}catch(e){}}};
 })();
 </script>
 <script>
@@ -334,7 +334,8 @@ window.NH=(()=>{
 const $ = id => document.getElementById(id);
 const S = {size:18,opacity:60,margin:3,pos:8,tile:false,rot:0,fmt:'same',gx:1.9,gy:2.6,stag:true};
 let logo = null, logoURL = null, photos = [], cur = -1, downloads = null;
-const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+const store = { get(k){try{return (NH.dau?localStorage.getItem(NH.dau+k):null)??localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(NH.dau+k,v)}catch(e){}} };
+NH.dangDung=()=>isBusy||photos.length>0;   // đồng bộ cài đặt hỏi trước khi mở lại công cụ
 
 try{Object.assign(S, JSON.parse(store.get('wm-settings')||'{}'))}catch(e){}
 const save = () => store.set('wm-settings', JSON.stringify(S));

@@ -18,9 +18,10 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
-- **2.2.6 (25/12/2026, đang ở bản demo)** – phần đầu trang xanh rêu, thẻ đánh số, thẻ đang chọn màu chanh như Công cụ Nam Hồng;
+- **2.2.7 (25/12/2026)** – đổi mọi màu đỏ sang tông xanh của đầu trang (trừ báo lỗi và nút xóa). Lên bản chính, gồm cả 2.2.5 và 2.2.6.
+- **2.2.6 (25/12/2026, gộp vào 2.2.7)** – phần đầu trang xanh rêu, thẻ đánh số, thẻ đang chọn màu chanh như Công cụ Nam Hồng;
   mọi thẻ chung một khung 1240px; cài đặt Chèn logo, Làm video dùng chung giữa các máy qua thư mục NamHong_CaiDat trong Thư mục gốc.
-- **2.2.5 (25/12/2026, gộp vào 2.2.6)** – đối chiếu với Công cụ Nam Hồng 2.19: Làm video mỗi người một khung riêng, chạy song song;
+- **2.2.5 (25/12/2026, gộp vào 2.2.7)** – đối chiếu với Công cụ Nam Hồng 2.19: Làm video mỗi người một khung riêng, chạy song song;
   chọn từng ảnh theo thứ tự; tự ghi Nhật ký khi xuất ảnh, video.
 - **2.2.4 (25/12/2026)** – hộp Nội dung chọn được nơi lấy ảnh, video cho lần đăng tới; ghi phiên bản cạnh tên phần mềm;
   mọi thẻ dùng chung một khung rộng;
