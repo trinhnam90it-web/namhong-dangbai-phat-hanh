@@ -1,5 +1,5 @@
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.3.1';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
+const PHIEN_BAN = '2.3.2';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
 const MA_DUNG = '';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
 const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
@@ -88,13 +88,13 @@ async function chonThuMucLayDuongDan(cu) {
   const h = await chonThuMuc('nh-thu-muc');
   if (!h) return null;
   const goc = await kv.doc('goc');
-  let ten = h.name;
-  if (goc) {
-    const di = await goc.resolve(h).catch(() => null);
-    if (di) ten = [goc.name, ...di].join('/');
+  const di = goc && await goc.resolve(h).catch(() => null), doan = cacDoan(cu);
+  let ten = di ? [goc.name, ...di].join('/') : h.name;
+  if (doan.at(-1) === h.name) {                       // đúng là thư mục cũ thì giữ nguyên chữ; chỉ trùng tên mà nằm chỗ khác thì ghi đường dẫn mới
+    const h_cu = await timThuMuc(cu), giong = !h_cu || await h_cu.isSameEntry(h);
+    if (di ? doan.slice(-1 - di.length).join('/') === ten || (giong && doan.length > 1 && !doan.includes(goc.name)) : giong) ten = cu;
   }
-  if (cacDoan(cu).at(-1) === h.name) ten = cu;       // cùng tên với đường dẫn cũ: giữ nguyên chữ
-  for (let i = 2; ; i++) {                            // hai thư mục khác nhau trùng tên thì không ghi đè nhau
+  for (let i = 2; !di; i++) {                            // hai thư mục khác nhau trùng tên thì không ghi đè nhau
     const co = await kv.doc('tm:' + ten);
     if (!co || ten === cu || await co.isSameEntry(h)) break;
     ten = `${h.name} (${i})`;

@@ -11,6 +11,8 @@ const gioNgay = luc => `${luc.slice(11)} ngày ${hienNgay(luc.slice(0, 10))}`;
 /** Dấu của dữ liệu để biết máy này có sửa gì chưa lưu; bỏ các phần phần mềm tự ghi (thẻ đang mở, bản lưu hằng ngày…). */
 function dauDuLieu(d) {
   const c = JSON.parse(JSON.stringify(d.kv.config)), ls = {}, tep = (k, v) => v instanceof Blob ? [v.size, v.type] : laThuMuc(v) ? null : v;
+  const tm_khung = (c.khung_video?.ds || []).filter(k => k.thu_muc).map(k => [k.ten, k.thu_muc]);
+  if (tm_khung.length) c.tm_khung = tm_khung;
   c.khung_video = (c.khung_video?.ds || []).filter(k => !k.nv && !/^Nhân viên \d+$/.test(k.ten)).map(k => k.ten);   // khung của nhân viên tự sinh ra
   for (const [k, v] of Object.entries(d.ls)) { const x = k.split(':').at(-1); if (v && [...MUC_LOGO, ...MUC_VIDEO].includes(x) && !x.startsWith('vd-emp')) ls[k] = chuanMuc(x, v); }
   const kv_ = Object.fromEntries(Object.entries(d.kv).filter(([k]) => !/^(config|hoi_nhom|kq:|sl:)/.test(k)));

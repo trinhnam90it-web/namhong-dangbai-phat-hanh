@@ -88,7 +88,7 @@ class DongBo {
       for (const kho of [khoKhung(''), khoKhung(k.id)]) {      // logo riêng: kho của khung, chưa có thì của kho chung cũ
         const khoa = await trongKho(kho, 'readonly', s => s.getAllKeys(IDBKeyRange.bound('logo:', 'logo:\uffff')));
         for (const x of khoa) {
-          if (kho[0] === 'namhong-video' && k.nv && x !== 'logo:' + cacDoan(this.nd.nvCuaKhung(k.id)?.thu_muc_anh).at(-1)) continue;
+          if (kho[0] === 'namhong-video' && k.nv && x !== 'logo:' + cacDoan(this.nd.duongDanKhung(k.id)).at(-1)) continue;
           const v = await trongKho(kho, 'readonly', s => s.get(x));
           if (typeof v === 'string') them(`${dau}|${x}`, v);
         }

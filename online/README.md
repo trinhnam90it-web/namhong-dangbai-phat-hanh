@@ -18,6 +18,7 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
+- **2.3.2 (25/12/2026)** – Làm video: mỗi kinh doanh chọn một thư mục riêng, lấy ảnh và lưu video cùng chỗ đó (thư mục nằm trong AnhMoi_chenlogo cũng được); bỏ hộp chặn “Không dùng được”; hỏi trước khi đổi thư mục đăng bài.
 - **2.3.1 (25/12/2026)** – Chèn logo bỏ ô “Lưu để đăng cho”, ảnh chỉ lưu vào một thư mục anh chọn; thư mục chưa mở được thì hỏi chọn lại trước khi xuất.
 - **2.3.0 (25/12/2026)** – Cập nhật dữ liệu và Backup mỗi phần chọn một thư mục riêng, file lưu thẳng vào đó; số phiên bản chỉ tăng khi lên bản chính.
 - **2.2.9 (25/12/2026)** – thẻ Hệ thống: Lưu dữ liệu lên Drive / Lấy dữ liệu mới từ Drive (một file mã hóa trong thư mục Hệ thống › Cập nhật dữ liệu);

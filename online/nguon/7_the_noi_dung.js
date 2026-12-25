@@ -1,8 +1,8 @@
 /* Thẻ Nội dung: Chèn logo và Làm video (cong-cu/*.html, lấy từ Công cụ Nam Hồng 2.19).
    Ảnh gốc từ điện thoại nằm ở AnhGoc. Ảnh có logo lưu vào một thư mục tự chọn (Làm video lấy ảnh từ đó),
-   anh Nam tự chia ảnh về AnhMoi_<Tên>; video lưu vào AnhMoi_<Tên>.
-   Làm video: mỗi người một khung riêng chạy song song, danh sách khung ở cài đặt khung_video {so, dang_mo, ds: [{id, ten, nv}], bo}. */
-const TU_ANH_LOGO = '*logo';                       // tên thư mục thật không có dấu *
+   anh Nam tự chia ảnh về thư mục từng kinh doanh, thường nằm trong chính thư mục đó.
+   Làm video: mỗi người một khung riêng chạy song song, lấy ảnh và lưu video ở cùng một thư mục của người đó
+   (khung.thu_muc nếu chọn riêng, không thì thư mục ảnh ở thẻ Nhân viên). Cài đặt khung_video {so, dang_mo, ds: [{id, ten, nv, thu_muc}], bo}. */
 const DUOI_GOC_ANH = /\.(jpe?g|png|webp)$/i, DUOI_GOC_CLIP = /\.(mp4|mov|m4v|webm)$/i;
 
 class TheNoiDung {
@@ -14,12 +14,14 @@ class TheNoiDung {
     this.bo_cu = el('input', { type: 'checkbox', checked: true });
     this.o_logo = el('div'); this.o_video = el('div');
     this.bao = { logo: nho(), video: nho() };
-    this.chon = { logo: this.oChonGoc(), video: this.oChonGoc() };
-    const thanh = (loai, chu, ...them) => el('div', { class: 'hang' }, loai === 'logo' ? 'Ảnh gốc:' : 'Lấy từ:', this.chon[loai], nut(chu, () => this.layGoc(loai), 'chinh'), nut('Chọn từng ảnh…', () => this.chonAnh(loai)), nut('Đổi thư mục gốc ảnh…', () => this.doiGoc()), ...them);
-    const logo = el('section', {}, thanh('logo', 'Lấy ảnh', el('label', {}, this.bo_cu, 'Bỏ qua ảnh đã chèn logo')),
+    this.chon_goc = el('select', { 'aria-label': 'Thư mục ảnh gốc' }, el('option', { value: '' }, 'AnhGoc'));
+    this.ten_khung = el('span'); this.tm_khung = el('b'); this.mo_duoc = {};
+    const logo = el('section', {}, hangNut('Ảnh gốc:', this.chon_goc, nut('Lấy ảnh', () => this.layGoc(), 'chinh'), nut('Chọn từng ảnh…', () => this.chonAnh('logo')), nut('Đổi thư mục gốc ảnh…', () => this.doiGoc()), el('label', {}, this.bo_cu, 'Bỏ qua ảnh đã chèn logo')),
       hangNut('Ảnh xong lưu vào:', this.ten_luu, nut('Chọn thư mục…', () => this.chonNoiLuu()), this.nut_bo), this.bao.logo, this.o_logo);
     this.o_video.append(this.hop_khung);
-    const video = el('section', {}, this.thanh_nv, thanh('video', 'Lấy ảnh, clip'), this.bao.video, this.o_video);
+    const video = el('section', {}, this.thanh_nv,
+      hangNut(this.ten_khung, this.tm_khung, nut('Chọn thư mục…', () => this.chonThuMucKhung(this.dsKhung().dang_mo))),
+      hangNut(nut('Lấy ảnh, clip', () => this.layAnhKhung(), 'chinh'), nut('Chọn từng ảnh…', () => this.chonAnh('video')), nho('Ảnh lấy từ thư mục này, video xuất ra cũng lưu vào đây.')), this.bao.video, this.o_video);
     video.addEventListener('roi', () => this.dungXem());
     this.tab = theTab([['Chèn logo', logo, () => this.moCongCu('logo')], ['Làm video', video, () => this.moCongCu('video')]], 'phu');
     this.dong_bo = new DongBo(this);
@@ -31,15 +33,16 @@ class TheNoiDung {
       noiLuu: () => cacDoan(docConfig().thu_muc_anh_logo).at(-1) || '',
       moNoiLuu: () => this.moNoiLuu(),
       luuAnh: (ten, blob, goc) => this.luuAnh(ten, blob, goc),
-      thuMucNhanVien: () => this.thuMucNhanVien(),
-      chonGoc: async () => { const h = await chonThuMuc('nh-goc'); if (h) await kv.ghi('goc', h); return h && this.thuMucNhanVien(); },
+      thuMucNhanVien: () => this.thuMucNhanVien(), gocDrive: () => kv.doc('goc'),
       hoiCo, hoiChu,
-      thuMucKhung: async id => { const nv = this.nvCuaKhung(id); return nv && timThuMuc(nv.thu_muc_anh, true); },
+      thuMucKhung: id => this.thuMucKhung(id),
+      chonThuMucKhung: id => this.chonThuMucKhung(id),
+      dangTuKhung: id => !!this.nvCuaKhung(id) && !this.dsKhung().ds.find(k => k.id === id).thu_muc,   // Trang chính có đăng từ thư mục của khung này không
+      daVideo: ds => this.nhoDaVideo(ds),
       tienDo: (id, chu) => { this.tien_do[id] = chu; const o = this.thanh_nv.querySelector(`[data-id="${id}"] .tien-do`); if (o) o.textContent = chu; },
       ghiViec: (o, id) => db('nhat_ky', 'readwrite', s => s.add([bayGioChu(), id ? this.dsKhung().ds.find(k => k.id === id)?.ten || '' : '', o.tool === 'video' ? 'làm video' : 'chèn logo', '', `${o.qty} ${o.tool === 'video' ? 'video' : 'ảnh'} · ${o.note || ''}`])),
     };
   }
-  oChonGoc() { return el('select', { 'aria-label': 'Thư mục ảnh gốc' }, el('option', { value: '' }, 'AnhGoc')); }
   dungXem(tru) { for (const [id, k] of Object.entries(this.kv)) if (id !== tru) k.contentWindow?.postMessage({ nh: 'pause' }, location.origin); }
 
   /* ---------- Làm video: mỗi người một khung ---------- */
@@ -58,6 +61,49 @@ class TheNoiDung {
   }
   async luuKhung(kh) { const cfg = docConfig(); cfg.khung_video = kh; await luuConfig(cfg); this.dong_bo.hen(); }
   nvCuaKhung(id) { const ten = this.dsKhung().ds.find(k => k.id === id)?.nv; return ten ? docConfig().nhan_vien.find(n => n.ten === ten) : null; }
+  duongDanKhung(id) { return this.dsKhung().ds.find(k => k.id === id)?.thu_muc || this.nvCuaKhung(id)?.thu_muc_anh || ''; }
+  /** Thư mục của một khung. Chưa chọn hoặc máy này chưa mở được thì trả về null, không tự tạo, không lấy của người khác. */
+  async thuMucKhung(id) {
+    const p = this.duongDanKhung(id), h = await timThuMuc(p);
+    this.mo_duoc[id] = h ? p : '';
+    this.veThuMucKhung();
+    return h;
+  }
+  veThuMucKhung() {
+    const kh = this.dsKhung(), k = kh.ds.find(x => x.id === kh.dang_mo), p = this.duongDanKhung(k.id);
+    this.ten_khung.textContent = `Thư mục của ${k.ten}:`;
+    this.tm_khung.textContent = !p ? 'chưa chọn' : p + (this.mo_duoc[k.id] === '' ? ' (máy này chưa mở được, bấm Chọn thư mục…)' : '');
+  }
+  /** Chọn thư mục vừa lấy ảnh vừa lưu video cho một người. Chỉ đổi nơi Trang chính đăng khi anh đồng ý. */
+  async chonThuMucKhung(id) {
+    if (this.tien_do[id]) { await baoTin('Đang làm video', 'Chờ khung này làm xong video rồi hãy đổi thư mục.'); return false; }
+    const p = await chonThuMucLayDuongDan(this.duongDanKhung(id));
+    if (!p) return false;
+    const h = await timThuMuc(p), goc = await timThuMuc(this.duongDanGoc());
+    if (!h) return false;
+    if (goc && await goc.resolve(h)) { await baoTin('Chọn thư mục khác', 'Đây là thư mục ảnh gốc, ảnh trong này chưa có logo. Chọn thư mục đã chia ảnh có logo cho người này.'); return false; }
+    const la = async q => { if (q === p) return true; const r = q && await kv.doc('tm:' + q); return !!r && r.isSameEntry(h); };
+    const ten = this.dsKhung().ds.find(k => k.id === id).ten;
+    for (const x of this.dsKhung().ds) if (x.id !== id && await la(this.duongDanKhung(x.id)) && !await hoiCo('Trùng thư mục', `Thư mục “${h.name}” đang là của ${x.ten}.\nVẫn dùng cho ${ten}?`)) return false;
+    const nv = this.nvCuaKhung(id), giong = nv && await la(nv.thu_muc_anh);
+    const dang = nv && !giong && await hoiCo('Dùng thư mục này để đăng bài?', `Trang chính đang đăng ảnh, video của ${ten} từ:\n${nv.thu_muc_anh}\n\nTừ giờ đăng từ thư mục vừa chọn luôn?\n${p}`, 'Đăng từ thư mục mới', 'Giữ như cũ');
+    const cfg = docConfig(), kh = this.dsKhung(), k = kh.ds.find(x => x.id === id);
+    if (dang) { cfg.thu_muc_anh_goc = this.duongDanGoc(); cfg.nhan_vien.find(n => n.ten === nv.ten).thu_muc_anh = p; }   // giữ nguyên chỗ AnhGoc đang dùng
+    if (giong || dang) delete k.thu_muc; else k.thu_muc = p;
+    cfg.khung_video = kh;
+    await luuConfig(cfg);
+    this.mo_duoc[id] = this.duongDanKhung(id);
+    this.veThuMucKhung();
+    if (this.kv[id]) { this.kv[id].duong_dan = this.duongDanKhung(id); this.kv[id].contentWindow.postMessage({ nh: 'thu-muc' }, location.origin); }
+    return true;
+  }
+  async layAnhKhung() {
+    const id = this.dsKhung().dang_mo;
+    if (!await this.thuMucKhung(id) && !await this.chonThuMucKhung(id)) return;
+    this.bao.video.textContent = '';
+    (await this.moKhung(id)).contentWindow.postMessage({ nh: 'lay' }, location.origin);
+  }
+  nhoDaVideo(ds) { return kv.doc('da_video').then(cu => kv.ghi('da_video', [...new Set([...cu || [], ...ds.map(f => this.dauAnh(f))])].slice(-5000))); }
   dangLamVideo() { return Object.entries(this.tien_do).some(([id, t]) => t && this.kv[id]); }
   veThanhNv(kh) {
     this.thanh_nv.replaceChildren('Làm video cho:', ...kh.ds.map(k => {
@@ -80,7 +126,9 @@ class TheNoiDung {
     }
     for (const [i, x] of Object.entries(this.kv)) x.classList.toggle('dang', i === moi);
     this.dungXem(moi);
-    this.veThanhNv(kh);
+    this.veThanhNv(kh); this.veThuMucKhung();
+    if (k.duong_dan !== undefined && k.duong_dan !== this.duongDanKhung(moi)) k.contentWindow.postMessage({ nh: 'thu-muc' }, location.origin);   // vừa đổi thư mục ở thẻ Nhân viên
+    k.duong_dan = this.duongDanKhung(moi);
     return k.xong;
   }
   async doiTenKhung(id) {
@@ -88,7 +136,7 @@ class TheNoiDung {
     if (!ten?.trim()) return;
     const kh = this.dsKhung();
     kh.ds.find(k => k.id === id).ten = ten.trim().slice(0, 30);
-    await this.luuKhung(kh); this.veThanhNv(kh);
+    await this.luuKhung(kh); this.veThanhNv(kh); this.veThuMucKhung();
   }
   async themKhung() {
     const ten = await hoiChu('Thêm người', 'Tên người làm video:');
@@ -121,7 +169,6 @@ class TheNoiDung {
     await luuConfig(cfg);
     this.baoNoiLuu();
     await this.taiDsGoc();
-    this.chon.video.value = p ? TU_ANH_LOGO : '';        // vừa chọn thì Làm video lấy luôn từ đây
   }
   async chonNoiLuu() {
     const p = await chonThuMucLayDuongDan(docConfig().thu_muc_anh_logo);
@@ -143,7 +190,12 @@ class TheNoiDung {
   /* ---------- thư mục ---------- */
   dsNhanVien() { const cfg = docConfig(); return cfg.nhan_vien?.length ? cfg.nhan_vien.filter(n => n.thu_muc_anh) : cfg.thu_muc_anh ? [{ ten: 'Ảnh chung', thu_muc_anh: cfg.thu_muc_anh }] : []; }
   thuMucCha() { return cacDoan(this.dsNhanVien()[0]?.thu_muc_anh).slice(0, -1).join('/'); }
-  duongDanGoc() { const cha = this.thuMucCha(); return docConfig().thu_muc_anh_goc || (cha ? cha + '/' : '') + 'AnhGoc'; }
+  /** Mặc định AnhGoc nằm cạnh các thư mục nhân viên; thư mục nhân viên nằm trong thư mục ảnh đã chèn logo thì tính từ ngoài thư mục đó. */
+  duongDanGoc() {
+    const d = cacDoan(this.thuMucCha()), i = d.indexOf(cacDoan(docConfig().thu_muc_anh_logo).at(-1)), cha = (i < 0 ? d : d.slice(0, i)).join('/');
+    return docConfig().thu_muc_anh_goc || (cha ? cha + '/' : '') + 'AnhGoc';
+  }
+  /** Nơi tìm kho nhạc KhoNhac. */
   async thuMucNhanVien() { return await timThuMuc(this.thuMucCha()) || await kv.doc('goc') || null; }
   async doiGoc() {
     const p = await chonThuMucLayDuongDan(this.duongDanGoc());
@@ -160,13 +212,9 @@ class TheNoiDung {
     const p = this.duongDanGoc(), tm = await timThuMuc(p), ten = cacDoan(p).at(-1), con = [];
     if (tm) for await (const h of tm.values()) if (h.kind === 'directory' && !h.name.startsWith('.')) con.push(h.name);
     con.sort((a, b) => a.localeCompare(b, 'vi'));
-    const da_logo = docConfig().thu_muc_anh_logo;
-    for (const [loai, o] of Object.entries(this.chon)) {
-      const rieng = loai === 'video' && da_logo, cu = rieng && !this.da_tai_ds ? TU_ANH_LOGO : o.value;
-      o.replaceChildren(rieng ? el('option', { value: TU_ANH_LOGO }, `${cacDoan(da_logo).at(-1)} (ảnh đã chèn logo)`) : '', el('option', { value: '' }, `${ten} (tất cả)`), ...con.map(c => el('option', { value: c }, `${ten} / ${c}`)));
-      o.value = con.includes(cu) || (rieng && cu === TU_ANH_LOGO) ? cu : '';
-    }
-    this.da_tai_ds = true;
+    const o = this.chon_goc, cu = o.value;
+    o.replaceChildren(el('option', { value: '' }, `${ten} (tất cả)`), ...con.map(c => el('option', { value: c }, `${ten} / ${c}`)));
+    o.value = con.includes(cu) ? cu : '';
     return tm;
   }
   async docGoc(tm, tien_to = '') {
@@ -178,18 +226,9 @@ class TheNoiDung {
     }
     return kq;
   }
-  /** Làm video: lấy hết ảnh, clip nằm ngay trong thư mục tự chọn, thay danh sách đang có. */
-  async layAnhLogo() {
-    const p = docConfig().thu_muc_anh_logo, tm = await timThuMuc(p), files = [];
-    if (!tm) return baoTin('Không mở được thư mục', `Chưa mở được thư mục “${p}” trên máy này. Sang Chèn logo, bấm “Chọn thư mục…” để chọn lại.`);
-    for await (const h of tm.values()) if (h.kind === 'file' && (DUOI_GOC_ANH.test(h.name) || DUOI_GOC_CLIP.test(h.name))) files.push({ file: await h.getFile(), rel: h.name });
-    this.bao.video.textContent = files.length ? `Đã lấy ${files.length} ảnh, clip từ ${p}.` : `Thư mục ${p} chưa có ảnh, clip.`;
-    if (files.length) await this.guiAnh('video', files, { thay: true });
-  }
-  async layGoc(loai) {
-    if (this.chon[loai].value === TU_ANH_LOGO) return this.layAnhLogo();
+  async layGoc() {
     if (!await kv.doc('goc') && !await kv.doc('tm:' + this.duongDanGoc())) return baoTin('Chưa chọn thư mục', 'Vào thẻ Cài đặt, bấm “Chọn…” ở mục Thư mục gốc trên máy này trước (mỗi máy làm 1 lần).');
-    const con = this.chon[loai].value, p = this.duongDanGoc();
+    const con = this.chon_goc.value, p = this.duongDanGoc();
     let tm = await this.taiDsGoc();
     if (!tm) {
       if (!await hoiCo('Chưa có thư mục ảnh gốc', `Chưa thấy thư mục “${p}” trên máy này.\nTạo mới? Sau đó anh tải ảnh, clip từ điện thoại vào thư mục này trên Google Drive.`, 'Tạo thư mục', 'Thôi')) return;
@@ -197,27 +236,29 @@ class TheNoiDung {
       await baoTin(tm ? 'Đã tạo' : 'Không tạo được', tm ? `Đã tạo “${p}”. Tải ảnh vào đó rồi bấm lại nút lấy ảnh.` : 'Kiểm tra lại Thư mục gốc ở thẻ Cài đặt.');
       return;
     }
-    const bao = this.bao[loai];
+    const bao = this.bao.logo;
     bao.textContent = 'Đang đọc thư mục ảnh gốc…';
     const tat_ca = await this.docGoc(con ? await tm.getDirectoryHandle(con) : tm, con ? con + '/' : '');
-    const lay = tat_ca.filter(x => DUOI_GOC_ANH.test(x.h.name) || (loai === 'video' && DUOI_GOC_CLIP.test(x.h.name)));
+    const lay = tat_ca.filter(x => DUOI_GOC_ANH.test(x.h.name));
     const heic = tat_ca.filter(x => /\.hei[cf]$/i.test(x.h.name)).length;
-    const da = new Set(loai === 'logo' && this.bo_cu.checked ? await kv.doc('da_logo') || [] : []), files = [];
+    const da = new Set(this.bo_cu.checked ? await kv.doc('da_logo') || [] : []), files = [];
     for (const x of lay) { const file = await x.h.getFile(); if (!da.has(this.dauAnh(file))) files.push({ file, rel: x.rel }); }
     const bo = lay.length - files.length;
-    bao.textContent = `${files.length ? `Đã lấy ${files.length} ${loai === 'logo' ? 'ảnh' : 'ảnh, clip'}` : 'Không có ảnh mới'} từ ${p}${con ? '/' + con : ''}.`
+    bao.textContent = `${files.length ? `Đã lấy ${files.length} ảnh` : 'Không có ảnh mới'} từ ${p}${con ? '/' + con : ''}.`
       + (bo ? ` Bỏ qua ${bo} ảnh đã chèn logo trên máy này.` : '') + (heic ? ` Có ${heic} ảnh HEIC của iPhone chưa đọc được: trên iPhone chọn Cài đặt → Camera → Định dạng → Tương thích nhất.` : '');
-    if (files.length) await this.guiAnh(loai, files);
+    if (files.length) await this.guiAnh('logo', files);
   }
   /** Chọn từng ảnh theo thứ tự rồi đưa sang công cụ (như thẻ Tải ảnh của Công cụ Nam Hồng). */
   async chonAnh(loai) {
-    const tu_logo = this.chon[loai].value === TU_ANH_LOGO, con = this.chon[loai].value, p = tu_logo ? docConfig().thu_muc_anh_logo : this.duongDanGoc();
+    const cua_khung = loai === 'video', id = this.dsKhung().dang_mo, con = cua_khung ? '' : this.chon_goc.value;
+    if (cua_khung && !await this.thuMucKhung(id) && !await this.chonThuMucKhung(id)) return;
+    const p = cua_khung ? this.duongDanKhung(id) : this.duongDanGoc();
     let tm = await timThuMuc(p);
-    if (!tm) return tu_logo ? this.layAnhLogo() : this.layGoc(loai);   // hai hàm này đã có phần hướng dẫn khi chưa có thư mục
-    if (con && !tu_logo) tm = await tm.getDirectoryHandle(con);
+    if (!tm) return this.layGoc();                       // đã có phần hướng dẫn khi chưa có thư mục
+    if (con) tm = await tm.getDirectoryHandle(con);
     const ds = [], da_logo = new Set(await kv.doc('da_logo') || []), da_video = new Set(await kv.doc('da_video') || []);
     this.bao[loai].textContent = 'Đang đọc thư mục…';
-    for (const x of tu_logo ? (await this.docGoc(tm)).filter(x => !x.rel.includes('/')) : await this.docGoc(tm, con ? con + '/' : ''))
+    for (const x of cua_khung ? (await this.docGoc(tm)).filter(x => /^(clip[^/]*\/)?[^/]+$/i.test(x.rel) && !/^video_\d{4}-\d\d-\d\d/i.test(x.rel)) : await this.docGoc(tm, con ? con + '/' : ''))
       if (DUOI_GOC_ANH.test(x.h.name) || (loai === 'video' && DUOI_GOC_CLIP.test(x.h.name))) ds.push({ rel: x.rel, file: await x.h.getFile() });
     this.bao[loai].textContent = '';
     if (!ds.length) return baoTin('Chưa có ảnh', `Thư mục ${p} chưa có ảnh nào.`);
@@ -252,7 +293,7 @@ class TheNoiDung {
   async guiAnh(loai, files, them, bao) {
     (await this.moCongCu(loai)).contentWindow.postMessage({ nh: 'photos', files, ...them }, location.origin);
     if (bao) this.bao[loai].textContent = bao;
-    if (loai === 'video') await kv.ghi('da_video', [...new Set([...await kv.doc('da_video') || [], ...files.map(f => this.dauAnh(f.file))])].slice(-5000));
+    if (loai === 'video') await this.nhoDaVideo(files.map(f => f.file));
   }
   dauAnh(f) { return `${f.name}|${f.size}|${f.lastModified}`; }
   async luuAnh(ten, blob, goc) {

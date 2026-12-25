@@ -180,7 +180,7 @@ html.nh main{grid-template-columns:330px minmax(0,1fr)}
 html.nh .dau-aside{top:-10px;margin:-10px -10px 0;padding:8px 10px 6px;gap:6px}
 @media(min-width:901px){html.nh .phone{height:calc(100dvh - 160px)}html.nh .stage{gap:10px}}
 @media(max-width:900px){html.nh main{grid-template-columns:minmax(0,1fr)}}
-html.khung :is(#nvList,#nvAdd,#nextEmp){display:none!important}
+html.khung :is(#nvList,#nvAdd,#nextEmp,#empBox,#pickRoot0,.khong-khung),html:not(.khung) .chi-khung{display:none!important}
 *{-webkit-user-select:text;user-select:text}#cv,#stOv,#ov,#stOv *,#ov *{-webkit-user-select:none;user-select:none}
 </style>
 </head>
@@ -189,7 +189,7 @@ html.khung :is(#nvList,#nvAdd,#nextEmp){display:none!important}
   <h1>Làm video Reels</h1>
   <details class="news"><summary>Giới thiệu</summary>
   <p>Làm trên máy anh, không tải ảnh lên đâu. Ghép ảnh và clip thành video dọc 9:16 chuẩn Reels, lưu thẳng vào thư mục nhân viên để phần mềm <b>Nam Hồng Đăng Bài</b> tự đăng.</p>
-  <div class="flow"><span>Chèn logo vào ảnh</span><b>→</b><span>Làm video (tool này)</span><b>→</b><span>Thư mục AnhMoi_&lt;Tên&gt;</span><b>→</b><span>Nam Hồng Đăng Bài</span></div>
+  <div class="flow"><span>Chèn logo vào ảnh</span><b>→</b><span>Làm video (tool này)</span><b>→</b><span>Thư mục của từng người</span><b>→</b><span>Nam Hồng Đăng Bài</span></div>
 </details>
 </header>
 <main>
@@ -210,9 +210,10 @@ html.khung :is(#nvList,#nvAdd,#nextEmp){display:none!important}
    </div>
     <section data-tab="nv">
       <h2>1. Nhân viên</h2>
-      <p class="note">Chọn 1 lần thư mục <b>chứa</b> các thư mục AnhMoi_&lt;Tên&gt; (trên Google Drive). Mỗi bạn có <b>hồ sơ riêng</b>: chọn tên ở thanh trên cùng là tự điền số điện thoại, chữ, màn kết, logo, thư mục ảnh.</p>
-      <div class="note" id="rootName"></div>
-      <div class="btns"><button class="btn sm" id="pickRoot">Chọn / đổi thư mục chung…</button><button class="btn sm" id="reconnect" hidden>Kết nối lại</button><button class="btn sm" id="nvAdd" hidden>+ Thêm nhân viên</button></div>
+      <p class="note chi-khung">Thư mục lấy ảnh và lưu video chọn ở thanh trên cùng. Mỗi bạn có <b>hồ sơ riêng</b>: số điện thoại, chữ, màn kết, logo.</p>
+      <p class="note khong-khung">Chọn 1 lần thư mục <b>chứa</b> các thư mục AnhMoi_&lt;Tên&gt; (trên Google Drive). Mỗi bạn có <b>hồ sơ riêng</b>: chọn tên ở thanh trên cùng là tự điền số điện thoại, chữ, màn kết, logo, thư mục ảnh.</p>
+      <div class="note khong-khung" id="rootName"></div>
+      <div class="btns khong-khung"><button class="btn sm" id="pickRoot">Chọn / đổi thư mục chung…</button><button class="btn sm" id="reconnect" hidden>Kết nối lại</button><button class="btn sm" id="nvAdd" hidden>+ Thêm nhân viên</button></div>
       <div class="nvlist" id="nvList" hidden></div>
       <div class="box" id="nvHoSo" hidden>
         <h3 id="nvTen">Hồ sơ</h3>
@@ -227,13 +228,13 @@ html.khung :is(#nvList,#nvAdd,#nextEmp){display:none!important}
         <div class="row"><label for="nvAcc">Màu nhấn</label><input type="color" id="nvAcc" data-k="acc"></div>
         <div class="logo-box"><div class="logo-prev" id="nvLogoPrev"><span class="note">Chưa có</span></div>
           <div class="btns"><button class="btn sm" id="nvLogoPick">Chọn logo…</button></div></div>
-        <div class="tm"><span class="note">Lấy ảnh từ</span><b id="nvSrcName"></b><span class="btns"><button class="btn sm" id="nvSrcPick">Đổi…</button><button class="btn sm" id="nvSrcDef" hidden>Về mặc định</button></span></div>
-        <div class="tm"><span class="note">Lưu video vào</span><b id="nvDstName"></b><span class="btns"><button class="btn sm" id="nvDstPick">Đổi…</button><button class="btn sm" id="nvDstDef" hidden>Về mặc định</button></span></div>
-        <p class="note">Mặc định cả hai là thư mục AnhMoi_&lt;Tên&gt;. Nam Hồng Đăng Bài chỉ đăng video nằm trong AnhMoi_&lt;Tên&gt;; đổi nơi lưu thì phải tự chép video vào đó.</p>
+        <div class="tm khong-khung"><span class="note">Lấy ảnh từ</span><b id="nvSrcName"></b><span class="btns"><button class="btn sm" id="nvSrcPick">Đổi…</button><button class="btn sm" id="nvSrcDef" hidden>Về mặc định</button></span></div>
+        <div class="tm khong-khung"><span class="note">Lưu video vào</span><b id="nvDstName"></b><span class="btns"><button class="btn sm" id="nvDstPick">Đổi…</button><button class="btn sm" id="nvDstDef" hidden>Về mặc định</button></span></div>
+        <p class="note khong-khung">Mặc định cả hai là thư mục AnhMoi_&lt;Tên&gt;. Nam Hồng Đăng Bài chỉ đăng video nằm trong AnhMoi_&lt;Tên&gt;; đổi nơi lưu thì phải tự chép video vào đó.</p>
         <div class="btns"><button class="btn pri" id="nvSave">💾 Lưu hồ sơ</button></div>
         <p class="note" id="nvDirty" role="status"></p>
       </div>
-      <p class="note">Clip quay gốc nên để trong thư mục con <b>clip</b> (AnhMoi_&lt;Tên&gt;\clip). Phần mềm đăng bài bỏ qua thư mục con nên không lỡ đăng clip thô.</p>
+      <p class="note">Clip quay gốc nên để trong thư mục con <b>clip</b> trong thư mục của từng người. Phần mềm đăng bài bỏ qua thư mục con nên không lỡ đăng clip thô.</p>
       <p class="warn" id="fsaNote" hidden><span class="nh-only">Trình duyệt này không mở được thư mục trên máy. Hãy mở bằng Chrome hoặc Edge trên máy tính; hoặc thêm ảnh bằng nút “Thêm ảnh / clip” rồi bấm “Tải video về máy”.</span><span class="nh-no">Trình duyệt này không lưu thẳng vào thư mục được. Hãy mở file này bằng Chrome hoặc Edge trên máy tính; hoặc dùng nút “Tải video về máy”.</span></p>
     </section>
     <section data-tab="anh">
@@ -362,7 +363,7 @@ html.khung :is(#nvList,#nvAdd,#nextEmp){display:none!important}
    <div class="xem">
     <div class="table" id="table">
       <div class="phone" id="phoneBox"><canvas id="cv" width="540" height="960"></canvas><div id="stOv"></div><div class="safe" id="safeOv"><i class="t"></i><i class="b"></i></div></div>
-      <div class="drop" id="drop"><div><strong>Thả ảnh, clip vào đây</strong>hoặc chọn nhân viên ở trên cùng rồi bấm “Lấy ảnh &amp; clip”.</div></div>
+      <div class="drop" id="drop"><div><strong>Thả ảnh, clip vào đây</strong>hoặc bấm “Lấy ảnh, clip” ở trên cùng.</div></div>
     </div>
     <div class="player">
       <button class="btn" id="play" disabled>▶ Xem thử</button>
@@ -2454,8 +2455,8 @@ const LA_KHO=n=>/^kho\s*[_-]?\s*nh[aạ]c$/i.test(n.normalize('NFC'));
 let khoDir=null, khoTracks=[], khoAudio=null, khoPlaying=-1;
 async function findKho(){
   khoDir=null;
-  if(root&&!/^AnhMoi/i.test(root.name)&&await root.queryPermission({mode:'readwrite'}).catch(()=>'')==='granted'){
-    for await(const [n,x] of root.entries())if(x.kind==='directory'&&LA_KHO(n)){khoDir=x;break}
+  for(const g of [root,NH.cha&&await NH.cha.gocDrive()])if(!khoDir&&g&&(NH.emp||!/^AnhMoi/i.test(g.name))&&await g.queryPermission({mode:'readwrite'}).catch(()=>'')==='granted'){
+    for await(const [n,x] of g.entries())if(x.kind==='directory'&&LA_KHO(n)){khoDir=x;break}
   }
   if(!khoDir){const h=await kvGet('kho');if(h&&await h.queryPermission({mode:'read'}).catch(()=>'')==='granted')khoDir=h}
   await loadKho();
@@ -3161,9 +3162,10 @@ $('download').onclick=()=>run(async()=>{
   NH.log({tool:'video',qty:1,note:ten+' · '+fmtT(TL.total)});
   status('Xong: '+ten+' ('+mbs+') đã vào thư mục Tải về'+warnAudio+'.');
 });
-$('saveEmp').onclick=()=>run(async()=>{
+$('saveEmp').onclick=async()=>{if(isBusy)return;if(!NH.emp||curEmpDir()||await NH.cha.chonThuMucKhung(NH.emp)){if(NH.emp)await moTM();luuVideo()}};
+const luuVideo=()=>run(async()=>{
   if(!checkLen())return;
-  const dir=dstDir();if(!dir){status('Chưa chọn thư mục nhân viên.');return}
+  const dir=dstDir();if(!dir){status('Chưa chọn thư mục để lưu video.');return}
   if(!await ensurePerm(dir))return;
   const old=[];for await(const [n,h] of dir.entries())if(h.kind==='file'&&DUOI_VIDEO_DANG.test(n))old.push(n);
   if(old.length&&!await hoi('Thư mục '+dir.name+' đang có video chưa đăng:\n'+old.join('\n')+'\n\nPhần mềm đăng bài mỗi lần chỉ đăng 1 video. Chuyển các video này vào thư mục con "video_cu" (không xoá) và dùng video mới?'))return;
@@ -3173,7 +3175,7 @@ $('saveEmp').onclick=()=>run(async()=>{
     for(const n of old){const f=await (await dir.getFileHandle(n)).getFile();const dst=await uniqueName(sub,n);const w=await (await sub.getFileHandle(dst,{create:true})).createWritable();await w.write(f);await w.close();await dir.removeEntry(n)}}
   const name=await uniqueName(dir,'video_'+stamp()+'.mp4');
   const w=await (await dir.getFileHandle(name,{create:true})).createWritable();await w.write(blob);await w.close();
-  NH.log({tool:'video',qty:1,who:empLabel(curEmpDir()?.name||''),note:name+' → '+dir.name});status('Xong: đã lưu '+name+' ('+(blob.size/1048576).toFixed(1)+' MB) vào '+dir.name+warnAudio+'. Lần chạy tới, Nam Hồng Đăng Bài sẽ đăng video này làm thước phim (Reels).');
+  NH.log({tool:'video',qty:1,who:empLabel(curEmpDir()?.name||''),note:name+' → '+dir.name});status('Xong: đã lưu '+name+' ('+(blob.size/1048576).toFixed(1)+' MB) vào '+dir.name+warnAudio+'.'+(NH.cha&&!NH.cha.dangTuKhung(NH.emp)?'':' Lần chạy tới, Nam Hồng Đăng Bài sẽ đăng video này làm thước phim (Reels).'));
   daXong.add(curEmpDir()?.name);
   await showEmpInfo();showNext();
 });
@@ -3189,7 +3191,7 @@ function checkLen(){
 function updateButtons(){
   const has=items.length>0;
   $('play').disabled=!has||isBusy;$('download').disabled=!has||isBusy;$('clear').disabled=!has||isBusy;
-  $('saveEmp').disabled=!has||isBusy||!curEmpDir();
+  $('saveEmp').disabled=!has||isBusy||(!NH.emp&&!curEmpDir());if(NH.emp)$('saveEmp').textContent=curEmpDir()?'Xuất video và lưu vào '+curEmpDir().name:'Xuất video và lưu vào thư mục…';
   $('pickRoot').disabled=isBusy||!FSA;$('pickRoot0').disabled=isBusy||!FSA;$('loadEmp').disabled=isBusy;$('pickMau').disabled=isBusy;
   $('nextEmp').disabled=isBusy;
 }
@@ -3258,6 +3260,24 @@ async function renderNV(){
   }
 }
 async function demVideo(d){let n=0;for await(const [m,x] of d.entries())if(x.kind==='file'&&DUOI_VIDEO_DANG.test(m))n++;return n}
+/* Trong phần mềm: mỗi khung một thư mục, vừa lấy ảnh vừa lưu video, chọn ở thanh trên của thẻ Làm video */
+let hangTM=Promise.resolve();
+const moTM=()=>hangTM=hangTM.then(moThuMucKhung).catch(e=>console.warn(e));
+async function moThuMucKhung(){
+  while(isBusy)await sleep(500);   // đang xuất video thì xong rồi mới đổi
+  const d=await NH.cha.thuMucKhung(NH.emp),cu=empDirs[0];
+  if(cu&&d&&await cu.isSameEntry(d))return;
+  if(cu&&items.length){stopPreview();clearItems();changed('items');renderStrip();status('Đã đổi thư mục, bấm “Lấy ảnh, clip”.')}
+  root=await NH.cha.thuMucNhanVien();
+  empDirs=d?[d]:[];
+  $('emp').innerHTML='';
+  if(!d){$('empInfo').textContent='Chưa có thư mục cho người này. Bấm “Chọn thư mục…” ở thanh trên.';showNVBox();updateButtons();await findKho();return}
+  const o=document.createElement('option');o.value=0;o.textContent=empLabel(d.name);$('emp').append(o);
+  const truoc=store.get('vd-tm');   // đổi sang thư mục khác tên: mang hồ sơ của người này theo
+  if(truoc&&truoc!==d.name&&NV[truoc]&&!NV[d.name]){NV[d.name]=NV[truoc];luuNV();const lg=await kvGet('logo:'+truoc);if(lg)await kvSet('logo:'+d.name,lg)}
+  store.set('vd-tm',d.name);
+  await apDungNV();await showEmpInfo();updateButtons();await findKho();
+}
 async function openRoot(h,ask){
   root=h;$('rootName').textContent='Thư mục chung: '+h.name;$('pickRoot0').hidden=true;$('empBox').hidden=false;
   const perm=await h.queryPermission({mode:'readwrite'}).catch(()=>'prompt');
@@ -3266,9 +3286,7 @@ async function openRoot(h,ask){
     renderNV();updateButtons();return}
   $('reconnect').hidden=true;
   empDirs=[];
-  const khung=NH.emp&&NH.cha?await NH.cha.thuMucKhung(NH.emp):null;   // khung của nhân viên đã khai: đúng thư mục của người đó
-  if(khung)empDirs=[khung];
-  else if(/^AnhMoi/i.test(h.name))empDirs=[h];
+  if(/^AnhMoi/i.test(h.name))empDirs=[h];
   else{const subs=[];for await(const [n,x] of h.entries())if(x.kind==='directory'&&!n.startsWith('.'))subs.push(x);
     subs.sort((a,b)=>(/^AnhMoi/i.test(b.name)-/^AnhMoi/i.test(a.name))||a.name.localeCompare(b.name,'vi'));
     empDirs=subs.filter(x=>/^AnhMoi/i.test(x.name));if(!empDirs.length)empDirs=subs.filter(x=>!/^(da_dang|video_cu|clip|khonhac|anhgoc)$/i.test(x.name));}
@@ -3277,8 +3295,6 @@ async function openRoot(h,ask){
   empDirs.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=empLabel(d.name);$('emp').append(o)});
   if(!empDirs.length)$('empInfo').textContent='Không thấy thư mục con nào. Vào thẻ Nhân viên, chọn đúng thư mục đang chứa các thư mục AnhMoi_<Tên>.';
   const last=store.get('vd-emp');const j=empDirs.findIndex(d=>d.name===last);if(j>=0)$('emp').value=j;
-  $('emp').disabled=!!khung;
-  if(NH.emp&&!khung){const o=document.createElement('option');o.value='';o.textContent='Chọn thư mục…';$('emp').prepend(o);if(j<0){$('emp').value='';showNVBox()}}
   await apDungNV();await showEmpInfo();renderNV();updateButtons();
   await findKho();
 }
@@ -3291,7 +3307,7 @@ async function listEmp(d){
   return {anh,clip,daLam};
 }
 async function showEmpInfo(){
-  const d=curEmpDir();if(!d){if(NH.emp&&empDirs.length)$('empInfo').textContent='Chọn thư mục AnhMoi của người này để lưu video vào đó.';updateButtons();return}
+  const d=curEmpDir();if(!d){updateButtons();return}
   let r={anh:[],clip:[]},v=0;try{r=await listEmp(srcDir())}catch(e){}try{v=await demVideo(dstDir())}catch(e){}
   $('empInfo').innerHTML='';const p=document.createElement('span');
   p.textContent=r.anh.length+' ảnh, '+r.clip.length+' clip mới'+(v?' · đã có '+v+' video chờ đăng':' · chưa có video chờ đăng')+(NV[d.name]?'':' · chưa có hồ sơ');
@@ -3353,7 +3369,7 @@ $('loadEmp').onclick=()=>run(async()=>{
   const r=await listEmp(nguon);
   const files=[];for(const h of [...r.anh,...r.clip])files.push(await h.getFile());
   if(!files.length){status('Thư mục '+nguon.name+' chưa có ảnh hay clip mới.');return}
-  await addFiles(files,true);
+  await addFiles(files,true);NH.cha?.daVideo(files);
   let bai='';if(S.khoAuto&&khoTracks.length)bai=await baiNgauNhien()||'';
   if(!/Không mở được|video sẽ dài/.test($('status').textContent))status('Đã lấy '+items.filter(x=>x.type==='photo').length+' ảnh và '+items.filter(x=>x.type==='video').length+' clip của '+empLabel(d.name)+' (từ '+nguon.name+').'+(bai?' Nhạc: '+bai+'.':''));
 });
@@ -3372,7 +3388,8 @@ chonThe(store.get('vd-the')||(NH.on&&!NH.cha?'anh':'nv'));
 (async()=>{
   const lg=store.get('vd-logo');if(lg)await setLogo(lg,false);
   if(!FSA){$('fsaNote').hidden=false;$('pickRoot0').hidden=true}
-  else{const h=NH.cha?await NH.cha.thuMucNhanVien():await kvGet('root');if(h)await openRoot(h,false).catch(()=>{})}
+  else if(NH.emp&&NH.cha)await moTM();
+  else{const h=await kvGet('root');if(h)await openRoot(h,false).catch(()=>{})}
   if(!root)showNVBox();
   try{const m=store.get('vd-mau');if(m)mau=JSON.parse(m)}catch(e){}
   if(mau&&S.mauMusic&&mau.hasAudio){const a=await kvGet('mauAudio');if(a&&a.blob)await setMusic(a.blob,'Nhạc của video mẫu: '+a.name,null,true)}
@@ -3389,6 +3406,8 @@ chonThe(store.get('vd-the')||(NH.on&&!NH.cha?'anh':'nv'));
 window.addEventListener('message',e=>{
   const m=e.data;if(window.parent===window||e.source!==window.parent||!m)return;
   if(m.nh==='pause'&&playing)stopPreview();
+  if(m.nh==='thu-muc')moTM();
+  if(m.nh==='lay'&&!isBusy)moTM().then(()=>{$('loadEmp').click();chonThe('anh')});
   if(m.nh==='photos'&&Array.isArray(m.files)){addFiles(m.files.map(x=>x.file),m.thay,m.thu_tu);chonThe('anh')}
 });
 </script>
