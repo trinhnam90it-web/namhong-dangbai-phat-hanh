@@ -326,7 +326,7 @@ window.NH=(()=>{
   if(on)document.documentElement.classList.add('nh');
   document.documentElement.dataset.theme='light';
   const save=async(ten,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ten;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
-  return {on,cha:on?window.parent.CAU_NOI:null,save,log(){}};
+  return {on,cha:on?window.parent.CAU_NOI:null,save,log(o){try{window.parent.CAU_NOI?.ghiViec(o,NH.emp)}catch(e){}}};
 })();
 </script>
 <script>

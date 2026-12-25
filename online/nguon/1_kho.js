@@ -1,5 +1,5 @@
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.2.4';                        // mỗi lần sửa tăng số cuối: 2.2.5, 2.2.6…
+const PHIEN_BAN = '2.2.5';                        // mỗi lần sửa tăng số cuối: 2.2.5, 2.2.6…
 const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
 const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom

@@ -289,6 +289,7 @@ const UD = {
       const moi = { ...nv, ten: t, pages: pg.lay(), thu_muc_anh: tm.value.trim().replace(/\\/g, '/') };
       if (g.length) moi.khung_gio = g; else delete moi.khung_gio;
       if (pc.value.trim()) moi.ghi_chu_noi_dung = pc.value.trim(); else delete moi.ghi_chu_noi_dung;
+      for (const k of c.khung_video?.ds || []) if (nv.ten && k.nv === nv.ten) { if (k.ten === nv.ten) k.ten = t; k.nv = t; }
       for (const k of ['noi_dung_lan_toi', 'chan_bai_rieng', 'nguon_lan_toi']) if (nv.ten && nv.ten !== t && c[k]?.[nv.ten]) { c[k][t] = c[k][nv.ten]; delete c[k][nv.ten]; }
       if (i === null) ds.push(moi); else ds[i] = moi;
       await luuConfig(c);
@@ -369,7 +370,7 @@ const UD = {
       if (e.data === 'config') { DEM.config = await kv.doc('config'); this.taiNvChinh(); }
       if (e.data === 'hoi_nhom') { DEM.hoi_nhom = chuanHoaHoiNhom(await kv.doc('hoi_nhom')); this.hoi_nhom.lamMoi(); }
     });
-    window.addEventListener('beforeunload', e => { if (this.dang_chay) e.preventDefault(); });
+    window.addEventListener('beforeunload', e => { if (this.dang_chay || this.noi_dung.dangLamVideo()) e.preventDefault(); });
     navigator.storage?.persist?.().catch(() => {});
     const han = congNgay(homNay(), -14);
     for (const k of await kv.khoa('kq:')) if (k.slice(3, 13) < han) await kv.xoa(k);
