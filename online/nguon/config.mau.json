@@ -1,0 +1,86 @@
+{
+  "graph_version": "v27.0",
+  "facebook_app": {
+    "app_id": "ĐIỀN APP ID",
+    "app_secret": "ĐIỀN APP SECRET"
+  },
+  "chi_dang_cac_page": [
+    "Nón Bảo Hiểm In Logo Giá Xưởng",
+    "Nón bảo hiểm LION",
+    "In nón bảo hiểm theo yêu cầu"
+  ],
+  "pages": [],
+  "thu_muc_anh": "G:/My Drive/AnhMoi",
+  "thu_muc_xuat": "",
+  "nhac_nen": "",
+  "khung_gio": [
+    "08:45",
+    "11:15",
+    "14:30",
+    "19:45"
+  ],
+  "so_anh_moi_bai": 4,
+  "so_anh_trong_video": 8,
+  "giay_moi_anh": 2.5,
+  "nghi_giua_cac_page_giay": 20,
+  "so_nhom_moi_ngay": 5,
+  "dung_claude": false,
+  "anthropic_api_key": "",
+  "claude_model": "claude-opus-5-5",
+  "thong_tin": {
+    "ten_xuong": "Xưởng nón bảo hiểm Nam Hồng (Công ty TNHH SX MB và DV Nam Hồng)",
+    "sdt": "09xx xxx xxx",
+    "dia_chi": "ĐIỀN ĐỊA CHỈ XƯỞNG",
+    "loi_the": [
+      "giá tận xưởng, không qua trung gian",
+      "nón đạt chuẩn có tem hợp quy CR",
+      "thiết kế mẫu miễn phí, gửi logo nhận mẫu trong ngày",
+      "giao đúng hẹn kịp ngày khai trương",
+      "xuất hóa đơn VAT, có hợp đồng"
+    ],
+    "hashtag": [
+      "#nonbaohiem",
+      "#nonbaohieminlogo",
+      "#nonbaohiemquangcao",
+      "#quatangdoanhnghiep",
+      "#quatangkhaitruong",
+      "#dailyxemay",
+      "#xemaydien",
+      "#namhong",
+      "#nonbaohiemgiaxuong"
+    ]
+  },
+  "nhom": [
+    {
+      "ten": "Hội chủ cửa hàng xe máy (ví dụ)",
+      "link": "https://www.facebook.com/groups/DIEN_ID_NHOM"
+    },
+    {
+      "ten": "Hội kinh doanh xe điện (ví dụ)",
+      "link": "https://www.facebook.com/groups/DIEN_ID_NHOM"
+    }
+  ],
+  "bai_mau": {
+    "page": [
+      "Anh chị chủ cửa hàng xe máy sắp chạy khuyến mãi cuối năm? Nón bảo hiểm in logo cửa hàng là món tặng kèm khách giữ lâu nhất, đội mỗi ngày, logo của anh chị đi khắp phố. Xưởng in theo đơn, giá tận xưởng. Gửi logo để nhận mẫu thiết kế miễn phí.",
+      "Sắp khai trương cần quà tặng khách? Nón bảo hiểm in logo, in tên cửa hàng, giao kịp ngày khai trương. Nhắn tin gửi logo, xưởng gửi mẫu ngay trong ngày.",
+      "Đơn hàng hôm nay của xưởng: nón in logo cho đại lý xe. Nón đạt chuẩn có tem CR, in sắc nét, không bong tróc. Anh chị cần làm số lượng, nhắn xưởng báo giá tận xưởng."
+    ],
+    "reel": [
+      "Logo cửa hàng của bạn sẽ trông thế này trên nón bảo hiểm 👇",
+      "Một ngày ở xưởng in nón bảo hiểm theo đơn đặt hàng.",
+      "Chủ cửa hàng xe máy nên xem: quà tặng khách giữ được nhiều năm."
+    ],
+    "nhom": [
+      "Chia sẻ với anh chị em kinh doanh xe: mùa cuối năm bên em làm nhiều đơn nón in logo cho đại lý để tặng kèm khi bán xe. Khách đội mỗi ngày nên logo được nhìn thấy rất nhiều. Ai cần mẫu tham khảo cứ nhắn em.",
+      "Anh chị nào sắp khai trương cửa hàng cần quà tặng khách có in logo, em có xưởng in nón bảo hiểm theo yêu cầu, gửi logo em làm mẫu xem trước miễn phí.",
+      "Mấy mẫu nón in logo xưởng em vừa giao cho cửa hàng xe điện. Anh chị trong nhóm thấy phù hợp có thể tham khảo."
+    ],
+    "tin_nhan": [
+      "Chào anh/chị [Tên cửa hàng], em bên xưởng nón bảo hiểm Nam Hồng. Bên em in nón có logo cửa hàng để tặng khách khi mua xe, giá tận xưởng. Anh/chị gửi em logo, em làm mẫu xem trước miễn phí ạ.",
+      "Dạ chào [Tên cửa hàng], cuối năm cửa hàng mình có chạy chương trình tặng quà khách không ạ? Bên em sản xuất nón bảo hiểm in logo theo đơn, em gửi anh/chị vài mẫu đã làm cho đại lý xe tham khảo nhé.",
+      "Chào anh/chị, em thấy [Tên cửa hàng] sắp khai trương. Bên em in nón bảo hiểm có logo làm quà tặng khai trương, giao kịp ngày. Anh/chị cần em báo giá theo số lượng ạ."
+    ]
+  },
+  "nhan_vien": []
+}

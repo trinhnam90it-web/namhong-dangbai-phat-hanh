@@ -1,0 +1,149 @@
+/* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
+const PHIEN_BAN = '2.2.1', BAN_ONLINE = 1;
+const TEN_BAN = `${PHIEN_BAN} (bản online ${BAN_ONLINE})`;
+const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom
+const kenh = 'BroadcastChannel' in window ? new BroadcastChannel('nam-hong-dang-bai') : null;
+
+const moDB = new Promise((ok, hong) => {
+  const r = indexedDB.open('nam-hong-dang-bai', 1);
+  r.onupgradeneeded = () => {
+    r.result.createObjectStore('kv');
+    r.result.createObjectStore('nhat_ky', { autoIncrement: true });
+  };
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => hong(r.error);
+});
+async function db(kho, che_do, viec) {
+  const d = await moDB;
+  return new Promise((ok, hong) => {
+    const t = d.transaction(kho, che_do), kq = viec(t.objectStore(kho));
+    t.oncomplete = () => ok(kq && kq.result);
+    t.onerror = t.onabort = () => hong(t.error);
+  });
+}
+const kv = {
+  doc: k => db('kv', 'readonly', s => s.get(k)),
+  ghi: (k, v) => db('kv', 'readwrite', s => s.put(v, k)),
+  xoa: k => db('kv', 'readwrite', s => s.delete(k)),
+  khoa: async dau => (await db('kv', 'readonly', s => s.getAllKeys(IDBKeyRange.bound(dau, dau + '\uffff')))),
+};
+const sao = o => JSON.parse(JSON.stringify(o));
+
+function docConfig() { return sao(DEM.config); }
+async function luuConfig(cfg) {
+  DEM.config = sao(cfg);
+  await kv.ghi('config', DEM.config);
+  kenh?.postMessage('config');
+}
+
+/* ---------- thư mục trên máy ----------
+   Cài đặt giữ đường dẫn dạng chữ như bản cài máy (G:/My Drive/AnhMoi_Lan). Trình duyệt chỉ mở được thư mục
+   người dùng đã chọn, nên mỗi máy chọn "thư mục gốc" 1 lần; thư mục con tìm theo tên trong đường dẫn. */
+const CO_THU_MUC = 'showDirectoryPicker' in window;
+const cacDoan = p => String(p || '').replace(/\\/g, '/').split('/').filter(Boolean);
+
+async function xinQuyen(h) {
+  const q = { mode: 'readwrite' };
+  if (!h.queryPermission) return true;
+  try {
+    if (await h.queryPermission(q) === 'granted') return true;
+    if (await h.requestPermission(q) === 'granted') return true;
+  } catch (e) { /* trình duyệt đòi một cú bấm mới: hỏi lại bên dưới */ }
+  const dong_y = await hoiCo('Cho phép mở thư mục', `Trình duyệt cần anh cho phép mở thư mục “${h.name}” trên máy này.\nBấm Tiếp tục, rồi chọn “Cho phép” (Allow).`, 'Tiếp tục', 'Bỏ qua');
+  if (!dong_y) return false;
+  try { return await h.requestPermission(q) === 'granted'; } catch (e) { return false; }
+}
+
+async function chonThuMuc(id) {
+  if (!CO_THU_MUC) {
+    await baoTin('Trình duyệt chưa hỗ trợ', 'Mở link này bằng Chrome hoặc Edge trên máy tính để chọn thư mục ảnh.');
+    return null;
+  }
+  try { return await window.showDirectoryPicker({ id, mode: 'readwrite' }); }
+  catch (e) {
+    if (e.name !== 'AbortError') await baoTin('Không mở được thư mục', String(e.message || e));
+    return null;
+  }
+}
+
+/** Chọn một thư mục, trả về đường dẫn dạng chữ để ghi vào cài đặt. */
+async function chonThuMucLayDuongDan(cu) {
+  const h = await chonThuMuc('nh-thu-muc');
+  if (!h) return null;
+  const goc = await kv.doc('goc');
+  let ten = h.name;
+  if (goc) {
+    const di = await goc.resolve(h).catch(() => null);
+    if (di) ten = [goc.name, ...di].join('/');
+  }
+  if (cacDoan(cu).at(-1) === h.name) ten = cu;       // cùng tên với đường dẫn cũ: giữ nguyên chữ
+  for (let i = 2; ; i++) {                            // hai thư mục khác nhau trùng tên thì không ghi đè nhau
+    const co = await kv.doc('tm:' + ten);
+    if (!co || ten === cu || await co.isSameEntry(h)) break;
+    ten = `${h.name} (${i})`;
+  }
+  await kv.ghi('tm:' + ten, h);
+  return ten;
+}
+
+async function timThuMuc(duong_dan, tao = false) {
+  if (!String(duong_dan || '').trim()) return null;
+  const rieng = await kv.doc('tm:' + duong_dan);
+  if (rieng) {
+    if (!await xinQuyen(rieng)) return null;
+    try { for await (const _ of rieng.keys()) break; return rieng; } catch (e) { /* đã xóa / đổi tên: thử thư mục gốc */ }
+  }
+  const goc = await kv.doc('goc');
+  if (!goc || !await xinQuyen(goc)) return null;
+  const doan = cacDoan(duong_dan), i = doan.lastIndexOf(goc.name);
+  if (i === doan.length - 1) return goc;
+  const thu = i >= 0 ? [doan.slice(i + 1)] : [doan.slice(-1)];
+  for (const ds of thu) {
+    try {
+      let h = goc;
+      for (const t of ds) h = await h.getDirectoryHandle(t, { create: tao });
+      return h;
+    } catch (e) { /* không có */ }
+  }
+  return null;
+}
+
+async function ghiFile(thu_muc, ten, blob) {
+  const h = await thu_muc.getFileHandle(ten, { create: true });
+  const w = await h.createWritable();
+  await w.write(blob);
+  await w.close();
+}
+async function coFile(tm, ten) { try { await tm.getFileHandle(ten); return true; } catch (e) { return false; } }
+
+/** Chuyển file sang thư mục khác. Chép xong, đủ dung lượng rồi mới xóa bản gốc; không bao giờ ghi đè file có sẵn. */
+async function chuyenFile(tu, h, den) {
+  let ten = h.name;
+  const cham = ten.lastIndexOf('.'), dau = cham > 0 ? ten.slice(0, cham) : ten, duoi = cham > 0 ? ten.slice(cham) : '';
+  for (let i = 2; await coFile(den, ten); i++) ten = `${dau} (${i})${duoi}`;
+  const f = await h.getFile();
+  await ghiFile(den, ten, f);
+  const moi = await (await den.getFileHandle(ten)).getFile();
+  if (moi.size !== f.size) throw new Error('chép chưa đủ file');
+  await tu.removeEntry(h.name);
+}
+
+function taiXuong(ten, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = ten;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function chonFile(accept) {
+  return new Promise(ok => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = accept; i.className = 'an-file';
+    i.onchange = () => { ok(i.files[0] || null); i.remove(); };
+    i.oncancel = () => { ok(null); i.remove(); };
+    document.body.append(i); i.click();
+  });
+}
+function csvChu(dong) {
+  const o = v => { v = String(v ?? ''); return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+  return '\ufeff' + dong.map(r => r.map(o).join(',')).join('\r\n') + '\r\n';
+}
