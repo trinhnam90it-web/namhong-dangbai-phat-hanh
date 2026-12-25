@@ -17,8 +17,8 @@ Chú ý: workflow `dang-huong-dan.yml` ở kho phần mềm ghi đè cả nhánh
 Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, hoặc sửa workflow cho giữ thư mục này.
 
 ## Lịch sử
-- **Bản online 3 (đang ở bản demo, chờ duyệt)** – Chèn logo và Làm video bỏ số phiên bản riêng; Chèn logo lưu thêm vào thư mục tự chọn,
+- **Bản online 3 (25/12/2026)** – Chèn logo và Làm video bỏ số phiên bản riêng; Chèn logo lưu thêm vào thư mục tự chọn,
   Làm video mặc định lấy ảnh từ thư mục đó.
-- **Bản online 2 (đang ở bản demo, chờ duyệt; `online/index.html` vẫn là bản 1)** – thẻ Nội dung sau Trang chính, gồm Chèn logo (1.11) và
+- **Bản online 2 (chỉ ra bản demo)** – thẻ Nội dung sau Trang chính, gồm Chèn logo (1.11) và
   Làm video (1.4) lấy từ Công cụ Nam Hồng 2.19: lấy ảnh gốc ở `AnhGoc`, lưu thẳng vào `AnhMoi_<Tên>`; mọi chữ bôi đen, sao chép được.
 - **Bản online 1 (25/12/2026)** – chuyển từ bản cài máy 2.2.1.

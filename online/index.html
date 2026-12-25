@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob: data:; font-src data:; connect-src 'self' blob: data: https://graph.facebook.com https://graph-video.facebook.com https://rupload.facebook.com https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob: data:; font-src data:; connect-src 'self' blob: data: https://graph.facebook.com https://graph-video.facebook.com https://rupload.facebook.com https://api.anthropic.com; base-uri 'none'; form-action 'none'; frame-src 'self'">
 <title>Nam Hồng Đăng Bài</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c8102e'/><text x='16' y='22' font-size='16' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'>NH</text></svg>">
 <style>:root{--do:#c8102e;--chu:#1f2328;--nho:#5d6066;--vien:#d4d7dc;--nen:#f3f4f6;--mat:#fff;color-scheme:light}
-*{box-sizing:border-box}[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-user-select:text;user-select:text}[hidden]{display:none!important}
 body{margin:0;background:var(--nen);color:var(--chu);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 #app{max-width:1180px;margin:auto;padding:10px}
 h1{font-size:23px;color:var(--do);margin:0}h2{font-size:16px;margin:18px 0 6px}h3{margin:0;padding:14px 18px 0;font-size:18px}h4{margin:12px 0 2px}p{margin:6px 0}
@@ -53,6 +53,7 @@ fieldset{border:1px solid var(--vien);border-radius:7px;margin:10px 0;padding:8p
 dialog{border:0;border-radius:10px;padding:0;box-shadow:0 12px 44px #0005;max-height:calc(100vh - 24px);color:inherit}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0006}
 .than{padding:8px 18px;overflow:auto}.chan{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid #eceef1}
 .an-file{position:fixed;left:-999px}
+#app:has(>.khoi-tab>.noi-dung:not([hidden])){max-width:1700px}.noi-dung{padding:10px}.noi-dung .trang{padding:8px 10px}.cong-cu{display:block;width:100%;height:max(620px,calc(100vh - 215px));border:1px solid var(--vien);border-radius:7px;margin-top:8px}
 @media(max-width:760px){#app{padding:6px}.trang{padding:10px}.tab button{padding:8px 10px;font-size:14px}.luoi{grid-template-columns:1fr;gap:3px}.luoi>label{padding-top:8px}.san,.hai-cot{grid-template-columns:1fr}.luoi-nv{grid-template-columns:1fr}.ds-page{grid-template-columns:1fr}.cach{display:none}.ket-qua{height:320px}}
 </style>
 </head>
@@ -2051,15 +2052,37 @@ If you want to offset all timestamps of a track such that the first one is zero,
 })();
 if (typeof module === "object" && typeof module.exports === "object") Object.assign(module.exports, Mp4Muxer)
 </script>
+<script>/* Mọi chữ bôi đen, sao chép được nhờ user-select:text trong CSS (kể cả chữ trên nút và thẻ).
+   Phần này giữ cho việc bôi đen không bị tính là bấm nút, đổi thẻ, tick ô. Dùng chung cho trang chính và 2 công cụ. */
+(() => {
+  let bam = null;
+  const vung = () => { const s = getSelection(); return [s.anchorNode, s.anchorOffset, s.focusNode, s.focusOffset]; };
+  addEventListener('pointerdown', e => { bam = e.button ? null : { x: e.clientX, y: e.clientY, cu: vung() }; }, true);
+  addEventListener('click', e => {
+    const b = bam;
+    bam = null;
+    if (!b || !e.isTrusted || !e.detail || Math.hypot(e.clientX - b.x, e.clientY - b.y) < 6 || e.target.matches?.('input,textarea,select,canvas')) return;
+    const moi = vung();
+    if (moi.every((v, i) => v === b.cu[i]) || String(getSelection()).trim().length < 2) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  addEventListener('keydown', e => {                     // ô chọn sổ xuống không bôi đen được: bấm vào ô rồi Ctrl+C
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && e.target.matches?.('select') && e.target.selectedOptions[0])
+      navigator.clipboard?.writeText(e.target.selectedOptions[0].textContent.trim()).catch(() => {});
+  });
+})();
+</script>
 <script>'use strict';
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.2.1', BAN_ONLINE = 1;
-const TEN_BAN = `${PHIEN_BAN} (bản online ${BAN_ONLINE})`;
+const PHIEN_BAN = '2.2.1', BAN_ONLINE = 3;
+const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
+const TEN_BAN = `${PHIEN_BAN} (bản ${LA_DEMO ? 'demo' : 'online'} ${BAN_ONLINE})`;
+const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
 const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom
-const kenh = 'BroadcastChannel' in window ? new BroadcastChannel('nam-hong-dang-bai') : null;
+const kenh = 'BroadcastChannel' in window ? new BroadcastChannel(KHO) : null;
 
 const moDB = new Promise((ok, hong) => {
-  const r = indexedDB.open('nam-hong-dang-bai', 1);
+  const r = indexedDB.open(KHO, 1);
   r.onupgradeneeded = () => {
     r.result.createObjectStore('kv');
     r.result.createObjectStore('nhat_ky', { autoIncrement: true });
@@ -2081,6 +2104,21 @@ const kv = {
   xoa: k => db('kv', 'readwrite', s => s.delete(k)),
   khoa: async dau => (await db('kv', 'readonly', s => s.getAllKeys(IDBKeyRange.bound(dau, dau + '\uffff')))),
 };
+/** Bản demo mở lần đầu: chép cài đặt, thư mục đã chọn, Hội nhóm từ bản đang dùng. Chỉ đọc, không sửa gì ở kho kia. */
+async function chepTuBanDangDung() {
+  const d = await new Promise(ok => {
+    const r = indexedDB.open('nam-hong-dang-bai');
+    r.onupgradeneeded = () => r.transaction.abort();   // máy này chưa dùng bản chính: không tạo kho rỗng
+    r.onsuccess = () => ok(r.result);
+    r.onerror = e => { e.preventDefault(); ok(null); };
+  });
+  if (!d) return;
+  try {
+    const s = d.transaction('kv', 'readonly').objectStore('kv'), doc = y => new Promise((ok, hong) => { y.onsuccess = () => ok(y.result); y.onerror = () => hong(y.error); });
+    const [khoa, gt] = await Promise.all([doc(s.getAllKeys()), doc(s.getAll())]);
+    for (const [i, k] of khoa.entries()) if (/^(config|hoi_nhom|goc)$|^(tm|nhac):/.test(k)) await kv.ghi(k, gt[i]);
+  } finally { d.close(); }
+}
 const sao = o => JSON.parse(JSON.stringify(o));
 
 function docConfig() { return sao(DEM.config); }
@@ -2981,6 +3019,7 @@ function theTab(ds, lop) {
   const thanh = el('div', { class: 'tab ' + lop, role: 'tablist' }), e = el('div', { class: 'khoi-tab' }, thanh);
   const mo_ = i => ds.forEach(([, p, khi], j) => {
     thanh.children[j].setAttribute('aria-selected', i === j);
+    if (i !== j && !p.hidden) p.dispatchEvent(new Event('roi'));   // vừa rời thẻ này
     p.hidden = i !== j;
     if (i === j) khi?.();
   });
@@ -3794,6 +3833,179 @@ class TheHoiNhom {
   }
 }
 
+/* Thẻ Nội dung: Chèn logo và Làm video (cong-cu/*.html, lấy từ Công cụ Nam Hồng 2.19).
+   Ảnh gốc từ điện thoại nằm ở AnhGoc. Ảnh có logo lưu vào thư mục tự chọn (Làm video lấy ảnh từ đó)
+   và vào AnhMoi_<Tên> để Trang chính đăng; video lưu vào AnhMoi_<Tên>. */
+const TU_ANH_LOGO = '*logo';                       // tên thư mục thật không có dấu *
+const DUOI_GOC_ANH = /\.(jpe?g|png|webp)$/i, DUOI_GOC_CLIP = /\.(mp4|mov|m4v|webm)$/i;
+
+class TheNoiDung {
+  constructor() {
+    this.khung = {};
+    this.nv = el('select', { 'aria-label': 'Lưu để đăng cho', onchange: () => this.baoNoiLuu() });
+    this.ten_luu = el('b');
+    this.nut_bo = nut('Bỏ', () => this.datNoiLuu(''));
+    this.bo_cu = el('input', { type: 'checkbox', checked: true });
+    this.o_logo = el('div'); this.o_video = el('div');
+    this.bao = { logo: nho(), video: nho() };
+    this.chon = { logo: this.oChonGoc(), video: this.oChonGoc() };
+    const thanh = (loai, chu, ...them) => el('div', { class: 'hang' }, loai === 'logo' ? 'Ảnh gốc:' : 'Lấy từ:', this.chon[loai], nut(chu, () => this.layGoc(loai), 'chinh'), nut('Đổi thư mục gốc ảnh…', () => this.doiGoc()), ...them);
+    const logo = el('section', {}, thanh('logo', 'Lấy ảnh', el('label', {}, this.bo_cu, 'Bỏ qua ảnh đã chèn logo')),
+      hangNut('Ảnh xong lưu vào:', this.ten_luu, nut('Chọn thư mục…', () => this.chonNoiLuu()), this.nut_bo, cach(), 'Lưu để đăng cho:', this.nv), this.bao.logo, this.o_logo);
+    const video = el('section', {}, thanh('video', 'Lấy ảnh, clip'), this.bao.video, this.o_video);
+    video.addEventListener('roi', () => this.dungXem());
+    this.tab = theTab([['Chèn logo', logo, () => this.moCongCu('logo')], ['Làm video', video, () => this.moCongCu('video')]], 'phu');
+    this.e = el('section', { class: 'noi-dung' }, this.tab.e);
+    this.e.addEventListener('roi', () => this.dungXem());
+    this.dang_mo = 0;
+    window.CAU_NOI = {                                   // 2 công cụ gọi ra ngoài qua đây
+      noiLuu: () => [docConfig().thu_muc_anh_logo, this.nvDangChon()?.thu_muc_anh].filter(Boolean).map(p => cacDoan(p).at(-1)).join(' và '),
+      luuAnh: (ten, blob, goc) => this.luuAnh(ten, blob, goc),
+      thuMucNhanVien: () => this.thuMucNhanVien(),
+      chonGoc: async () => { const h = await chonThuMuc('nh-goc'); if (h) await kv.ghi('goc', h); return h && this.thuMucNhanVien(); },
+      hoiCo, hoiChu,
+    };
+  }
+  oChonGoc() { return el('select', { 'aria-label': 'Thư mục ảnh gốc' }, el('option', { value: '' }, 'AnhGoc')); }
+  dungXem() { this.khung.video?.contentWindow.postMessage({ nh: 'pause' }, location.origin); }
+
+  baoNoiLuu() {
+    const p = docConfig().thu_muc_anh_logo;
+    this.ten_luu.textContent = p || 'chưa chọn';
+    this.nut_bo.hidden = !p;
+    this.khung.logo?.contentWindow.postMessage({ nh: 'noi-luu' }, location.origin);
+  }
+  async datNoiLuu(p) {
+    const cfg = docConfig();
+    cfg.thu_muc_anh_logo = p;
+    await luuConfig(cfg);
+    this.baoNoiLuu();
+    await this.taiDsGoc();
+    this.chon.video.value = p ? TU_ANH_LOGO : '';        // vừa chọn thì Làm video lấy luôn từ đây
+  }
+  async chonNoiLuu() {
+    const p = await chonThuMucLayDuongDan(docConfig().thu_muc_anh_logo);
+    if (!p) return;
+    const h = await timThuMuc(p), goc = await timThuMuc(this.duongDanGoc());
+    if (h && goc && await goc.resolve(h)) return baoTin('Chọn thư mục khác', 'Thư mục này nằm trong thư mục ảnh gốc. Lưu vào đây thì ảnh đã có logo lẫn với ảnh gốc và bị chèn logo lần nữa.');
+    await this.datNoiLuu(p);
+  }
+
+  /* ---------- thư mục ---------- */
+  dsNhanVien() { const cfg = docConfig(); return cfg.nhan_vien?.length ? cfg.nhan_vien.filter(n => n.thu_muc_anh) : cfg.thu_muc_anh ? [{ ten: 'Ảnh chung', thu_muc_anh: cfg.thu_muc_anh }] : []; }
+  nvDangChon() { return this.dsNhanVien().find(n => n.ten === this.nv.value) || null; }
+  thuMucCha() { return cacDoan(this.dsNhanVien()[0]?.thu_muc_anh).slice(0, -1).join('/'); }
+  duongDanGoc() { const cha = this.thuMucCha(); return docConfig().thu_muc_anh_goc || (cha ? cha + '/' : '') + 'AnhGoc'; }
+  async thuMucNhanVien() { return await timThuMuc(this.thuMucCha()) || await kv.doc('goc') || null; }
+  async doiGoc() {
+    const p = await chonThuMucLayDuongDan(this.duongDanGoc());
+    if (!p) return;
+    const cfg = docConfig();
+    if (this.dsNhanVien().some(n => cacDoan(n.thu_muc_anh).at(-1) === cacDoan(p).at(-1)))
+      return baoTin('Không dùng được', 'Đây là thư mục ảnh chờ đăng của nhân viên. Ảnh gốc phải để ở thư mục riêng (ví dụ AnhGoc), nếu không ảnh chưa có logo sẽ bị đăng.');
+    cfg.thu_muc_anh_goc = p;
+    await luuConfig(cfg);
+    await this.taiDsGoc();
+  }
+  /** Ghi tên thư mục con của AnhGoc vào ô chọn, để lấy riêng ảnh của từng người. */
+  async taiDsGoc() {
+    const p = this.duongDanGoc(), tm = await timThuMuc(p), ten = cacDoan(p).at(-1), con = [];
+    if (tm) for await (const h of tm.values()) if (h.kind === 'directory' && !h.name.startsWith('.')) con.push(h.name);
+    con.sort((a, b) => a.localeCompare(b, 'vi'));
+    const da_logo = docConfig().thu_muc_anh_logo;
+    for (const [loai, o] of Object.entries(this.chon)) {
+      const rieng = loai === 'video' && da_logo, cu = rieng && !this.da_tai_ds ? TU_ANH_LOGO : o.value;
+      o.replaceChildren(rieng ? el('option', { value: TU_ANH_LOGO }, `${cacDoan(da_logo).at(-1)} (ảnh đã chèn logo)`) : '', el('option', { value: '' }, `${ten} (tất cả)`), ...con.map(c => el('option', { value: c }, `${ten} / ${c}`)));
+      o.value = con.includes(cu) || (rieng && cu === TU_ANH_LOGO) ? cu : '';
+    }
+    this.da_tai_ds = true;
+    return tm;
+  }
+  async docGoc(tm, tien_to = '') {
+    const kq = [];
+    for await (const h of tm.values()) {
+      if (h.name.startsWith('.')) continue;
+      if (h.kind === 'directory') kq.push(...await this.docGoc(h, tien_to + h.name + '/'));
+      else kq.push({ h, rel: tien_to + h.name });
+    }
+    return kq;
+  }
+  /** Làm video: lấy hết ảnh, clip nằm ngay trong thư mục tự chọn, thay danh sách đang có. */
+  async layAnhLogo() {
+    const p = docConfig().thu_muc_anh_logo, tm = await timThuMuc(p), files = [];
+    if (!tm) return baoTin('Không mở được thư mục', `Chưa mở được thư mục “${p}” trên máy này. Sang Chèn logo, bấm “Chọn thư mục…” để chọn lại.`);
+    for await (const h of tm.values()) if (h.kind === 'file' && (DUOI_GOC_ANH.test(h.name) || DUOI_GOC_CLIP.test(h.name))) files.push({ file: await h.getFile(), rel: h.name });
+    this.bao.video.textContent = files.length ? `Đã lấy ${files.length} ảnh, clip từ ${p}.` : `Thư mục ${p} chưa có ảnh, clip.`;
+    if (files.length) (await this.moCongCu('video')).contentWindow.postMessage({ nh: 'photos', files, thay: true }, location.origin);
+  }
+  async layGoc(loai) {
+    if (this.chon[loai].value === TU_ANH_LOGO) return this.layAnhLogo();
+    if (!await kv.doc('goc') && !await kv.doc('tm:' + this.duongDanGoc())) return baoTin('Chưa chọn thư mục', 'Vào thẻ Cài đặt, bấm “Chọn…” ở mục Thư mục gốc trên máy này trước (mỗi máy làm 1 lần).');
+    const con = this.chon[loai].value, p = this.duongDanGoc();
+    let tm = await this.taiDsGoc();
+    if (!tm) {
+      if (!await hoiCo('Chưa có thư mục ảnh gốc', `Chưa thấy thư mục “${p}” trên máy này.\nTạo mới? Sau đó anh tải ảnh, clip từ điện thoại vào thư mục này trên Google Drive.`, 'Tạo thư mục', 'Thôi')) return;
+      tm = await timThuMuc(p, true);
+      await baoTin(tm ? 'Đã tạo' : 'Không tạo được', tm ? `Đã tạo “${p}”. Tải ảnh vào đó rồi bấm lại nút lấy ảnh.` : 'Kiểm tra lại Thư mục gốc ở thẻ Cài đặt.');
+      return;
+    }
+    const bao = this.bao[loai];
+    bao.textContent = 'Đang đọc thư mục ảnh gốc…';
+    const tat_ca = await this.docGoc(con ? await tm.getDirectoryHandle(con) : tm, con ? con + '/' : '');
+    const lay = tat_ca.filter(x => DUOI_GOC_ANH.test(x.h.name) || (loai === 'video' && DUOI_GOC_CLIP.test(x.h.name)));
+    const heic = tat_ca.filter(x => /\.hei[cf]$/i.test(x.h.name)).length;
+    const da = new Set(loai === 'logo' && this.bo_cu.checked ? await kv.doc('da_logo') || [] : []), files = [];
+    for (const x of lay) { const file = await x.h.getFile(); if (!da.has(this.dauAnh(file))) files.push({ file, rel: x.rel }); }
+    const bo = lay.length - files.length;
+    bao.textContent = `${files.length ? `Đã lấy ${files.length} ${loai === 'logo' ? 'ảnh' : 'ảnh, clip'}` : 'Không có ảnh mới'} từ ${p}${con ? '/' + con : ''}.`
+      + (bo ? ` Bỏ qua ${bo} ảnh đã chèn logo trên máy này.` : '') + (heic ? ` Có ${heic} ảnh HEIC của iPhone chưa đọc được: trên iPhone chọn Cài đặt → Camera → Định dạng → Tương thích nhất.` : '');
+    if (files.length) (await this.moCongCu(loai)).contentWindow.postMessage({ nh: 'photos', files }, location.origin);
+  }
+  dauAnh(f) { return `${f.name}|${f.size}|${f.lastModified}`; }
+  async luuAnh(ten, blob, goc) {
+    const noi = [];
+    for (const p of [docConfig().thu_muc_anh_logo, this.nvDangChon()?.thu_muc_anh].filter(Boolean)) {
+      const tm = await timThuMuc(p, true);
+      if (!tm) throw new Error(`chưa mở được thư mục ${p}; chọn lại thư mục đó hoặc Thư mục gốc ở thẻ Cài đặt`);
+      if (!noi.length || !await noi[0].isSameEntry(tm)) noi.push(tm);   // hai nơi là một thì chỉ lưu 1 lần
+    }
+    if (!noi.length) throw new Error('chưa chọn nơi lưu ảnh');
+    const cham = ten.lastIndexOf('.'), dau = ten.slice(0, cham), duoi = ten.slice(cham), da_luu = [];
+    for (const tm of noi) {
+      let t = ten;
+      for (let i = 2; await coFile(tm, t); i++) t = `${dau}-${i}${duoi}`;
+      await ghiFile(tm, t, blob);
+      da_luu.push(`${tm.name}/${t}`);
+    }
+    if (goc) {                                           // nhớ ảnh đã làm để lần sau không lấy lại, đăng trùng
+      const da = new Set(await kv.doc('da_logo') || []);
+      da.add(this.dauAnh(goc));
+      await kv.ghi('da_logo', [...da].slice(-5000));
+    }
+    return da_luu.join(' và ');
+  }
+
+  /* ---------- 2 công cụ ---------- */
+  async lamMoi() {
+    const cu = this.nv.options.length ? this.nv.value : null, ds = this.dsNhanVien();
+    this.nv.replaceChildren(...ds.map(n => el('option', { value: n.ten }, `${n.ten} (${cacDoan(n.thu_muc_anh).at(-1)})`)), el('option', { value: '' }, 'không lưu để đăng'));
+    if (cu === '' || ds.some(n => n.ten === cu)) this.nv.value = cu;
+    this.baoNoiLuu();
+    await this.taiDsGoc();      // xin quyền mở thư mục ngay lúc vừa bấm thẻ
+    this.tab.mo(this.dang_mo);
+  }
+  /** Mở công cụ lần đầu thì tải, sau đó giữ nguyên để chuyển thẻ qua lại không mất việc đang làm. */
+  moCongCu(loai) {
+    this.dang_mo = loai === 'logo' ? 0 : 1;
+    if (this.khung[loai]) { if (loai === 'logo') this.khung.logo.contentWindow.postMessage({ nh: 'noi-luu' }, location.origin); return this.khung[loai].xong; }
+    const [file, ten] = loai === 'logo' ? ['chen-logo.html', 'Chèn logo'] : ['lam-video.html', 'Làm video'];
+    const k = this.khung[loai] = el('iframe', { class: 'cong-cu', title: ten, src: `${file}?ban=${BAN_ONLINE}`, allow: 'clipboard-write' });
+    k.xong = new Promise(ok => { k.addEventListener('load', () => ok(k), { once: true }); });
+    this['o_' + loai].replaceChildren(k);
+    return k.xong;
+  }
+}
+
 /* Cửa sổ chính – các thẻ như bản cài máy (giao_dien.py 2.2.1). */
 const URL_GRAPH = 'https://developers.facebook.com/tools/explorer/', URL_APP = 'https://developers.facebook.com/apps/';
 const tachGio = s => s.replace(/;/g, ',').split(',').map(g => g.trim()).filter(Boolean);
@@ -3871,6 +4083,7 @@ const UD = {
         args.gio_hen_unix = kiemTraGioHen(tachGio(this.gio_hen.value), ngay);
       } catch (e) { return baoTin('Giờ hẹn chưa đúng', `${e.message}\n\nNgày ghi dạng 25/12/2026, giờ ghi dạng 15:30.`); }
     }
+    if (!thu && LA_DEMO) return baoTin('Bản demo không đăng thật', 'Đây là bản xem thử nên chỉ “Chạy thử” được. Ảnh, video anh vừa lưu vào AnhMoi vẫn nằm trong thư mục; muốn đăng thì mở bản đang dùng.');
     if (!thu) {
       const khi = { lich: 'theo giờ đã cài (giờ đã qua thì đăng ngay)', ngay: 'ĐĂNG NGAY tất cả', hen: `hẹn ${this.gio_hen.value} ngày ${this.ngay_hen.value}` }[args.che_do];
       if (!await hoiCo('Đăng thật', `Đăng thật lên Facebook?\n\nNhân viên: ${args.ds_nv.map(n => n.ten).join(', ') || 'các fanpage đăng chung'}\nĐăng: ${LOAI_DANG[args.loai_dang]}\nThời gian: ${khi}\n\nẢnh, video đã đăng sẽ chuyển vào thư mục da_dang.\nGiữ trang này mở tới khi hiện “Xong”.`)) return;
@@ -3888,7 +4101,7 @@ const UD = {
     this.ghi(`\n===== ${ten} =====`);
     const thuc = await navigator.wakeLock?.request('screen').catch(() => null);
     try {
-      return await navigator.locks.request('nam-hong-dang-bai-chay', { ifAvailable: true }, async khoa => {
+      return await navigator.locks.request(KHO + '-chay', { ifAvailable: true }, async khoa => {
         if (!khoa) throw new Error('Phần mềm đang chạy ở một tab khác. Chờ tab đó xong đã.');
         return viec();
       });
@@ -4118,15 +4331,17 @@ const UD = {
   },
 
   async moMay() {
+    if (LA_DEMO && !await kv.doc('config')) await chepTuBanDangDung();
     DEM.config = await kv.doc('config') || JSON.parse(document.getElementById('config-mau').textContent);
     DEM.hoi_nhom = chuanHoaHoiNhom(await kv.doc('hoi_nhom'));
     inRa = s => this.ghi(s);
     this.thanh_moi = el('div', { class: 'ban-moi', hidden: true });
     const chinh = this.theChinh();
     this.hoi_nhom = new TheHoiNhom();
-    this.tab = theTab([['Trang chính', chinh, () => this.taiNvChinh()], ['Hội nhóm', this.hoi_nhom.e, () => this.hoi_nhom.lamMoi()], ['Cài đặt', this.theCaiDat(), () => this.taiCaiDat()], ['Fanpage', this.theFanpage(), () => this.taiFanpage()],
+    this.noi_dung = new TheNoiDung();
+    this.tab = theTab([['Trang chính', chinh, () => this.taiNvChinh()], ['Nội dung', this.noi_dung.e, () => this.noi_dung.lamMoi()], ['Hội nhóm', this.hoi_nhom.e, () => this.hoi_nhom.lamMoi()], ['Cài đặt', this.theCaiDat(), () => this.taiCaiDat()], ['Fanpage', this.theFanpage(), () => this.taiFanpage()],
       ['Nhân viên', this.theNhanVien(), () => this.taiNhanVien()], ['Nhật ký', this.theNhatKy(), () => this.taiNhatKy()], ['Hệ thống', this.theHeThong()]], 'chinh');
-    document.getElementById('app').replaceChildren(this.thanh_moi, this.tab.e);
+    document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử thẻ Nội dung. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);
     this.hoi_nhom.tab.dau();
     this.tab.dau();
     this.ghi('Chào anh! Lần đầu dùng trên máy này, làm lần lượt:\n  0. Đang dùng bản cài máy: thẻ Cài đặt → "Nhập cài đặt từ máy khác (config.json)…" là có đủ, bỏ qua bước 2, 3.\n  1. Thẻ Cài đặt: chọn Thư mục gốc trên máy này; điền SĐT, địa chỉ → Lưu.\n  2. Thẻ Fanpage: điền ID + khóa bí mật ứng dụng, dán mã EAA… → Kết nối.\n  3. Thẻ Nhân viên: thêm nhân viên, tick fanpage giao cho từng người.\n  4. Tick nhân viên, chọn thời gian đăng, bấm "Chạy thử" để xem trước, "Đăng thật" để đăng.\nKết quả có link từng bài, bấm vào link để mở.');
