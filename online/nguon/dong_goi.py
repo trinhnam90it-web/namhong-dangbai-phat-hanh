@@ -3,6 +3,7 @@
 python3 dong_goi.py        -> ra ../ (bản đang dùng)
 python3 dong_goi.py demo   -> ra ../../online-demo/ (bản xem thử: kho dữ liệu riêng, không đăng thật)
 """
+import hashlib
 import json
 import re
 import sys
@@ -27,6 +28,9 @@ js = "\n".join(p.read_text(encoding="utf-8") for p in sorted(d.glob("[0-9]_*.js"
 if demo:
     assert js.count("LA_DEMO = false;") == 1
     js = js.replace("LA_DEMO = false;", "LA_DEMO = true;")
+    ma = hashlib.sha256("".join([js, doc("khung.html"), doc("giao-dien.css"), doc("cong-cu/chen-logo.html"), doc("cong-cu/lam-video.html")]).encode()).hexdigest()[:8]
+    assert js.count("MA_DUNG = '';") == 1
+    js = js.replace("MA_DUNG = '';", f"MA_DUNG = '{ma}';")
 ban = re.search(r"PHIEN_BAN = '(\d+\.\d+\.\d+)'", js)[1]
 muxer = "/* mp4-muxer 5.2.1 - MIT License - Copyright (c) 2023 Vanilagy - https://github.com/Vanilagy/mp4-muxer */\n" + doc("mp4-muxer.js")
 boi_den = ("/*BOIDEN*/", doc("boi-den.js"))
@@ -37,7 +41,7 @@ if demo:
 for ten in ("chen-logo.html", "lam-video.html"):
     (ra / ten).write_text(dien(doc("cong-cu/" + ten), boi_den), encoding="utf-8")
 # ban_online: chỉ để trang bản cũ (“bản online 3” trở về trước) còn mở trên máy nhận ra có bản mới
-(ra / "phien-ban.json").write_text(json.dumps({"phien_ban": ban, "ban_online": int(ban.split(".")[2])}) + "\n", encoding="utf-8")
+(ra / "phien-ban.json").write_text(json.dumps({"phien_ban": ban, "ban_online": int("".join(ban.split(".")[1:])), **({"ma": ma} if demo else {})}) + "\n", encoding="utf-8")
 # ma-nguon.zip: đủ để dựng lại phần mềm ở nơi khác; nút "Backup toàn bộ" chép file này vào Google Drive
 with zipfile.ZipFile(ra / "ma-nguon.zip", "w", zipfile.ZIP_DEFLATED) as z:
     ds = [(p, "online/" + p.relative_to(d.parent).as_posix()) for p in [d.parent / "README.md", *sorted(d.rglob("*"))] if p.is_file() and "__pycache__" not in p.parts]

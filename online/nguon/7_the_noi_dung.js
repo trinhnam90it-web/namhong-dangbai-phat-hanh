@@ -290,7 +290,7 @@ class TheNoiDung {
     return this.khung.logo.xong;
   }
   taoKhung(file, duoi, ten) {
-    const k = el('iframe', { class: 'cong-cu', title: ten, src: `${file}?ban=${PHIEN_BAN}${duoi}`, allow: 'clipboard-write' });
+    const k = el('iframe', { class: 'cong-cu', title: ten, src: `${file}?ban=${MA_DUNG || PHIEN_BAN}${duoi}`, allow: 'clipboard-write' });
     k.xong = new Promise(ok => { k.addEventListener('load', () => ok(k), { once: true }); });
     return k;
   }

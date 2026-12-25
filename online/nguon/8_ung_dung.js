@@ -343,17 +343,17 @@ const UD = {
     if (!r.ok) throw new Error('Không kiểm tra được bản mới.');
     const b = await r.json();
     const so = v => String(v).split('.').reduce((t, x) => t * 1000 + +x, 0);
-    if (so(b.phien_ban) <= so(PHIEN_BAN)) return false;
-    this.thanh_moi.replaceChildren(el('b', {}, `Có phiên bản mới ${b.phien_ban}.`), day(), nut('Cập nhật ngay', () => {
+    if (LA_DEMO ? b.ma === MA_DUNG : so(b.phien_ban) <= so(PHIEN_BAN)) return false;
+    this.thanh_moi.replaceChildren(el('b', {}, LA_DEMO ? 'Bản demo vừa được sửa.' : `Có phiên bản mới ${b.phien_ban}.`), day(), nut('Cập nhật ngay', () => {
       if (this.dang_chay) return baoTin('Đang bận', 'Chờ phần mềm chạy xong rồi cập nhật.');
-      location.replace(`${location.pathname}?ban=${b.phien_ban}`);
+      location.replace(`${location.pathname}?ban=${b.ma || b.phien_ban}`);
     }, 'chinh'));
     this.thanh_moi.hidden = false;
     return true;
   },
 
   async moMay() {
-    if (LA_DEMO && await kv.doc('ban_demo') !== PHIEN_BAN) { await chepTuBanDangDung(); await kv.ghi('ban_demo', PHIEN_BAN); }
+    if (LA_DEMO && await kv.doc('ban_demo') !== MA_DUNG) { await chepTuBanDangDung(); await kv.ghi('ban_demo', MA_DUNG); }
     DEM.config = await kv.doc('config') || JSON.parse(document.getElementById('config-mau').textContent);
     DEM.hoi_nhom = chuanHoaHoiNhom(await kv.doc('hoi_nhom'));
     inRa = s => this.ghi(s);
@@ -364,7 +364,7 @@ const UD = {
     this.tab = theTab([['Trang chính', chinh, () => this.taiNvChinh()], ['Nội dung', this.noi_dung.e, () => this.noi_dung.lamMoi()], ['Hội nhóm', this.hoi_nhom.e, () => this.hoi_nhom.lamMoi()], ['Cài đặt', this.theCaiDat(), () => this.taiCaiDat()], ['Fanpage', this.theFanpage(), () => this.taiFanpage()],
       ['Nhân viên', this.theNhanVien(), () => this.taiNhanVien()], ['Nhật ký', this.theNhatKy(), () => this.taiNhatKy()], ['Hệ thống', this.theHeThong()]], 'chinh');
     this.dong_nho = el('p');
-    const ghiNgay = () => { this.dong_nho.textContent = `Phiên bản ${PHIEN_BAN} · Hôm nay ${bayGioChu().slice(0, 10).split('-').reverse().join('/')}`; };
+    const ghiNgay = () => { this.dong_nho.textContent = `Phiên bản ${PHIEN_BAN}${LA_DEMO ? ' (bản thử)' : ''} · Hôm nay ${bayGioChu().slice(0, 10).split('-').reverse().join('/')}`; };
     ghiNgay(); setInterval(ghiNgay, 60000);
     document.getElementById('dau').replaceChildren(el('h1', {}, 'Nam Hồng Đăng Bài'), this.dong_nho, this.tab.thanh);
     document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử trước khi đưa lên phần mềm. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);

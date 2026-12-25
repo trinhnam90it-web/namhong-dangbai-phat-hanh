@@ -1,8 +1,8 @@
-/* Hai việc trong thư mục "Hệ thống" trên Google Drive mà anh Nam chọn một lần ở mỗi máy:
+/* Hai việc trên Google Drive, mỗi việc một thư mục riêng do anh Nam chọn một lần ở mỗi máy, file lưu thẳng vào đó:
    1. Cập nhật dữ liệu: MỘT file mới nhất, máy này lưu lên, máy kia lấy về.
    2. Backup: mỗi lần một thư mục riêng theo ngày giờ, gồm dữ liệu (có mật khẩu) và code của phiên bản đang dùng.
    Mỗi lần lưu có mã riêng (ma) và danh sách mã các bản trước nó (cha), nên biết bản nào nối tiếp bản nào, không đoán theo giờ.
-   kv: he_thong = thư mục; khoa_drive = mật khẩu đã nhớ (CryptoKey không đọc ngược ra chữ được); dl_drive = {ma, cha, luc, dau}: bản trên Drive mà máy này đã lưu hoặc đã lấy. */
+   kv: tm_du_lieu, tm_backup = thư mục (he_thong: thư mục chung của bản 2.2.9); khoa_drive = mật khẩu đã nhớ (CryptoKey không đọc ngược ra chữ được); dl_drive = {ma, cha, luc, dau}: bản trên Drive mà máy này đã lưu hoặc đã lấy. */
 const DUOI_DEMO = LA_DEMO ? '_demo' : '', TEN_DL = `DuLieu_NamHong${DUOI_DEMO}.nhsl`;
 const MAU_DL = LA_DEMO ? /^DuLieu_NamHong_demo( ?\(\d+\))?\.nhsl$/ : /^DuLieu_NamHong( ?\(\d+\))?\.nhsl$/;   // Drive có thể tạo bản "(1)" khi hai máy cùng lưu
 const tenGon = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -19,23 +19,28 @@ function dauDuLieu(d) {
 }
 const coDuLieu = d => (d.kv.config.pages_tat_ca || d.kv.config.pages || []).length + (d.kv.config.nhan_vien || []).length + d.nhat_ky.length + chuanHoaHoiNhom(d.kv.hoi_nhom).khach.length > 0;
 
+const LOAI_TM = {
+  du_lieu: { khoa: 'tm_du_lieu', ten: 'Cập nhật dữ liệu giữa hai máy', mau: /^capnhatdulieu/ },
+  backup: { khoa: 'tm_backup', ten: 'Backup toàn bộ', mau: /^(backup|saoluu)/ },
+};
+
 class DuLieuDrive {
   constructor(sl) {
-    this.sl = sl; this.ten_tm = el('b'); this.tt = nho(); this.tt_bk = nho();
-    const chon = nut('Chọn thư mục Hệ thống…', () => this.chonThuMuc());
+    this.sl = sl; this.ten_tm = { du_lieu: el('b'), backup: el('b') }; this.tt = nho(); this.tt_bk = nho();
+    const chon = loai => ['Thư mục lưu:', this.ten_tm[loai], nut('Chọn thư mục…', () => this.chonThuMuc(loai))];
     this.e = !CO_THU_MUC ? el('div', {}, el('h2', {}, 'Cập nhật dữ liệu và Backup qua Google Drive'), el('p', { class: 'nho' }, 'Trình duyệt này không mở được thư mục Google Drive. Dùng Chrome hoặc Edge trên máy tính, hoặc chọn file bằng tay ở mục dưới.'))
       : el('div', {}, el('h2', {}, 'Cập nhật dữ liệu giữa hai máy'),
         el('p', { class: 'nho' }, 'Trước khi tắt máy: bấm Lưu dữ liệu lên Drive, đợi Google Drive báo đồng bộ xong. Sang máy kia: bấm Lấy dữ liệu mới từ Drive.'),
-        hangNut('Thư mục Hệ thống:', this.ten_tm, chon, nut('Đổi mật khẩu…', () => this.doiMatKhau())),
+        hangNut(...chon('du_lieu'), nut('Đổi mật khẩu…', () => this.doiMatKhau())),
         hangNut(nut('⬆ Lưu dữ liệu lên Drive', () => this.motViec(() => this.luu()), 'chinh'), nut('⬇ Lấy dữ liệu mới từ Drive', () => this.motViec(() => this.lay()), 'chinh'), sl.nut_lui), el('p', {}, this.tt),
-        el('h2', {}, 'Backup toàn bộ'), el('p', { class: 'nho' }, 'Lưu cả dữ liệu lẫn code của phiên bản đang dùng vào thư mục Backup, mỗi lần một bản riêng, không đè bản cũ. Dùng khi hỏng máy hoặc mất tài khoản. Nên chép thêm một bản ra USB.'),
-        hangNut(nut('Backup toàn bộ', () => this.motViec(() => this.backup()), 'chinh')), el('p', {}, this.tt_bk));
+        el('h2', {}, 'Backup toàn bộ'), el('p', { class: 'nho' }, 'Lưu cả dữ liệu lẫn code của phiên bản đang dùng vào thư mục anh chọn, mỗi lần một bản riêng, không đè bản cũ. Dùng chung mật khẩu với phần trên. Dùng khi hỏng máy hoặc mất tài khoản. Nên chép thêm một bản ra USB.'),
+        hangNut(...chon('backup')), hangNut(nut('Backup toàn bộ', () => this.motViec(() => this.backup()), 'chinh')), el('p', {}, this.tt_bk));
     if (!CO_THU_MUC) this.e.append(hangNut(sl.nut_lui));
     this.ve();
   }
   async ve() {
-    const tm = await kv.doc('he_thong'), dl = await kv.doc('dl_drive'), bk = await kv.doc('lan_backup');
-    this.ten_tm.textContent = tm ? tm.name : 'chưa chọn';
+    const cu = await kv.doc('he_thong'), dl = await kv.doc('dl_drive'), bk = await kv.doc('lan_backup');
+    for (const [loai, o] of Object.entries(this.ten_tm)) { const h = await kv.doc(LOAI_TM[loai].khoa); o.textContent = h ? h.name : cu ? `trong ${cu.name} (đã chọn từ bản trước)` : 'chưa chọn'; }
     this.tt.textContent = dl ? `Máy này đang theo bản lưu lúc ${gioNgay(dl.luc)}.` : 'Máy này chưa lưu hoặc lấy dữ liệu lần nào.';
     this.tt_bk.textContent = bk ? `Backup gần nhất từ máy này: ${gioNgay(bk)}.` : 'Máy này chưa backup lần nào.';
   }
@@ -47,31 +52,39 @@ class DuLieuDrive {
     try { await viec(); } finally { this.dang = false; await this.ve(); }
   }
 
-  /* ---------- thư mục ---------- */
-  async chonThuMuc() {
-    let h = await chonThuMuc('nh-he-thong');
+  /* ---------- thư mục: mỗi phần một thư mục riêng ---------- */
+  async chonThuMuc(loai) {
+    const kia = LOAI_TM[loai === 'du_lieu' ? 'backup' : 'du_lieu'];
+    let h = await chonThuMuc('nh-' + loai.replace('_', '-'));
     if (!h) return null;
-    if (tenGon(h.name) !== 'hethong') for await (const c of h.values()) if (c.kind === 'directory' && tenGon(c.name) === 'hethong') { h = c; break; }   // chọn nhầm thư mục cha
-    await kv.ghi('he_thong', h); await this.ve();
+    const da_chon = await kv.doc(kia.khoa);
+    if (da_chon && await h.isSameEntry(da_chon)) { await baoTin('Chọn thư mục khác', `Thư mục “${h.name}” đang dùng cho phần ${kia.ten}. Mỗi phần cần một thư mục riêng.`); return null; }
+    if (loai === 'du_lieu' && !await this.coFileDuLieu(h)) for await (const c of h.values()) {      // chọn thư mục cha của nơi bản 2.2.9 đã lưu
+      if (c.kind !== 'directory' || !await this.coFileDuLieu(c)) continue;
+      if (await hoiCo('Đã có dữ liệu', `Thư mục con “${c.name}” đang có dữ liệu đã lưu trước đây. Dùng thư mục con này?`, 'Dùng thư mục con', 'Không, dùng thư mục vừa chọn')) h = c;
+      break;
+    }
+    await kv.ghi(LOAI_TM[loai].khoa, h); await this.ve();
     return h;
   }
-  /** Thư mục con có sẵn thì dùng, chưa có thì tạo. */
-  async thuMucCon(mau, ten) {
-    let h = await kv.doc('he_thong');
+  async coFileDuLieu(tm) { for await (const k of tm.keys()) if (MAU_DL.test(k)) return true; return false; }
+  /** Bản 2.2.9 chọn chung một thư mục Hệ thống: nhận lại thư mục con đã dùng. */
+  async tuBanCu(loai) {
+    const h = await kv.doc('he_thong');
+    if (!h || !await xinQuyen(h)) return null;
+    try { for await (const c of h.values()) if (c.kind === 'directory' && LOAI_TM[loai].mau.test(tenGon(c.name))) { await kv.ghi(LOAI_TM[loai].khoa, c); return c; } } catch (e) { /* đã đổi tên hoặc xóa */ }
+    return null;
+  }
+  async thuMuc(loai) {
+    const t = LOAI_TM[loai];
+    let h = await kv.doc(t.khoa) || await this.tuBanCu(loai);
     if (h) {
       if (!await xinQuyen(h)) return null;
-      try { for await (const _ of h.keys()) break; } catch (e) { h = null; }     // đã đổi tên hoặc xóa
+      try { for await (const _ of h.keys()) break; return h; } catch (e) { /* đã đổi tên hoặc xóa: chọn lại */ }
     }
-    if (!h) {
-      if (!await hop('Chọn thư mục Hệ thống', doanChu('Bấm Chọn, rồi mở Google Drive và chọn thư mục Hệ thống anh đã tạo (trong thư mục đăng bài).\nMỗi máy chỉ làm một lần.'), [['Chọn', true, 'chinh'], ['Hủy', null]])) return null;
-      h = await this.chonThuMuc();
-      if (!h) return null;
-    }
-    for await (const c of h.values()) if (c.kind === 'directory' && mau.test(tenGon(c.name))) return c;
-    return h.getDirectoryHandle(ten, { create: true });
+    if (!await hop('Chọn thư mục', doanChu(`Chọn thư mục trên Google Drive cho phần ${t.ten}. File sẽ lưu thẳng vào thư mục anh chọn.\nMỗi máy chỉ làm một lần.`), [['Chọn', true, 'chinh'], ['Hủy', null]])) return null;
+    return this.chonThuMuc(loai);
   }
-  tmDuLieu() { return this.thuMucCon(/^capnhatdulieu/, 'Cập nhật dữ liệu'); }
-  tmBackup() { return this.thuMucCon(/^(backup|saoluu)/, 'Backup'); }
 
   /* ---------- mật khẩu: mỗi máy nhập một lần ---------- */
   async datMatKhau(tieu_de = 'Đặt mật khẩu cho dữ liệu trên Drive') {
@@ -105,10 +118,10 @@ class DuLieuDrive {
     return ds;
   }
   async luu() {
-    const tm = await this.tmDuLieu();
+    const tm = await this.thuMuc('du_lieu');
     if (!tm) return;
     const dl = await kv.doc('dl_drive'), ds = await this.docDrive(tm), la = ds.filter(o => o.ma !== dl?.ma && !dl?.cha.includes(o.ma));
-    if (la.length && !await hop('Drive có bản máy này chưa lấy', doanChu(`Trên Drive có dữ liệu máy khác lưu lúc ${gioNgay(la[0].luc)} mà máy này chưa lấy về. Lưu bây giờ thì bản đó không còn là bản mới nhất.\n\nNên bấm Dừng lại, rồi bấm “Lấy dữ liệu mới từ Drive” trước. Nếu vẫn lưu, bản kia được cất vào thư mục Backup.`), [['Dừng lại', null, 'chinh'], ['Vẫn lưu bản của máy này', true]])) return;
+    if (la.length && !await hop('Drive có bản máy này chưa lấy', doanChu(`Trên Drive có dữ liệu máy khác lưu lúc ${gioNgay(la[0].luc)} mà máy này chưa lấy về. Lưu bây giờ thì bản đó không còn là bản mới nhất.\n\nNên bấm Dừng lại, rồi bấm “Lấy dữ liệu mới từ Drive” trước. Nếu vẫn lưu, bản kia vẫn được cất lại trong cùng thư mục, tên DuLieu_bi_thay….`), [['Dừng lại', null, 'chinh'], ['Vẫn lưu bản của máy này', true]])) return;
     // đã nhập mật khẩu ở máy kia thì phải dùng đúng mật khẩu đó
     const khoa = await kv.doc('khoa_drive') || (ds.length ? await this.moFile(ds[0]) && await kv.doc('khoa_drive') : await this.datMatKhau());
     if (!khoa) return;
@@ -117,17 +130,17 @@ class DuLieuDrive {
     const d = await gomDuLieu(), dau = dauDuLieu(d);
     if (ds.length === 1 && ds[0].ma === dl?.ma && dl.dau === dau) return baoTin('Đã lưu rồi', `Dữ liệu không thay đổi từ bản lưu lúc ${gioNgay(dl.luc)}, không cần lưu lại.`);
     const ma = crypto.randomUUID().slice(0, 8), cha = [...new Set([dl?.ma, ...(dl?.cha || []), ...la.map(o => o.ma)].filter(Boolean))].slice(0, 300);
-    if (la.length) { const bk = await this.tmBackup(); if (!bk) return; for (const o of la) await chepFile(tm, o.ten, bk, `DuLieu_bi_thay${DUOI_DEMO}_${o.luc.replace(' ', '_').replace(':', '')}_${o.ma}.nhsl`); }
+    if (la.length) for (const o of la) await chepFile(tm, o.ten, tm, `DuLieu_bi_thay${DUOI_DEMO}_${o.luc.replace(' ', '_').replace(':', '')}_${o.ma}.nhsl`);
     const blob = await maHoa(d, khoa, { ma, cha }), luc = (await docDauSaoLuu(blob)).luc;
     await ghiFile(tm, TEN_DL, blob);
     const xem = await docDauSaoLuu(await (await tm.getFileHandle(TEN_DL)).getFile());
     if (xem?.ma !== ma) throw new Error('Ghi file lên thư mục Drive chưa đúng. Bấm lưu lại.');
-    for (const o of ds) if (o.ten !== TEN_DL) await tm.removeEntry(o.ten);                      // bản "(1)" đã cất vào Backup hoặc đã nằm trong bản mới
+    for (const o of ds) if (o.ten !== TEN_DL) await tm.removeEntry(o.ten);                      // bản "(1)" đã cất lại hoặc đã nằm trong bản mới
     await kv.ghi('dl_drive', { ma, cha, luc, dau });
     await baoTin('Đã lưu dữ liệu', `Đã lưu vào thư mục ${tm.name} lúc ${luc.slice(11)}.\n\nĐợi Google Drive báo đồng bộ xong (biểu tượng Drive ở góc dưới màn hình) rồi mới tắt máy.`);
   }
   async lay() {
-    const tm = await this.tmDuLieu();
+    const tm = await this.thuMuc('du_lieu');
     if (!tm) return;
     const dl = await kv.doc('dl_drive'), [o] = await this.docDrive(tm);
     if (!o) return baoTin('Drive chưa có dữ liệu', `Thư mục ${tm.name} chưa có bản lưu nào. Ở máy kia bấm “Lưu dữ liệu lên Drive”, đợi Google Drive đồng bộ xong rồi quay lại đây.`);
@@ -145,7 +158,7 @@ class DuLieuDrive {
 
   /* ---------- backup ---------- */
   async backup() {
-    const tm = await this.tmBackup();
+    const tm = await this.thuMuc('backup');
     if (!tm) return;
     const khoa = await kv.doc('khoa_drive') || await this.datMatKhau();
     if (!khoa) return;

@@ -8,7 +8,7 @@ không qua máy chủ hay dịch vụ trung gian. Mã Facebook, cài đặt, nh�
 
 ## Sửa và ra bản mới
 1. Sửa file trong `nguon/` (`2_loi.js`: đăng bài · `3_video.js`: làm video · `5_`, `6_`: Hội nhóm · `7_the_noi_dung.js` và `cong-cu/`: thẻ Nội dung · `8_ung_dung.js`: các thẻ · `boi-den.js`: bôi đen, sao chép chữ).
-2. Tăng số cuối của `PHIEN_BAN` trong `nguon/1_kho.js` (2.2.4 → 2.2.5…), ghi thêm vào lịch sử bên dưới.
+2. Làm demo thì **không** đổi số phiên bản. Khi anh Nam duyệt lên bản chính mới tăng số cuối của `PHIEN_BAN` trong `nguon/1_kho.js` (2.3.0 → 2.3.1 … 2.3.9 → 2.4.0) và ghi vào lịch sử bên dưới.
 3. Chạy `python3 online/nguon/dong_goi.py` → ra `index.html`, `chen-logo.html`, `lam-video.html`, `phien-ban.json`, `ma-nguon.zip` (toàn bộ mã nguồn, nút Backup dùng).
    Bản xem thử: `python3 online/nguon/dong_goi.py demo` → ra `online-demo/` (kho dữ liệu riêng, chặn đăng thật).
 4. Đẩy lên `main`, và chép các file đó vào `online/` của nhánh `gh-pages` (đang là trang web).
@@ -18,6 +18,7 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
+- **2.3.0 (25/12/2026)** – Cập nhật dữ liệu và Backup mỗi phần chọn một thư mục riêng, file lưu thẳng vào đó; số phiên bản chỉ tăng khi lên bản chính.
 - **2.2.9 (25/12/2026)** – thẻ Hệ thống: Lưu dữ liệu lên Drive / Lấy dữ liệu mới từ Drive (một file mã hóa trong thư mục Hệ thống › Cập nhật dữ liệu);
   Backup toàn bộ (dữ liệu + code) theo ngày trong Hệ thống › Backup.
 - **2.2.8 (25/12/2026, gộp vào 2.2.9)** – thẻ Hệ thống: tải sao lưu về (một file có mật khẩu, gồm mọi dữ liệu), tải sao lưu lên để khôi phục, quay lại được.
