@@ -23,10 +23,12 @@ class TheNoiDung {
     const video = el('section', {}, this.thanh_nv, thanh('video', 'Lấy ảnh, clip'), this.bao.video, this.o_video);
     video.addEventListener('roi', () => this.dungXem());
     this.tab = theTab([['Chèn logo', logo, () => this.moCongCu('logo')], ['Làm video', video, () => this.moCongCu('video')]], 'phu');
-    this.e = el('section', { class: 'noi-dung' }, this.tab.e);
-    this.e.addEventListener('roi', () => this.dungXem());
+    this.dong_bo = new DongBo(this);
+    this.e = el('section', { class: 'noi-dung' }, this.dong_bo.e, this.tab.e);
+    this.e.addEventListener('roi', () => { this.dungXem(); this.dong_bo.hen(); });
     this.dang_mo = 0;
     window.CAU_NOI = {                                   // 2 công cụ gọi ra ngoài qua đây
+      dau_ls: DAU_LS,
       noiLuu: () => [docConfig().thu_muc_anh_logo, this.nvDangChon()?.thu_muc_anh].filter(Boolean).map(p => cacDoan(p).at(-1)).join(' và '),
       luuAnh: (ten, blob, goc) => this.luuAnh(ten, blob, goc),
       thuMucNhanVien: () => this.thuMucNhanVien(),
@@ -54,7 +56,7 @@ class TheNoiDung {
     if (!kh.ds.some(k => k.id === kh.dang_mo)) kh.dang_mo = kh.ds[0].id;
     return kh;
   }
-  async luuKhung(kh) { const cfg = docConfig(); cfg.khung_video = kh; await luuConfig(cfg); }
+  async luuKhung(kh) { const cfg = docConfig(); cfg.khung_video = kh; await luuConfig(cfg); this.dong_bo.hen(); }
   nvCuaKhung(id) { const ten = this.dsKhung().ds.find(k => k.id === id)?.nv; return ten ? docConfig().nhan_vien.find(n => n.ten === ten) : null; }
   dangLamVideo() { return Object.entries(this.tien_do).some(([id, t]) => t && this.kv[id]); }
   veThanhNv(kh) {
@@ -275,6 +277,8 @@ class TheNoiDung {
     if (cu === '' || ds.some(n => n.ten === cu)) this.nv.value = cu;
     this.baoNoiLuu();
     await this.taiDsGoc();      // xin quyền mở thư mục ngay lúc vừa bấm thẻ
+    if (await kv.doc('goc')) await this.dong_bo.chay(true); else this.dong_bo.bao('Chọn Thư mục gốc ở thẻ Cài đặt để dùng chung cài đặt hai máy');   // nhận cài đặt trước khi mở công cụ
+    this.san_sang = true;
     this.tab.mo(this.dang_mo);
   }
   /** Mở công cụ lần đầu thì tải, sau đó giữ nguyên để chuyển thẻ qua lại không mất việc đang làm. */

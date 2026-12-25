@@ -326,7 +326,7 @@ window.NH=(()=>{
   if(on)document.documentElement.classList.add('nh');
   document.documentElement.dataset.theme='light';
   const save=async(ten,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ten;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
-  return {on,cha:on?window.parent.CAU_NOI:null,save,log(o){try{window.parent.CAU_NOI?.ghiViec(o,NH.emp)}catch(e){}}};
+  return {on,cha:on?window.parent.CAU_NOI:null,save,dau:on&&window.parent.CAU_NOI?.dau_ls||'',log(o){try{window.parent.CAU_NOI?.ghiViec(o,NH.emp)}catch(e){}}};
 })();
 </script>
 <script>
@@ -334,7 +334,8 @@ window.NH=(()=>{
 const $ = id => document.getElementById(id);
 const S = {size:18,opacity:60,margin:3,pos:8,tile:false,rot:0,fmt:'same',gx:1.9,gy:2.6,stag:true};
 let logo = null, logoURL = null, photos = [], cur = -1, downloads = null;
-const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+const store = { get(k){try{return (NH.dau?localStorage.getItem(NH.dau+k):null)??localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(NH.dau+k,v)}catch(e){}} };
+NH.dangDung=()=>isBusy||photos.length>0;   // đồng bộ cài đặt hỏi trước khi mở lại công cụ
 
 try{Object.assign(S, JSON.parse(store.get('wm-settings')||'{}'))}catch(e){}
 const save = () => store.set('wm-settings', JSON.stringify(S));
