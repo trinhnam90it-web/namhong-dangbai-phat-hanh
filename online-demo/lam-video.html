@@ -180,6 +180,7 @@ html.nh main{grid-template-columns:330px minmax(0,1fr)}
 html.nh .dau-aside{top:-10px;margin:-10px -10px 0;padding:8px 10px 6px;gap:6px}
 @media(min-width:901px){html.nh .phone{height:calc(100dvh - 160px)}html.nh .stage{gap:10px}}
 @media(max-width:900px){html.nh main{grid-template-columns:minmax(0,1fr)}}
+html.khung :is(#nvList,#nvAdd,#nextEmp){display:none!important}
 *{-webkit-user-select:text;user-select:text}#cv,#stOv,#ov,#stOv *,#ov *{-webkit-user-select:none;user-select:none}
 </style>
 </head>
@@ -391,29 +392,21 @@ window.NH=(()=>{
   if(on)document.documentElement.classList.add('nh');
   document.documentElement.dataset.theme='light';
   const save=async(ten,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ten;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
-  return {on,cha:on?window.parent.CAU_NOI:null,save,log(){}};
+  return {on,cha:on?window.parent.CAU_NOI:null,save,log(o){try{window.parent.CAU_NOI?.ghiViec(o,NH.emp)}catch(e){}}};
 })();
 </script>
 <script>
-/* Mỗi nhân viên một kho cài đặt riêng (#emp=...), đồng bộ với máy chủ qua trang chính */
+/* Mỗi người một khung riêng (#emp=e1, e2…), mỗi khung một kho cài đặt riêng nên làm nhiều video cùng lúc không lẫn nhau */
 (()=>{
   const m=location.hash.match(/emp=([\w-]{1,20})/);NH.emp=m?m[1]:'';
   if(!NH.emp)return;
-  const P='e:'+NH.emp+':',SYNC=['vd-settings','vd-logo','vd-mau'];
-  NH.key=k=>P+k;
-  NH.kvset=(k,v)=>{if(SYNC.includes(k))try{window.parent.postMessage({nh:'kvset',k,v:String(v)},'*')}catch(e){}};
-  window.addEventListener('message',e=>{
-    if(e.source!==window.parent||!e.data||e.data.nh!=='kv')return;
-    const kv=e.data.kv||{};let changed=false;
-    for(const k of SYNC){
-      let loc=null;try{loc=localStorage.getItem(P+k)}catch(x){}
-      if(typeof kv[k]==='string'&&kv[k]!==loc){try{localStorage.setItem(P+k,kv[k]);changed=true}catch(x){}}
-      else if(kv[k]===undefined&&loc!=null&&e.data.ok)NH.kvset(k,loc);
-    }
-    let n=0;try{n=+sessionStorage.getItem('nh-rl-'+NH.emp)||0}catch(x){}
-    if(changed&&n<2){try{sessionStorage.setItem('nh-rl-'+NH.emp,n+1)}catch(x){}location.reload()}
-  });
-  window.parent.postMessage({nh:'kvreq'},'*');
+  document.documentElement.classList.add('khung');
+  NH.key=k=>'e:'+NH.emp+':'+k;
+  // khung mới lấy cài đặt chung đã dùng trước đây làm mẫu, trừ chữ riêng của từng người
+  NH.mau=k=>{let v=null;try{v=localStorage.getItem(k)}catch(e){}
+    if(v===null||!['vd-settings','vd-logo','vd-mau','vd-nv'].includes(k))return null;
+    if(k==='vd-settings')try{const o=JSON.parse(v);for(const x of ['phone','title','endName','endSub'])delete o[x];v=JSON.stringify(o)}catch(e){return null}
+    return v};
 })();
 </script>
 <script>
@@ -2327,7 +2320,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const store={get(k){try{return localStorage.getItem(NH.key?NH.key(k):k)}catch(e){return null}},set(k,v){try{localStorage.setItem(NH.key?NH.key(k):k,v)}catch(e){}if(NH.kvset)NH.kvset(k,v)}};
+const store={get(k){try{const v=localStorage.getItem(NH.key?NH.key(k):k);return v===null&&NH.mau?NH.mau(k):v}catch(e){return null}},set(k,v){try{localStorage.setItem(NH.key?NH.key(k):k,v)}catch(e){}}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
@@ -2337,8 +2330,9 @@ const status=t=>{$('status').textContent=t};
 const hoi=async s=>NH.cha?NH.cha.hoiCo('Làm video',s):confirm(s);   // hộp hỏi của phần mềm: chữ bôi đen được
 
 // ---------- kho nhỏ trong trình duyệt (giữ thư mục đã chọn, nhạc nền) ----------
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('namhong-video'+(NH.emp?'-'+NH.emp:''),1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function kvGet(k){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){return undefined}}
+function idb(chung){return new Promise((res,rej)=>{const r=indexedDB.open('namhong-video'+(NH.emp&&!chung?'-'+NH.emp:''),1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function kvGet(k,chung){try{const db=await idb(chung);const v=await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)});db.close();
+  return v===undefined&&NH.emp&&!chung?kvGet(k,true):v}catch(e){return undefined}}   // khung chưa có thì lấy của kho chung cũ
 async function kvSet(k,v){try{const db=await idb();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch(e){}}
 
 // ---------- cài đặt ----------
@@ -2609,8 +2603,8 @@ function openVideo(f){
     el.onloadeddata=()=>{clearTimeout(to);el.videoWidth?res({el,url}):rej(new Error('novideo'))};
     el.onerror=()=>{clearTimeout(to);URL.revokeObjectURL(url);rej(new Error('decode'))};el.src=url});
 }
-async function addFiles(files,replace){
-  files=files.filter(f=>isImg(f)||isVid(f)).sort(byName);
+async function addFiles(files,replace,giuThuTu){
+  files=files.filter(f=>isImg(f)||isVid(f));if(!giuThuTu)files.sort(byName);
   if(!files.length){status('Không thấy ảnh (JPG, PNG, WEBP) hay clip (MP4, MOV, WEBM) nào.');return}
   if(replace)clearItems();
   stopPreview();
@@ -3136,7 +3130,7 @@ async function makeVideo(){
     const vf=new VideoFrame(c,{timestamp:Math.round(f*1e6/fps),duration:Math.round(1e6/fps)});
     ve.encode(vf,{keyFrame:f%(fps*2)===0});vf.close();
     while(ve.encodeQueueSize>8)await sleep(4);
-    if(f%6===0){const pc=(f+1)/nF;$('bar').style.width=(pc*100).toFixed(1)+'%';
+    if(f%6===0){const pc=(f+1)/nF;$('bar').style.width=(pc*100).toFixed(1)+'%';NH.cha?.tienDo(NH.emp,Math.round(pc*100)+'%');
       const el=(performance.now()-t1)/1000, left=el/pc-el;status('Đang làm video… '+Math.round(pc*100)+'%'+(f>30?' · còn khoảng '+fmtT(left):''));await sleep(0)}
   }
   await ve.flush();ve.close();if(fail)throw fail;
@@ -3148,9 +3142,9 @@ async function makeVideo(){
 }
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`};
 async function run(job){
-  if(isBusy)return;isBusy=true;updateButtons();
+  if(isBusy)return;isBusy=true;updateButtons();NH.cha?.tienDo(NH.emp,'đang làm');
   try{await job()}catch(e){console.error(e);status('Lỗi: '+(e.message||e))}
-  finally{isBusy=false;updateButtons()}
+  finally{isBusy=false;updateButtons();NH.cha?.tienDo(NH.emp,'')}
 }
 $('download').onclick=()=>run(async()=>{
   if(!checkLen())return;
@@ -3202,7 +3196,7 @@ function updateButtons(){
 const FSA='showDirectoryPicker' in window;
 let root=null, empDirs=[];
 const empLabel=n=>n.replace(/^AnhMoi_?/i,'')||n;
-function curEmpDir(){const i=+$('emp').value;return empDirs[i]||null}
+function curEmpDir(){if($('emp').value==='')return null;const i=+$('emp').value;return empDirs[i]||null}
 async function ensurePerm(h){
   try{if(await h.queryPermission({mode:'readwrite'})==='granted')return true;
     if(await h.requestPermission({mode:'readwrite'})==='granted')return true}catch(e){}
@@ -3231,13 +3225,13 @@ async function luuHoSo(){
 }
 async function apDungNV(){
   const d=curEmpDir();if(!d)return;const p=NV[d.name];
-  if(!p){S.phone='';save();syncUI()}   // chưa có hồ sơ: không để số của bạn khác lọt vào video
+  if(!p&&!(NH.emp&&store.get('vd-emp-cu')===d.name)){S.phone='';save();syncUI()}   // chưa có hồ sơ: không để số của bạn khác lọt vào video
   if(p){
     for(const k of NV_KEYS)if(p[k]!==undefined)S[k]=p[k];
     if(p.logoSig!==undefined){const lg=await kvGet('logo:'+d.name);if(lg)await setLogo(lg,false);else boLogo(false)}
     save();syncUI();
   }
-  showNVBox();changed('nv');
+  store.set('vd-emp-cu',d.name);showNVBox();changed('nv');
 }
 function showNVBox(){
   const d=curEmpDir();$('nvHoSo').hidden=!d;if(!d)return;
@@ -3270,7 +3264,9 @@ async function openRoot(h,ask){
     renderNV();updateButtons();return}
   $('reconnect').hidden=true;
   empDirs=[];
-  if(/^AnhMoi/i.test(h.name))empDirs=[h];
+  const khung=NH.emp&&NH.cha?await NH.cha.thuMucKhung(NH.emp):null;   // khung của nhân viên đã khai: đúng thư mục của người đó
+  if(khung)empDirs=[khung];
+  else if(/^AnhMoi/i.test(h.name))empDirs=[h];
   else{const subs=[];for await(const [n,x] of h.entries())if(x.kind==='directory'&&!n.startsWith('.'))subs.push(x);
     subs.sort((a,b)=>(/^AnhMoi/i.test(b.name)-/^AnhMoi/i.test(a.name))||a.name.localeCompare(b.name,'vi'));
     empDirs=subs.filter(x=>/^AnhMoi/i.test(x.name));if(!empDirs.length)empDirs=subs.filter(x=>!/^(da_dang|video_cu|clip|khonhac|anhgoc)$/i.test(x.name));}
@@ -3279,6 +3275,8 @@ async function openRoot(h,ask){
   empDirs.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=empLabel(d.name);$('emp').append(o)});
   if(!empDirs.length)$('empInfo').textContent='Không thấy thư mục con nào. Vào thẻ Nhân viên, chọn đúng thư mục đang chứa các thư mục AnhMoi_<Tên>.';
   const last=store.get('vd-emp');const j=empDirs.findIndex(d=>d.name===last);if(j>=0)$('emp').value=j;
+  $('emp').disabled=!!khung;
+  if(NH.emp&&!khung){const o=document.createElement('option');o.value='';o.textContent='Chọn thư mục…';$('emp').prepend(o);if(j<0){$('emp').value='';showNVBox()}}
   await apDungNV();await showEmpInfo();renderNV();updateButtons();
   await findKho();
 }
@@ -3291,7 +3289,7 @@ async function listEmp(d){
   return {anh,clip,daLam};
 }
 async function showEmpInfo(){
-  const d=curEmpDir();if(!d){updateButtons();return}
+  const d=curEmpDir();if(!d){if(NH.emp&&empDirs.length)$('empInfo').textContent='Chọn thư mục AnhMoi của người này để lưu video vào đó.';updateButtons();return}
   let r={anh:[],clip:[]},v=0;try{r=await listEmp(srcDir())}catch(e){}try{v=await demVideo(dstDir())}catch(e){}
   $('empInfo').innerHTML='';const p=document.createElement('span');
   p.textContent=r.anh.length+' ảnh, '+r.clip.length+' clip mới'+(v?' · đã có '+v+' video chờ đăng':' · chưa có video chờ đăng')+(NV[d.name]?'':' · chưa có hồ sơ');
@@ -3389,7 +3387,7 @@ chonThe(store.get('vd-the')||(NH.on&&!NH.cha?'anh':'nv'));
 window.addEventListener('message',e=>{
   const m=e.data;if(window.parent===window||e.source!==window.parent||!m)return;
   if(m.nh==='pause'&&playing)stopPreview();
-  if(m.nh==='photos'&&Array.isArray(m.files)){addFiles(m.files.map(x=>x.file),m.thay);chonThe('anh')}
+  if(m.nh==='photos'&&Array.isArray(m.files)){addFiles(m.files.map(x=>x.file),m.thay,m.thu_tu);chonThe('anh')}
 });
 </script>
 <script>/* Mọi chữ bôi đen, sao chép được nhờ user-select:text trong CSS (kể cả chữ trên nút và thẻ).
