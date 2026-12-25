@@ -959,7 +959,7 @@ async function deliver(name,blob){
 }
 const splitName=n=>{const m=n.match(/^(.*?)(\.[^.]+)$/);return m?[m[1],m[2]]:[n,'']};
 async function writeFolder(rel,blob,goc){ // trả về đường dẫn đã lưu
-  if(target.kind==='cha')return NH.cha.luuAnh(rel.split('/').pop(),blob,goc); // không tạo thư mục con: phần mềm chỉ đăng ảnh nằm ngay trong AnhMoi_<Tên>
+  if(target.kind==='cha')return NH.cha.luuAnh(rel.split('/').pop(),blob,goc); // lưu thẳng vào thư mục đã chọn, không tạo thư mục con
   const segs=rel.split('/'), name=segs.pop(), [b,x]=splitName(name);
   if(target.kind==='desk'){
     const dir=[outDir(),...segs].join('/'); await desk.fs.mkdir(dir,{recursive:true});
@@ -972,7 +972,7 @@ async function writeFolder(rel,blob,goc){ // trả về đường dẫn đã lư
   return [target.handle.name,...segs,nm].join('/');
 }
 async function ensureFolder(){
-  if(target.kind==='cha'){if(target.label())return true;status('Chưa có nơi lưu ảnh: bấm “Chọn thư mục…” ở thanh trên, hoặc chọn người ở ô “Lưu để đăng cho”.');return false}
+  if(target.kind==='cha'){const duoc=await NH.cha.moNoiLuu();applyDest();if(!duoc)status('Chưa chọn được thư mục lưu ảnh nên chưa xuất.');return duoc}
   if(target.kind==='desk') return ensureDeskAccess();
   if(target.kind==='fsa'){
     if(!target.handle){await pickFsa();if(!target.handle)return false}
@@ -1112,7 +1112,7 @@ function useDesktop(){
   if(!store.get('wm-settings-desk')){S.dest='folder';store.set('wm-settings-desk','1');save()}
   applyDest();
 }
-if(NH.cha){ // trong bản online: lưu thẳng vào AnhMoi_<Tên> của người đang chọn ở thanh trên
+if(NH.cha){ // trong bản online: lưu thẳng vào thư mục đã chọn ở thanh trên
   target.kind='cha'; $('outDir').readOnly=true; for(const i of ['browse','quick','openDir','autoOpenL'])$(i).hidden=true;
   for(const i of ['keepTree','byDate'])$(i).closest('label').classList.add('chi-zip');
   if(!store.get('wm-online')&&store.get('wm-settings')!==null){S.dest='folder';store.set('wm-online','1');save()}
