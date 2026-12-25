@@ -18,7 +18,7 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
-- **2.2.9 (25/12/2026, đang ở bản demo)** – thẻ Hệ thống: Lưu dữ liệu lên Drive / Lấy dữ liệu mới từ Drive (một file mã hóa trong thư mục Hệ thống › Cập nhật dữ liệu);
+- **2.2.9 (25/12/2026)** – thẻ Hệ thống: Lưu dữ liệu lên Drive / Lấy dữ liệu mới từ Drive (một file mã hóa trong thư mục Hệ thống › Cập nhật dữ liệu);
   Backup toàn bộ (dữ liệu + code) theo ngày trong Hệ thống › Backup.
 - **2.2.8 (25/12/2026, gộp vào 2.2.9)** – thẻ Hệ thống: tải sao lưu về (một file có mật khẩu, gồm mọi dữ liệu), tải sao lưu lên để khôi phục, quay lại được.
 - **2.2.7 (25/12/2026)** – đổi mọi màu đỏ sang tông xanh của đầu trang (trừ báo lỗi và nút xóa). Lên bản chính, gồm cả 2.2.5 và 2.2.6.
