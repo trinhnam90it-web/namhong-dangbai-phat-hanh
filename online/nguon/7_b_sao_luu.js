@@ -1,9 +1,9 @@
 /* Sao lưu toàn bộ dữ liệu của máy này vào MỘT file có mật khẩu, và khôi phục từ file đó (thẻ Hệ thống).
    File chứa mã Facebook, khóa bí mật nên luôn mã hóa: PBKDF2-SHA256 + AES-GCM, làm ngay trong trình duyệt, không gửi đi đâu.
    Dạng file: một dòng JSON {nhan, dang, phien_ban, luc, vong, muoi, iv} + xuống dòng + phần đã mã hóa.
-   Không chép được: quyền mở thư mục (goc, tm:…) vì trình duyệt cấp theo từng máy. */
+   Không chép được: quyền mở thư mục (goc, he_thong, tm:…) vì trình duyệt cấp theo từng máy. */
 const NHAN_SL = 'NamHongDangBai-SaoLuu', VONG_SL = 600000;
-const KHOA_KHONG_CHEP = /^(goc|dong_bo|ban_demo|truoc_khoi_phuc|lan_sao_luu)$|^tm:/;
+const KHOA_KHONG_CHEP = /^(goc|he_thong|khoa_drive|dl_drive|dong_bo|ban_demo|truoc_khoi_phuc|lan_sao_luu|lan_backup)$|^tm:/;
 const LS_CONG_CU = /^(wm-|vd-|e:)/;
 const laThuMuc = v => typeof FileSystemHandle !== 'undefined' && v instanceof FileSystemHandle;
 const soBan = v => String(v).split('.').reduce((t, x) => t * 1000 + +x, 0);
@@ -15,7 +15,7 @@ async function docBang(kho) {
   return o;
 }
 async function gomDuLieu() {
-  const d = { kv: {}, nhat_ky: await db('nhat_ky', 'readonly', s => s.getAll()), ls: {}, logo: await trongKho(KHO_LOGO, 'readonly', s => s.getAll()), video: {} };
+  const d = { kv: {}, nhat_ky: await db('nhat_ky', 'readonly', s => s.getAll()), ls: {}, logo: await trongKho(KHO_LOGO, 'readonly', s => s.getAll()), video: {}, dong_bo: (await kv.doc('dong_bo'))?.muc || {} };
   for (const k of await kv.khoa('')) if (!KHOA_KHONG_CHEP.test(k)) d.kv[k] = await kv.doc(k);
   d.kv.config = docConfig();
   for (const k of Object.keys(localStorage).sort((a, b) => a.startsWith('demo:') - b.startsWith('demo:'))) {   // demo: giá trị riêng của demo đè lên giá trị đọc nhờ của bản chính
@@ -25,8 +25,9 @@ async function gomDuLieu() {
   for (const id of ['', ...(d.kv.config.khung_video?.ds || []).map(k => k.id)]) d.video[id] = await docBang(khoKhung(id));
   return d;
 }
-/** Ghi đè dữ liệu của máy này bằng d. Thư mục đã chọn trên máy được giữ lại. */
-async function thayDuLieu(d) {
+/** Ghi đè dữ liệu của máy này bằng d. Thư mục đã chọn trên máy được giữ lại.
+    noi_tiep: d là bản mới của máy kia, giữ luôn dấu các lần sửa để đồng bộ logo, video hiểu đúng bản nào mới. */
+async function thayDuLieu(d, noi_tiep) {
   const khung_cu = (docConfig().khung_video?.ds || []).map(k => k.id);
   for (const k of Object.keys(localStorage)) if (k.startsWith(DAU_LS) && LS_CONG_CU.test(k.slice(DAU_LS.length))) localStorage.removeItem(k);
   for (const [k, v] of Object.entries(d.ls)) localStorage.setItem(DAU_LS + k, v);
@@ -40,7 +41,7 @@ async function thayDuLieu(d) {
   await db('kv', 'readwrite', s => {
     for (const k of bo) s.delete(k);
     for (const [k, v] of Object.entries(d.kv)) if (!KHOA_KHONG_CHEP.test(k)) s.put(v, k);
-    if (dbo) s.put({ may: dbo.may, muc: {} }, 'dong_bo');   // cài đặt vừa thay khác trên Drive thì lần đồng bộ tới sẽ hỏi
+    if (dbo) s.put({ may: dbo.may, muc: noi_tiep && d.dong_bo || {} }, 'dong_bo');   // khôi phục bản cũ: cài đặt vừa thay khác trên Drive thì lần đồng bộ tới sẽ hỏi
   });
   await db('nhat_ky', 'readwrite', s => { s.clear(); for (const x of d.nhat_ky) s.add(x); });
 }
@@ -67,20 +68,22 @@ function moGoi(b) {
   });
 }
 const b64 = u => btoa(String.fromCharCode(...u)), tuB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const khoaGoc = mk => crypto.subtle.importKey('raw', new TextEncoder().encode(mk.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+/** mk: mật khẩu dạng chữ, hoặc khóa đã nhớ trên máy (khoaGoc). */
 async function khoaTuMatKhau(mk, muoi, vong) {
-  const g = await crypto.subtle.importKey('raw', new TextEncoder().encode(mk.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  const g = typeof mk === 'string' ? await khoaGoc(mk) : mk;
   return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: muoi, iterations: vong }, g, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-async function maHoa(d, mk) {
+async function maHoa(d, mk, them = {}) {
   const muoi = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const dau = JSON.stringify({ nhan: NHAN_SL, dang: 1, phien_ban: PHIEN_BAN, luc: bayGioChu(), vong: VONG_SL, muoi: b64(muoi), iv: b64(iv) });
+  const dau = JSON.stringify({ nhan: NHAN_SL, dang: 1, phien_ban: PHIEN_BAN, luc: bayGioChu(), vong: VONG_SL, muoi: b64(muoi), iv: b64(iv), ...them });
   const kin = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(dau) }, await khoaTuMatKhau(mk, muoi, VONG_SL), await dongGoi(d));
   return new Blob([dau, '\n', kin], { type: 'application/octet-stream' });
 }
 /** Đọc dòng đầu, chưa cần mật khẩu. Không phải file sao lưu thì trả null. */
 async function docDauSaoLuu(f) {
   const u = new Uint8Array(await f.arrayBuffer()), i = u.indexOf(10);
-  if (i < 0 || i > 2000) return null;
+  if (i < 0 || i > 20000) return null;
   try {
     const chu = new TextDecoder().decode(u.subarray(0, i)), o = JSON.parse(chu);
     return o.nhan === NHAN_SL && o.dang === 1 && o.vong <= 5e6 ? { ...o, chu, kin: u.slice(i + 1) } : null;
@@ -117,9 +120,9 @@ function hoiMatKhau(tieu_de, chu, hai_lan, viec) {
 class SaoLuu {
   constructor(ud) {
     this.ud = ud; this.lan = nho(); this.nut_lui = nut('Quay lại dữ liệu trước khi khôi phục', () => this.hoanTac());
-    this.e = el('div', {}, el('h2', {}, 'Sao lưu và khôi phục'),
+    this.e = el('div', {}, el('h2', {}, 'Sao lưu bằng file (USB, điện thoại)'),
       el('p', { class: 'nho' }, 'Một file gồm tất cả: cài đặt, fanpage và mã Facebook, nhân viên, nội dung, nhật ký, Hội nhóm, logo, nhạc và cài đặt video. File có mật khẩu do anh đặt.'),
-      hangNut(nut('⬇ Tải sao lưu về máy', () => this.taiVe(), 'chinh'), nut('⬆ Tải sao lưu lên…', () => this.taiLen(), 'chinh'), this.nut_lui), el('p', {}, this.lan));
+      hangNut(nut('⬇ Tải sao lưu về máy', () => this.taiVe()), nut('⬆ Tải sao lưu lên…', () => this.taiLen())), el('p', {}, this.lan));
     this.ve();
   }
   async ve() {
@@ -149,26 +152,32 @@ class SaoLuu {
     if (soBan(o.phien_ban) > soBan(PHIEN_BAN)) return baoTin('Cần cập nhật', `File này tạo từ phiên bản ${o.phien_ban}, mới hơn bản đang mở (${PHIEN_BAN}). Bấm “Kiểm tra bản mới” trước.`);
     const d = await hoiMatKhau('Tải sao lưu lên', `File sao lưu lúc ${o.luc.slice(11)} ngày ${hienNgay(o.luc.slice(0, 10))}, phiên bản ${o.phien_ban}.\nGõ mật khẩu đã đặt khi sao lưu.`, false, mk => giaiMa(o, mk));
     if (!d) return;
-    const cu = await gomDuLieu(), dem_cu = this.dem(cu);
+    const cu = await gomDuLieu();
+    if (await this.hoiThay(d, cu, o, '')) await this.thay(d, cu, 'xong');
+  }
+  /** Bảng so sánh máy này với file, hỏi trước khi thay. */
+  async hoiThay(d, cu, o, ly_do) {
+    const dem_cu = this.dem(cu);
     const bang = el('table', { class: 'so-sanh' }, el('thead', {}, el('tr', {}, el('th'), el('th', {}, 'Máy này'), el('th', {}, 'File sao lưu'))), el('tbody', {}, this.dem(d).map(([t, n], i) => el('tr', {}, el('td', {}, t), el('td', {}, String(dem_cu[i][1])), el('td', {}, String(n))))));
-    const dong_y = await hop('Thay dữ liệu máy này?', [doanChu(`Bản sao lưu lúc ${o.luc.slice(11)} ngày ${hienNgay(o.luc.slice(0, 10))} sẽ thay toàn bộ dữ liệu phần mềm trên máy này. Ảnh, video trong thư mục không bị đụng tới.`), bang, doanChu('Nếu thay nhầm, vào thẻ Hệ thống bấm “Quay lại dữ liệu trước khi khôi phục”.')], [['Thay bằng bản sao lưu', true, 'chinh'], ['Hủy', null]]);
-    if (dong_y) await this.thay(d, cu, 'xong');
+    return hop('Thay dữ liệu máy này?', [ly_do && doanChu(ly_do), doanChu(`Bản sao lưu lúc ${o.luc.slice(11)} ngày ${hienNgay(o.luc.slice(0, 10))} sẽ thay toàn bộ dữ liệu phần mềm trên máy này. Ảnh, video trong thư mục không bị đụng tới.`), bang, doanChu('Nếu thay nhầm, vào thẻ Hệ thống bấm “Quay lại dữ liệu trước khi khôi phục”.')], [['Thay bằng bản sao lưu', true, 'chinh'], ['Hủy', null]]);
   }
   async hoanTac() {
     if (this.dangBan()) return baoTin('Đang bận', 'Chờ phần mềm chạy xong đã.');
     const cu = await kv.doc('truoc_khoi_phuc');
     if (!cu || !await hoiCo('Quay lại dữ liệu cũ', 'Bỏ bản vừa khôi phục, lấy lại dữ liệu có trên máy này trước lúc khôi phục?')) return;
-    await this.thay(cu, null, 'lui');
+    await this.thay(cu, null, 'lui', cu.dl_drive, true);
   }
-  async thay(d, cu, kq) {
+  /** dl: dấu của bản trên Drive ứng với d; có dl nghĩa là d nối tiếp từ Drive. */
+  async thay(d, cu, kq, dl, noi_tiep = !!dl) {
     const dong_bo = this.ud.noi_dung.dong_bo;
     clearTimeout(dong_bo.cho); await dong_bo.dang; dong_bo.chay = async () => {};     // không đồng bộ giữa chừng
     dong_bo.dongKhung(null); for (const id of Object.keys(this.ud.noi_dung.kv)) dong_bo.dongKhung(id);
-    if (cu) await kv.ghi('truoc_khoi_phuc', cu);
-    try { await thayDuLieu(d); }
+    const dl_cu = await kv.doc('dl_drive');
+    if (cu) await kv.ghi('truoc_khoi_phuc', { ...cu, dl_drive: dl_cu });
+    try { await thayDuLieu(d, noi_tiep); if (dl) await kv.ghi('dl_drive', dl); else if (!cu) await kv.xoa('dl_drive'); }
     catch (e) {
       console.error(e);
-      if (cu) await thayDuLieu(cu);
+      if (cu) await thayDuLieu(cu, true);
       await baoTin('Chưa khôi phục được', `${e.message || e}\nDữ liệu cũ trên máy này vẫn còn.`);
       return location.reload();
     }
@@ -182,6 +191,7 @@ class SaoLuu {
     const kq = sessionStorage.getItem('vua_khoi_phuc');
     if (!kq) return;
     sessionStorage.removeItem('vua_khoi_phuc');
+    if (kq === 'drive') return baoTin('Đã lấy dữ liệu mới', await kv.doc('goc') ? 'Máy này đã có dữ liệu mới nhất từ Drive.' : 'Máy này đã có dữ liệu mới nhất từ Drive. Còn 1 việc: vào thẻ Cài đặt, chọn Thư mục gốc trên máy này để phần mềm mở được ảnh, video.');
     if (kq === 'lui') return baoTin('Xong', 'Đã lấy lại dữ liệu trước khi khôi phục.');
     await baoTin('Đã khôi phục xong', await kv.doc('goc') || !CO_THU_MUC ? 'Dữ liệu trong bản sao lưu đã có đủ trên máy này.' : 'Dữ liệu đã có đủ. Còn 1 việc: vào thẻ Cài đặt, chọn Thư mục gốc trên máy này để phần mềm mở được ảnh, video.');
   }

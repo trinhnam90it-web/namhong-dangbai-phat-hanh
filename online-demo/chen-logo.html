@@ -338,7 +338,9 @@ const store = { get(k){try{return (NH.dau?localStorage.getItem(NH.dau+k):null)??
 NH.dangDung=()=>isBusy||photos.length>0;   // đồng bộ cài đặt hỏi trước khi mở lại công cụ
 
 try{Object.assign(S, JSON.parse(store.get('wm-settings')||'{}'))}catch(e){}
-const save = () => store.set('wm-settings', JSON.stringify(S));
+if(NH.cha&&store.get('wm-settings')===null)S.dest='folder';
+let daLuu=JSON.stringify(S);   // chỉ ghi khi có thay đổi: mở công cụ ra xem không tính là đã sửa cài đặt
+const save = () => {const s=JSON.stringify(S);if(s!==daLuu){daLuu=s;store.set('wm-settings',s);if(NH.cha)store.set('wm-online','1')}};
 
 // Controls
 const fmtPct = v => v + '%';
@@ -1113,7 +1115,7 @@ function useDesktop(){
 if(NH.cha){ // trong bản online: lưu thẳng vào AnhMoi_<Tên> của người đang chọn ở thanh trên
   target.kind='cha'; $('outDir').readOnly=true; for(const i of ['browse','quick','openDir','autoOpenL'])$(i).hidden=true;
   for(const i of ['keepTree','byDate'])$(i).closest('label').classList.add('chi-zip');
-  if(!store.get('wm-online')){S.dest='folder';store.set('wm-online','1');save()}
+  if(!store.get('wm-online')&&store.get('wm-settings')!==null){S.dest='folder';store.set('wm-online','1');save()}
   $('dest').querySelector('[value=folder]').textContent='Lưu thẳng vào thư mục đã chọn ở thanh trên';
   $('zipNote').textContent='File ZIP vào thư mục Tải về (Downloads) của trình duyệt.';
 }

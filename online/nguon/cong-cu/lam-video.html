@@ -2347,7 +2347,8 @@ const KIEU_NGAY=['nhanh','chuan','sang'],KIEU_TEN={nhanh:'Nhanh, sôi động',c
 function kieuHomNay(){const d=new Date(),n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,7))/864e5);
   const off=(+(String(NH.emp||'').match(/\d+/)||[1])[0]||1)-1;return KIEU_NGAY[(((n+off)%3)+3)%3]}
 if(S.autoKieu!==false){S.autoKieu=true;Object.assign(S,PRESET[kieuHomNay()])}
-const save=()=>store.set('vd-settings',JSON.stringify(S));
+let daLuu=JSON.stringify(S);   // chỉ ghi khi có thay đổi: mở công cụ ra xem không tính là đã sửa cài đặt
+const save=()=>{const s=JSON.stringify(S);if(s!==daLuu){daLuu=s;store.set('vd-settings',s)}};
 
 let items=[];           // {type:'photo'|'video', name, thumb, url, bmp | el, dur, file}
 let logoImg=null, logoUrl='';

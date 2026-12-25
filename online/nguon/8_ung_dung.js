@@ -321,7 +321,8 @@ const UD = {
   theHeThong() {
     const taiJson = (ten, d) => taiXuong(ten, new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }));
     this.sao_luu = new SaoLuu(this);
-    return el('section', {}, this.sao_luu.e, el('h2', {}, 'Cách chạy'), el('p', { class: 'nho' }, 'Phần mềm không tự chạy hằng ngày: mỗi lần đăng anh bấm “Đăng thật” ở Trang chính và giữ trang mở tới khi xong. Bài đã hẹn giờ thì Facebook giữ và tự đăng, tắt máy vẫn lên.'),
+    this.drive = new DuLieuDrive(this.sao_luu);
+    return el('section', {}, this.drive.e, this.sao_luu.e, el('h2', {}, 'Cách chạy'), el('p', { class: 'nho' }, 'Phần mềm không tự chạy hằng ngày: mỗi lần đăng anh bấm “Đăng thật” ở Trang chính và giữ trang mở tới khi xong. Bài đã hẹn giờ thì Facebook giữ và tự đăng, tắt máy vẫn lên.'),
       el('h2', {}, 'Cập nhật phần mềm'), hangNut(`Phiên bản đang dùng: ${PHIEN_BAN}`, nut('Kiểm tra bản mới', async () => { if (!await this.kiemTraBanMoi()) await baoTin('Đã mới nhất', `Anh đang dùng bản mới nhất (${PHIEN_BAN}).`); })),
       el('h2', {}, 'Dữ liệu'), el('p', { class: 'nho' }, 'Dữ liệu lưu trong trình duyệt của máy này; cập nhật phần mềm không làm mất. Xóa dữ liệu duyệt web của Chrome thì mất, nên thỉnh thoảng tải bản sao lưu về.'),
       el('p', { class: 'nho' }, 'File riêng từng phần (dùng với bản cài máy). Các file này không có mật khẩu: không gửi config.json qua chat vì có mã bí mật.'),
