@@ -18,7 +18,7 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
-- **2.2.4 (25/12/2026, đang ở bản demo)** – hộp Nội dung chọn được nơi lấy ảnh, video cho lần đăng tới; ghi phiên bản cạnh tên phần mềm;
+- **2.2.4 (25/12/2026)** – hộp Nội dung chọn được nơi lấy ảnh, video cho lần đăng tới; ghi phiên bản cạnh tên phần mềm;
   mọi thẻ dùng chung một khung rộng;
   bỏ cách đánh số “bản online”, từ đây dùng một số phiên bản duy nhất.
 - **Bản online 3 (25/12/2026)** – Chèn logo và Làm video bỏ số phiên bản riêng; Chèn logo lưu thêm vào thư mục tự chọn,
