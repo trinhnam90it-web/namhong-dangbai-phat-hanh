@@ -1,5 +1,5 @@
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.2.1', BAN_ONLINE = 2;
+const PHIEN_BAN = '2.2.1', BAN_ONLINE = 3;
 const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
 const TEN_BAN = `${PHIEN_BAN} (bản ${LA_DEMO ? 'demo' : 'online'} ${BAN_ONLINE})`;
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng

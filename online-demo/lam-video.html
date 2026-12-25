@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Làm video Reels v1.4</title>
+<title>Làm video</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src blob: data:; media-src blob: data:; connect-src blob: data:; base-uri 'none'; form-action 'none'">
@@ -19,7 +19,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam P
 header{padding:20px max(3vw,16px) 8px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
 h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:700}
 header p{margin:0;color:var(--mute);font-size:14px;flex-basis:100%}
-.ver{font-size:13px;font-weight:700;color:#fff;background:var(--acc);border-radius:20px;padding:2px 12px;white-space:nowrap}
 details.news{font-size:13px;color:var(--mute)}
 details.news summary{cursor:pointer;min-height:28px}
 details.news ul{margin:4px 0 0;padding-left:20px}
@@ -159,7 +158,6 @@ html.nh body{font-size:14px;line-height:1.45}
 html.nh header{padding:6px 12px 2px!important;gap:4px 12px}
 html.nh h1{font-size:17px!important}
 html.nh header p{display:none}
-html.nh .ver{font-size:11.5px;padding:1px 8px}
 html.nh details.news{font-size:12px}
 html.nh main{gap:10px;padding:6px 12px 10px}
 html.nh aside{padding:10px;gap:10px;border-radius:10px}
@@ -188,17 +186,10 @@ html.nh .dau-aside{top:-10px;margin:-10px -10px 0;padding:8px 10px 6px;gap:6px}
 <body>
 <header>
   <h1>Làm video Reels</h1>
-  <span class="ver" id="ver">Phiên bản 1.4</span>
-  <details class="news"><summary>Giới thiệu · Có gì mới ở bản 1.4</summary>
+  <details class="news"><summary>Giới thiệu</summary>
   <p>Làm trên máy anh, không tải ảnh lên đâu. Ghép ảnh và clip thành video dọc 9:16 chuẩn Reels, lưu thẳng vào thư mục nhân viên để phần mềm <b>Nam Hồng Đăng Bài</b> tự đăng.</p>
   <div class="flow"><span>Chèn logo vào ảnh</span><b>→</b><span>Làm video (tool này)</span><b>→</b><span>Thư mục AnhMoi_&lt;Tên&gt;</span><b>→</b><span>Nam Hồng Đăng Bài</span></div>
-  <ul>
-    <li><b>Bản 1.4:</b> Hồ sơ nhân viên: khai báo 1 lần SĐT, tiêu đề, màn kết, màu, logo, thư mục lấy ảnh và thư mục lưu video cho từng bạn; chọn tên là tự điền, sửa thoải mái. Thanh chọn nhân viên luôn ở trên cùng, nút “Làm tiếp cho bạn kế” sau khi lưu video, nút thêm nhân viên mới.</li>
-    <li><b>Bản 1.3:</b> Bố cục gọn trên một màn hình: tùy chỉnh chia thẻ (Ảnh · Kiểu · Chữ &amp; logo · Kết · Nhạc) và tự cuộn riêng, khung xem trước luôn đứng yên, nút xuất video và dải ảnh nằm ngay cạnh – không phải kéo lên kéo xuống.</li>
-    <li><b>Bản 1.2:</b> Kho nhạc: để file nhạc vào thư mục <b>KhoNhac</b> (cạnh các thư mục AnhMoi_), tool tự hiện danh sách, bấm nghe thử và chọn 1 chạm; có nút chọn bài ngẫu nhiên.</li>
-    <li><b>Bản 1.2:</b> Lấy nhạc từ file video đã tải về (nút “Chọn file nhạc hoặc video…”).</li>
-    <li><b>Bản 1.1:</b> Nhận cả clip video, học theo video mẫu, chuyển cảnh theo nhịp nhạc.</li>
-  </ul></details>
+</details>
 </header>
 <main>
   <aside id="aside">
@@ -2335,7 +2326,6 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 </script>
 <script>
 "use strict";
-const PHIEN_BAN='1.4';
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(NH.key?NH.key(k):k)}catch(e){return null}},set(k,v){try{localStorage.setItem(NH.key?NH.key(k):k,v)}catch(e){}if(NH.kvset)NH.kvset(k,v)}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -3380,7 +3370,6 @@ chonThe(store.get('vd-the')||(NH.on&&!NH.cha?'anh':'nv'));
 
 // ---------- khởi động ----------
 (async()=>{
-  $('ver').title='Phiên bản '+PHIEN_BAN;
   const lg=store.get('vd-logo');if(lg)await setLogo(lg,false);
   if(!FSA){$('fsaNote').hidden=false;$('pickRoot0').hidden=true}
   else{const h=NH.cha?await NH.cha.thuMucNhanVien():await kvGet('root');if(h)await openRoot(h,false).catch(()=>{})}
@@ -3400,7 +3389,7 @@ chonThe(store.get('vd-the')||(NH.on&&!NH.cha?'anh':'nv'));
 window.addEventListener('message',e=>{
   const m=e.data;if(window.parent===window||e.source!==window.parent||!m)return;
   if(m.nh==='pause'&&playing)stopPreview();
-  if(m.nh==='photos'&&Array.isArray(m.files)){addFiles(m.files.map(x=>x.file));chonThe('anh')}
+  if(m.nh==='photos'&&Array.isArray(m.files)){addFiles(m.files.map(x=>x.file),m.thay);chonThe('anh')}
 });
 </script>
 <script>/* Mọi chữ bôi đen, sao chép được nhờ user-select:text trong CSS (kể cả chữ trên nút và thẻ).

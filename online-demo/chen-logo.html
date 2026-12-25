@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chèn logo bản quyền v1.5</title>
+<title>Chèn logo</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src blob: data:; media-src blob: data:; connect-src blob: data:; base-uri 'none'; form-action 'none'">
@@ -23,7 +23,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam P
 header{padding:20px max(3vw,16px) 8px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
 h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0;font-weight:700}
 header p{margin:0;color:var(--mute);font-size:14px}
-.ver{font-size:12px;font-weight:500;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:2px 10px;white-space:nowrap}
 #appBtn{margin-left:auto}
 .dir{display:flex;gap:6px;margin-top:6px}.dir input{flex:1;font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;padding:12px max(3vw,16px) 28px}
@@ -149,7 +148,6 @@ html.nh body{font-size:14px;line-height:1.45}
 html.nh header{padding:6px 12px 2px!important;gap:4px 12px}
 html.nh h1{font-size:17px!important}
 html.nh header p{display:none}
-html.nh .ver{font-size:11.5px;padding:1px 8px}
 html.nh details.news{font-size:12px}
 html.nh main{gap:10px;padding:6px 12px 10px}
 html.nh aside{padding:10px;gap:10px;border-radius:10px}
@@ -173,7 +171,6 @@ html.nh #scr{padding:10px}
 <body>
 <header>
   <h1>Chèn logo bản quyền hàng loạt</h1>
-  <span class="ver" id="ver" title="">Phiên bản 1.11</span>
   <button class="btn pri" id="appBtn" hidden>Cài thành ứng dụng</button>
   <p>Ảnh được xử lý ngay trên máy bạn, không tải lên đâu cả. Kích thước ảnh gốc được giữ nguyên từng điểm ảnh.</p>
 </header>
@@ -972,7 +969,7 @@ async function writeFolder(rel,blob,goc){ // trả về đường dẫn đã lư
   return [target.handle.name,...segs,nm].join('/');
 }
 async function ensureFolder(){
-  if(target.kind==='cha'){if(target.label())return true;status('Chưa có nhân viên để lưu ảnh. Thêm ở thẻ Nhân viên trước.');return false}
+  if(target.kind==='cha'){if(target.label())return true;status('Chưa có nơi lưu ảnh: bấm “Chọn thư mục…” ở thanh trên, hoặc chọn người ở ô “Lưu để đăng cho”.');return false}
   if(target.kind==='desk') return ensureDeskAccess();
   if(target.kind==='fsa'){
     if(!target.handle){await pickFsa();if(!target.handle)return false}
@@ -1053,7 +1050,6 @@ function updateButtons(){
 }
 
 // ---- Phần mềm trên máy tính (bản cài) ----
-$('ver').title='Bản 1.5: nút chuyển ảnh trước/sau ngay trên khung xem ảnh, vuốt trên điện thoại.\nBản 1.4: sửa ảnh trước khi chèn logo (cắt, xoay, sáng tối, vùng tối/sáng, màu, làm nét, xoá vết); tự mở thư mục khi xuất xong.\nBản 1.3: thêm cả thư mục ảnh, chia nhóm theo thư mục; cài đặt nơi nhận ảnh, giữ cấu trúc thư mục, đặt tên file.\nBản 1.2: giữ nguyên EXIF, thông tin bản quyền và hồ sơ màu của ảnh JPEG.\nBản 1.1: cài thành ứng dụng riêng, lưu thẳng vào thư mục.';
 let desk=null;
 const outDir=()=>($('outDir').value.trim()||'~/Pictures/Anh co logo').replace(/[\\/]+$/,'');
 $('outDir').value=store.get('wm-dir')||'~/Pictures/Anh co logo';
@@ -1117,7 +1113,7 @@ if(NH.cha){ // trong bản online: lưu thẳng vào AnhMoi_<Tên> của ngườ
   target.kind='cha'; $('outDir').readOnly=true; for(const i of ['browse','quick','openDir','autoOpenL'])$(i).hidden=true;
   for(const i of ['keepTree','byDate'])$(i).closest('label').classList.add('chi-zip');
   if(!store.get('wm-online')){S.dest='folder';store.set('wm-online','1');save()}
-  $('dest').querySelector('[value=folder]').textContent='Lưu thẳng vào thư mục nhân viên';
+  $('dest').querySelector('[value=folder]').textContent='Lưu thẳng vào thư mục đã chọn ở thanh trên';
   $('zipNote').textContent='File ZIP vào thư mục Tải về (Downloads) của trình duyệt.';
 }
 applyDest();
