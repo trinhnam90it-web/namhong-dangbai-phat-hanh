@@ -144,6 +144,7 @@ function theTab(ds, lop) {
   const thanh = el('div', { class: 'tab ' + lop, role: 'tablist' }), e = el('div', { class: 'khoi-tab' }, thanh);
   const mo_ = i => ds.forEach(([, p, khi], j) => {
     thanh.children[j].setAttribute('aria-selected', i === j);
+    if (i !== j && !p.hidden) p.dispatchEvent(new Event('roi'));   // vừa rời thẻ này
     p.hidden = i !== j;
     if (i === j) khi?.();
   });

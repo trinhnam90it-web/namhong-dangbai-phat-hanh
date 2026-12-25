@@ -7,13 +7,16 @@ không qua máy chủ hay dịch vụ trung gian. Mã Facebook, cài đặt, nh�
 **Không đưa `config.json`, mã `EAA…`, App Secret lên kho này (kho công khai).**
 
 ## Sửa và ra bản mới
-1. Sửa file trong `nguon/` (`2_loi.js`: đăng bài · `3_video.js`: làm video · `5_`, `6_`: Hội nhóm · `7_ung_dung.js`: các thẻ).
+1. Sửa file trong `nguon/` (`2_loi.js`: đăng bài · `3_video.js`: làm video · `5_`, `6_`: Hội nhóm · `7_the_noi_dung.js` và `cong-cu/`: thẻ Nội dung · `8_ung_dung.js`: các thẻ · `boi-den.js`: bôi đen, sao chép chữ).
 2. Tăng `BAN_ONLINE` trong `nguon/1_kho.js`, ghi thêm vào lịch sử bên dưới.
-3. Chạy `python3 online/nguon/dong_goi.py` → ra `index.html` + `phien-ban.json`.
-4. Đẩy lên `main`, và chép 2 file đó vào `online/` của nhánh `gh-pages` (đang là trang web).
+3. Chạy `python3 online/nguon/dong_goi.py` → ra `index.html`, `chen-logo.html`, `lam-video.html`, `phien-ban.json`.
+   Bản xem thử: `python3 online/nguon/dong_goi.py demo` → ra `online-demo/` (kho dữ liệu riêng, chặn đăng thật).
+4. Đẩy lên `main`, và chép các file đó vào `online/` của nhánh `gh-pages` (đang là trang web).
 
 Chú ý: workflow `dang-huong-dan.yml` ở kho phần mềm ghi đè cả nhánh `gh-pages` mỗi khi sửa cẩm nang.
-Sau khi nó chạy phải đưa lại thư mục `online/`, hoặc sửa workflow cho giữ thư mục này.
+Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, hoặc sửa workflow cho giữ thư mục này.
 
 ## Lịch sử
+- **Bản online 2 (đang ở bản demo, chờ duyệt; `online/index.html` vẫn là bản 1)** – thẻ Nội dung sau Trang chính, gồm Chèn logo (1.11) và
+  Làm video (1.4) lấy từ Công cụ Nam Hồng 2.19: lấy ảnh gốc ở `AnhGoc`, lưu thẳng vào `AnhMoi_<Tên>`; mọi chữ bôi đen, sao chép được.
 - **Bản online 1 (25/12/2026)** – chuyển từ bản cài máy 2.2.1.

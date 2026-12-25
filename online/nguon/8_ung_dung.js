@@ -75,6 +75,7 @@ const UD = {
         args.gio_hen_unix = kiemTraGioHen(tachGio(this.gio_hen.value), ngay);
       } catch (e) { return baoTin('Giờ hẹn chưa đúng', `${e.message}\n\nNgày ghi dạng 25/12/2026, giờ ghi dạng 15:30.`); }
     }
+    if (!thu && LA_DEMO) return baoTin('Bản demo không đăng thật', 'Đây là bản xem thử nên chỉ “Chạy thử” được. Ảnh, video anh vừa lưu vào AnhMoi vẫn nằm trong thư mục; muốn đăng thì mở bản đang dùng.');
     if (!thu) {
       const khi = { lich: 'theo giờ đã cài (giờ đã qua thì đăng ngay)', ngay: 'ĐĂNG NGAY tất cả', hen: `hẹn ${this.gio_hen.value} ngày ${this.ngay_hen.value}` }[args.che_do];
       if (!await hoiCo('Đăng thật', `Đăng thật lên Facebook?\n\nNhân viên: ${args.ds_nv.map(n => n.ten).join(', ') || 'các fanpage đăng chung'}\nĐăng: ${LOAI_DANG[args.loai_dang]}\nThời gian: ${khi}\n\nẢnh, video đã đăng sẽ chuyển vào thư mục da_dang.\nGiữ trang này mở tới khi hiện “Xong”.`)) return;
@@ -92,7 +93,7 @@ const UD = {
     this.ghi(`\n===== ${ten} =====`);
     const thuc = await navigator.wakeLock?.request('screen').catch(() => null);
     try {
-      return await navigator.locks.request('nam-hong-dang-bai-chay', { ifAvailable: true }, async khoa => {
+      return await navigator.locks.request(KHO + '-chay', { ifAvailable: true }, async khoa => {
         if (!khoa) throw new Error('Phần mềm đang chạy ở một tab khác. Chờ tab đó xong đã.');
         return viec();
       });
@@ -322,15 +323,17 @@ const UD = {
   },
 
   async moMay() {
+    if (LA_DEMO && !await kv.doc('config')) await chepTuBanDangDung();
     DEM.config = await kv.doc('config') || JSON.parse(document.getElementById('config-mau').textContent);
     DEM.hoi_nhom = chuanHoaHoiNhom(await kv.doc('hoi_nhom'));
     inRa = s => this.ghi(s);
     this.thanh_moi = el('div', { class: 'ban-moi', hidden: true });
     const chinh = this.theChinh();
     this.hoi_nhom = new TheHoiNhom();
-    this.tab = theTab([['Trang chính', chinh, () => this.taiNvChinh()], ['Hội nhóm', this.hoi_nhom.e, () => this.hoi_nhom.lamMoi()], ['Cài đặt', this.theCaiDat(), () => this.taiCaiDat()], ['Fanpage', this.theFanpage(), () => this.taiFanpage()],
+    this.noi_dung = new TheNoiDung();
+    this.tab = theTab([['Trang chính', chinh, () => this.taiNvChinh()], ['Nội dung', this.noi_dung.e, () => this.noi_dung.lamMoi()], ['Hội nhóm', this.hoi_nhom.e, () => this.hoi_nhom.lamMoi()], ['Cài đặt', this.theCaiDat(), () => this.taiCaiDat()], ['Fanpage', this.theFanpage(), () => this.taiFanpage()],
       ['Nhân viên', this.theNhanVien(), () => this.taiNhanVien()], ['Nhật ký', this.theNhatKy(), () => this.taiNhatKy()], ['Hệ thống', this.theHeThong()]], 'chinh');
-    document.getElementById('app').replaceChildren(this.thanh_moi, this.tab.e);
+    document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử thẻ Nội dung. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);
     this.hoi_nhom.tab.dau();
     this.tab.dau();
     this.ghi('Chào anh! Lần đầu dùng trên máy này, làm lần lượt:\n  0. Đang dùng bản cài máy: thẻ Cài đặt → "Nhập cài đặt từ máy khác (config.json)…" là có đủ, bỏ qua bước 2, 3.\n  1. Thẻ Cài đặt: chọn Thư mục gốc trên máy này; điền SĐT, địa chỉ → Lưu.\n  2. Thẻ Fanpage: điền ID + khóa bí mật ứng dụng, dán mã EAA… → Kết nối.\n  3. Thẻ Nhân viên: thêm nhân viên, tick fanpage giao cho từng người.\n  4. Tick nhân viên, chọn thời gian đăng, bấm "Chạy thử" để xem trước, "Đăng thật" để đăng.\nKết quả có link từng bài, bấm vào link để mở.');

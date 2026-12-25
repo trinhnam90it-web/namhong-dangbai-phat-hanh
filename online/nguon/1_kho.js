@@ -1,11 +1,13 @@
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.2.1', BAN_ONLINE = 1;
-const TEN_BAN = `${PHIEN_BAN} (bản online ${BAN_ONLINE})`;
+const PHIEN_BAN = '2.2.1', BAN_ONLINE = 2;
+const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
+const TEN_BAN = `${PHIEN_BAN} (bản ${LA_DEMO ? 'demo' : 'online'} ${BAN_ONLINE})`;
+const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
 const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom
-const kenh = 'BroadcastChannel' in window ? new BroadcastChannel('nam-hong-dang-bai') : null;
+const kenh = 'BroadcastChannel' in window ? new BroadcastChannel(KHO) : null;
 
 const moDB = new Promise((ok, hong) => {
-  const r = indexedDB.open('nam-hong-dang-bai', 1);
+  const r = indexedDB.open(KHO, 1);
   r.onupgradeneeded = () => {
     r.result.createObjectStore('kv');
     r.result.createObjectStore('nhat_ky', { autoIncrement: true });
@@ -27,6 +29,21 @@ const kv = {
   xoa: k => db('kv', 'readwrite', s => s.delete(k)),
   khoa: async dau => (await db('kv', 'readonly', s => s.getAllKeys(IDBKeyRange.bound(dau, dau + '\uffff')))),
 };
+/** Bản demo mở lần đầu: chép cài đặt, thư mục đã chọn, Hội nhóm từ bản đang dùng. Chỉ đọc, không sửa gì ở kho kia. */
+async function chepTuBanDangDung() {
+  const d = await new Promise(ok => {
+    const r = indexedDB.open('nam-hong-dang-bai');
+    r.onupgradeneeded = () => r.transaction.abort();   // máy này chưa dùng bản chính: không tạo kho rỗng
+    r.onsuccess = () => ok(r.result);
+    r.onerror = e => { e.preventDefault(); ok(null); };
+  });
+  if (!d) return;
+  try {
+    const s = d.transaction('kv', 'readonly').objectStore('kv'), doc = y => new Promise((ok, hong) => { y.onsuccess = () => ok(y.result); y.onerror = () => hong(y.error); });
+    const [khoa, gt] = await Promise.all([doc(s.getAllKeys()), doc(s.getAll())]);
+    for (const [i, k] of khoa.entries()) if (/^(config|hoi_nhom|goc)$|^(tm|nhac):/.test(k)) await kv.ghi(k, gt[i]);
+  } finally { d.close(); }
+}
 const sao = o => JSON.parse(JSON.stringify(o));
 
 function docConfig() { return sao(DEM.config); }
