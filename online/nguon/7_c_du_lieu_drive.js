@@ -189,8 +189,8 @@ LẤY LẠI DỮ LIỆU
 3. Vào thẻ Cài đặt chọn lại Thư mục gốc.
 
 DỰNG LẠI PHẦN MỀM (khi link cũ không còn)
-1. Giải nén Code_NamHong_${PHIEN_BAN}.zip. Thư mục ${LA_DEMO ? 'online-demo' : 'online'} có sẵn 4 file chạy được ngay: index.html, chen-logo.html, lam-video.html, phien-ban.json.
-2. Đưa 4 file đó lên một trang web có https (ví dụ GitHub Pages). Mở thẳng từ máy bằng file:// thì không chạy đủ.
+1. Giải nén Code_NamHong_${PHIEN_BAN}.zip. Thư mục ${LA_DEMO ? 'online-demo' : 'online'} có sẵn 5 file chạy được ngay: index.html, chen-logo.html, lam-video.html, dang-nhom.html, phien-ban.json.
+2. Đưa 5 file đó lên một trang web có https (ví dụ GitHub Pages). Mở thẳng từ máy bằng file:// thì không chạy đủ.
    Để nút Backup chạy được ở đó, chép thêm file zip này vào cùng chỗ, đổi tên thành ma-nguon.zip.
 3. Mã nguồn để sửa nằm trong online/nguon, cách đóng gói ghi ở online/README.md.
 

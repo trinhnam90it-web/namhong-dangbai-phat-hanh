@@ -18,6 +18,8 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
+- **Đang ở demo, chờ anh Nam duyệt** – Hội nhóm: sắp lại nút thêm, sửa, xóa, chuyển thẻ nhóm; thẻ mới “3. Đăng nhóm” (`6_b_dang_nhom.js`, trang `dang-nhom.html`):
+  soạn nội dung theo thẻ nhóm, chép link sang trình duyệt đã đăng nhập, mở từng nhóm theo lượt, dán kết quả về. Người dùng tự đăng.
 - **2.3.5 (26/12/2026)** – Hội nhóm: thêm thẻ “2. Tìm nhóm FB” (`6_a_tim_nhom.js`, chuyển từ Công cụ Nam Hồng), tải lên / tải xuống Excel, CSV, tick nhiều nhóm để gắn thẻ;
   thẻ Nhóm quản lý theo thẻ nhóm, xóa thì nhóm sang ô “Đã xóa”; bỏ các nút lấy nhóm cũ trùng công dụng. Mở lần đầu tự nhận thẻ và nhóm đã chia ở demo trên cùng trình duyệt.
 - **2.3.4 (25/12/2026)** – Làm video, mục Nhạc: chọn thư mục nhạc một lần mỗi máy, dùng chung cho mọi người; đọc cả thư mục con, nghe thử, chọn bài; chọn ngẫu nhiên mỗi video một bài khác nhau. Phần mềm chỉ đọc thư mục nhạc.

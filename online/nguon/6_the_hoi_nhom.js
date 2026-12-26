@@ -6,13 +6,14 @@ class TheHoiNhom {
     this.kq_ai = null; this.da_san = new Set(); this.sap = [];
     this.dong_hom_nay = el('div', { class: 'xuong-dong' });
     this.tim_nhom = new TheTimNhom(this);
-    this.tab = theTab([['1. Nhóm', this.theNhom()], ['2. Tìm nhóm FB', this.tim_nhom.e], ['3. Săn nhu cầu', this.theSan()], ['4. Khách', this.theKhach()],
-      ['5. Đối tác', this.theDoiTac()], ['6. Báo cáo', this.theBaoCao(), () => this.veBaoCao()]], 'phu');
+    this.dang_nhom = new TheDangNhom(this);
+    this.tab = theTab([['1. Nhóm', this.theNhom()], ['2. Tìm nhóm FB', this.tim_nhom.e], ['3. Đăng nhóm', this.dang_nhom.e, () => this.dang_nhom.ve()], ['4. Săn nhu cầu', this.theSan()], ['5. Khách', this.theKhach()],
+      ['6. Đối tác', this.theDoiTac()], ['7. Báo cáo', this.theBaoCao(), () => this.veBaoCao()]], 'phu');
     this.e = el('section', {}, el('fieldset', { class: 'hom-nay' }, el('legend', {}, 'Việc hôm nay'), this.dong_hom_nay, hangNut(nut('Làm mới', () => this.lamMoi()), nut('⚙ Cài đặt', () => this.caiDat()))), this.tab.e);
   }
   get d() { return DEM.hoi_nhom; }
   async luu() { await luuHoiNhom(); this.lamMoi(); }
-  lamMoi() { this.veHomNay(); this.veNhom(); this.tim_nhom.ve(); this.veKhach(); this.veDoiTac(); this.veSan(); }
+  lamMoi() { this.veHomNay(); this.veNhom(); this.tim_nhom.ve(); this.dang_nhom.ve(); this.veKhach(); this.veDoiTac(); this.veSan(); }
   get nick() { return this.d.cai_dat.nick || []; }
   get gioiHan() { return this.d.cai_dat.gioi_han_nhan_tin ?? 5; }
   veHomNay() {
@@ -124,7 +125,7 @@ class TheHoiNhom {
   }
   async xoaThe() {
     const o = await this.oChonTheCoSan();
-    if (!o || !await hop('Xóa thẻ nhóm', [el('label', { class: 'o' }, 'Thẻ nhóm cần xóa', o), doanChu(`Chỉ xóa thẻ. Các nhóm bên trong vẫn còn, chuyển về “${CHUA_CO_THE}”.`)], [['Xóa thẻ nhóm', true, 'chinh'], ['Hủy', null]])) return;
+    if (!o || !await hop('Xóa thẻ nhóm', [el('label', { class: 'o' }, 'Thẻ nhóm cần xóa', o), doanChu(`Chỉ xóa thẻ. Các nhóm bên trong vẫn còn, chuyển về “${CHUA_CO_THE}”. Nội dung soạn cho thẻ này ở 3. Đăng nhóm sẽ mất.`)], [['Xóa thẻ nhóm', true, 'chinh'], ['Hủy', null]])) return;
     xoaThe(this.d, o.value);
     await this.luu();
   }
@@ -304,7 +305,7 @@ class TheHoiNhom {
     if (buoc === 'nhan_tin') { ghiLichSu(k, `Nhắn (${nick}): ${tn.slice(0, 300)}`); ghiViec(this.d, 'nhan_tin', { nick, khach_id: k.id }); }
     this.xoaO();
     await this.luu();
-    this.nhan_ai.textContent = `Đã lưu “${k.ten}” vào thẻ 4. Khách, hẹn nhắn lại ${hienNgay(k.ngay_nhan_lai)}.`;
+    this.nhan_ai.textContent = `Đã lưu “${k.ten}” vào thẻ 5. Khách, hẹn nhắn lại ${hienNgay(k.ngay_nhan_lai)}.`;
   }
 
   /* ================= 4. KHÁCH */
