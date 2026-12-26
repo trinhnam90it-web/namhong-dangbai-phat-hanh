@@ -1,5 +1,5 @@
 /* Thẻ "Hội nhóm" – giao diện, chuyển từ giao_dien_hoi_nhom.py 2.2.1. */
-const CHUA_CO_THE = 'Chưa có thẻ', THE_MOI = '+ Thẻ mới…';
+const CHUA_CO_THE = 'Chưa có thẻ nhóm', THE_MOI = '+ Thẻ nhóm mới…';
 const LINK_LAY_NHOM = '../lay-nhom.html';
 
 class TheHoiNhom {
@@ -19,7 +19,7 @@ class TheHoiNhom {
   veHomNay() {
     const v = viecHomNay(this.d), tin = this.nick.map(n => `${n} ${demNhanTin(this.d, n)}/${this.gioiHan}`).join(', ') || 'chưa đặt nick';
     let s = `Nhóm cần làm: ${v.nhom_can_lam}   ·   Khách cần nhắn lại: ${v.khach_nhan_lai}   ·   Đối tác cần liên hệ: ${v.doi_tac_nhan_lai}   ·   Săn hôm nay: ${v.san_hom_nay} bài   ·   Tin nhắn: ${tin}`;
-    if (v.nhom_cham_diem) s += `\n${v.nhom_cham_diem} nhóm đã đủ ngày làm quen → vào thẻ Nhóm bấm "Chấm điểm giữ / bỏ".`;
+    if (v.nhom_cham_diem) s += `\n${v.nhom_cham_diem} nhóm đã đủ ngày làm quen → vào thẻ "1. Nhóm" bấm "Chấm điểm giữ / bỏ".`;
     else if (!this.d.nhom.length) s += '\nBắt đầu: vào thẻ "1. Nhóm" thêm các nhóm Facebook anh đang tham gia hoặc muốn vào.';
     this.dong_hom_nay.textContent = s;
   }
@@ -33,19 +33,25 @@ class TheHoiNhom {
   theNhom() {
     this.hien_chua_vao = el('input', { type: 'checkbox', checked: true, onchange: () => this.veNhom() });
     this.hien_bo = el('input', { type: 'checkbox', onchange: () => this.veNhom() });
-    this.bang_nhom = new Bang([['Tên nhóm', 185], ['Thẻ', 110], ['Thành viên', 85], ['Đăng bán', 112], ['Trạng thái', 112], ['Khách', 55], ['Chốt', 50], ['Điểm', 50], ['Việc hôm nay', 330]],
+    this.bang_nhom = new Bang([['Tên nhóm', 185], ['Thẻ nhóm', 110], ['Thành viên', 85], ['Đăng bán', 112], ['Trạng thái', 112], ['Khách', 55], ['Chốt', 50], ['Điểm', 50], ['Việc hôm nay', 330]],
       { bam_dup: () => this.suaNhom(), chon: () => this.veChiTietNhom() });
     this.chi_tiet = el('p', { class: 'nho xuong-dong' });
-    this.loc_the = ''; this.dai_the = hangNut();
-    return el('div', {},
+    this.loc_the = null;
+    this.ds_the = el('div', { class: 'luoi-the' });
+    this.ten_the = el('h2'); this.nut_the = el('span', { class: 'hang sat' });
+    this.trang_ds = el('div', {},
+      hangNut(nut('+ Thêm thẻ nhóm', () => this.taoThe(), 'chinh'), cach(), 'Lấy nhóm hàng loạt:', nut('🔎 Tìm nhóm trên Facebook…', () => this.timNhomMoi()), nut('⇩ Nhập từ file…', () => this.nhapFile()), nut('Cách lấy file nhóm', () => mo(new URL(LINK_LAY_NHOM, location.href).href)),
+        day(), nut('Chấm điểm giữ / bỏ', () => this.chamDiem())),
+      el('p', { class: 'nho' }, 'Bấm vào một thẻ nhóm để xem chi tiết các nhóm bên trong.'), this.ds_the);
+    this.trang_ct = el('div', { hidden: true },
+      hangNut(nut('← Các thẻ nhóm', () => this.moThe(null)), this.ten_the, day(), this.nut_the),
       el('p', { class: 'nho' }, 'Lịch làm quen 7 ngày: ngày 1–3 chỉ bình luận giúp · ngày 4–5 đăng 1 bài giá trị (cuối bài: ai cần mẫu inbox) · ngày 6 trả lời, nhắn người hỏi · ngày 7 chấm điểm, giữ 3–5 nhóm ra khách nhiều nhất.'),
-      hangNut('Lấy nhóm hàng loạt:', nut('🔎 Tìm nhóm trên Facebook…', () => this.timNhomMoi()), nut('⇩ Nhập từ file…', () => this.nhapFile(), 'chinh'), nut('Cách lấy file nhóm', () => mo(new URL(LINK_LAY_NHOM, location.href).href)),
-        day(), el('label', {}, this.hien_chua_vao, 'Hiện nhóm chưa vào')),
       hangNut(nut('+ Thêm nhóm', () => this.themNhom(), 'chinh'), nut('Sửa', () => this.suaNhom()), nut('Xóa', () => this.xoaNhom()), cach(),
-        nut('Mở nhóm', () => this.moNhom()), nut('Tìm trong nhóm…', () => this.timTrongNhom()), nut('Đổi thẻ…', () => this.doiThe()), day(), el('label', {}, this.hien_bo, 'Hiện nhóm đã bỏ')),
+        nut('Mở nhóm', () => this.moNhom()), nut('Tìm trong nhóm…', () => this.timTrongNhom()), nut('Đổi thẻ nhóm…', () => this.doiThe()), day(), el('label', {}, this.hien_chua_vao, 'Hiện nhóm chưa vào'), el('label', {}, this.hien_bo, 'Hiện nhóm đã bỏ')),
       hangNut('Đã làm:', nut('✓ Bình luận', () => this.ghiViecNhom('binh_luan')), nut('✓ Đăng bài', () => this.ghiViecNhom('dang_bai')), nut('Ghi tương tác bài', () => this.ghiTuongTac()), cach(),
-        nut('Đã vào nhóm', () => this.daVaoNhom()), nut('Giữ', () => this.datTrangThai('giu')), nut('Bỏ', () => this.datTrangThai('bo')), nut('Chấm điểm giữ / bỏ', () => this.chamDiem(), 'chinh')),
-      this.dai_the, this.bang_nhom.e, this.chi_tiet);
+        nut('Đã vào nhóm', () => this.daVaoNhom()), nut('Giữ', () => this.datTrangThai('giu')), nut('Bỏ', () => this.datTrangThai('bo'))),
+      this.bang_nhom.e, this.chi_tiet);
+    return el('div', {}, this.trang_ds, this.trang_ct);
   }
   layNhom() { return this.lay(this.bang_nhom, this.d.nhom, 'một nhóm'); }
   async formNhom(n) {
@@ -53,7 +59,7 @@ class TheHoiNhom {
       { khoa: 'ten', nhan: 'Tên nhóm', bat_buoc: true },
       { khoa: 'link', nhan: 'Link nhóm', goi_y: 'Dán link dạng facebook.com/groups/… để bấm Mở / Tìm trong nhóm.' },
       { khoa: 'thanh_vien', nhan: 'Số thành viên', kieu: 'so' },
-      { khoa: 'ten_the', nhan: 'Thẻ', kieu: 'chon', lua_chon: [CHUA_CO_THE, ...this.d.the_nhom.map(t => t.ten)] },
+      { khoa: 'ten_the', nhan: 'Thẻ nhóm', kieu: 'chon', lua_chon: [CHUA_CO_THE, ...this.d.the_nhom.map(t => t.ten)] },
       { khoa: 'chu_de', nhan: 'Chủ đề / khách trong nhóm', goi_y: 'VD: đại lý xe máy, chủ shop, agency sự kiện…' },
       { khoa: 'cho_dang_ban', nhan: 'Đăng bán', kieu: 'chon', lua_chon: cacTen(CHO_DANG_BAN) },
       { khoa: 'luat', nhan: 'Luật nhóm', kieu: 'dai', goi_y: 'VD: chỉ đăng bán thứ 7, cấm để SĐT…' },
@@ -74,42 +80,52 @@ class TheHoiNhom {
   /* ---------- thẻ phân loại nhóm */
   /** Hỏi tên rồi tạo thẻ. Trả về mã thẻ, hoặc null nếu hủy. */
   async taoThe() {
-    const ten = await hoiChu('Thêm thẻ nhóm', 'Tên thẻ (VD: Cửa hàng xe, Quà tặng doanh nghiệp):');
+    const ten = await hoiChu('Thêm thẻ nhóm', 'Tên thẻ nhóm (VD: Cửa hàng xe, Quà tặng doanh nghiệp):');
     const t = ten === null ? null : themThe(this.d, ten);
     if (t) await this.luu();
     return t?.id || null;
   }
   async suaThe() {
-    const t = tim(this.d.the_nhom, this.loc_the), ten = (await hoiChu('Đổi tên thẻ', 'Tên mới:', t.ten))?.trim();
+    const t = tim(this.d.the_nhom, this.loc_the), ten = (await hoiChu('Đổi tên thẻ nhóm', 'Tên mới:', t.ten))?.trim();
     if (!ten || ten === t.ten) return;
-    if (this.d.the_nhom.some(x => x !== t && x.ten.toLowerCase() === ten.toLowerCase())) return baoTin('Trùng tên', `Đã có thẻ “${ten}”.`);
+    if (this.d.the_nhom.some(x => x !== t && x.ten.toLowerCase() === ten.toLowerCase())) return baoTin('Trùng tên', `Đã có thẻ nhóm “${ten}”.`);
     t.ten = ten.slice(0, 60);
     await this.luu();
   }
   async xoaThe() {
     const t = tim(this.d.the_nhom, this.loc_the), so = this.d.nhom.filter(n => n.the === t.id).length;
-    if (!await hoiCo('Xóa thẻ', `Xóa thẻ “${t.ten}”?` + (so ? `\n${so} nhóm trong thẻ này vẫn còn, chuyển về “${CHUA_CO_THE}”.` : ''), 'Xóa thẻ')) return;
+    if (!await hoiCo('Xóa thẻ nhóm', `Xóa thẻ nhóm “${t.ten}”?` + (so ? `\n${so} nhóm trong thẻ nhóm này vẫn còn, chuyển về “${CHUA_CO_THE}”.` : ''), 'Xóa')) return;
     xoaThe(this.d, t.id);
-    this.loc_the = '';
+    this.loc_the = null;
     await this.luu();
   }
   async doiThe() {
     const n = await this.layNhom();
     if (!n) return;
-    const kq = await hopForm('Đổi thẻ', [{ khoa: 'the', nhan: n.ten, kieu: 'chon', lua_chon: [CHUA_CO_THE, ...this.d.the_nhom.map(t => t.ten), THE_MOI] }], { the: tenThe(this.d, n.the) || CHUA_CO_THE });
+    const kq = await hopForm('Đổi thẻ nhóm', [{ khoa: 'the', nhan: n.ten, kieu: 'chon', lua_chon: [CHUA_CO_THE, ...this.d.the_nhom.map(t => t.ten), THE_MOI] }], { the: tenThe(this.d, n.the) || CHUA_CO_THE });
     if (!kq) return;
     const ma = kq.the === THE_MOI ? await this.taoThe() : this.d.the_nhom.find(t => t.ten === kq.the)?.id || '';
     if (ma === null) return;
     n.the = ma;
     await this.luu();
   }
-  /** Dải thẻ phía trên bảng; ds: các nhóm đang được hiện, chưa lọc theo thẻ. */
-  veDaiThe(ds) {
-    if (this.loc_the && this.loc_the !== CHUA_CO_THE && !tim(this.d.the_nhom, this.loc_the)) this.loc_the = '';
-    const o = (ma, ten, so) => el('button', { type: 'button', class: 'the-nhom', 'aria-pressed': String(this.loc_the === ma), onclick: () => { this.loc_the = ma; this.veNhom(); } }, `${ten} (${so})`);
-    this.dai_the.replaceChildren('Thẻ:', o('', 'Tất cả', ds.length), ...this.d.the_nhom.map(t => o(t.id, t.ten, ds.filter(n => n.the === t.id).length)),
-      o(CHUA_CO_THE, CHUA_CO_THE, ds.filter(n => !n.the).length), nut('+ Thêm thẻ', () => this.taoThe()),
-      ...(tim(this.d.the_nhom, this.loc_the) ? [cach(), nut('Đổi tên thẻ', () => this.suaThe()), nut('Xóa thẻ', () => this.xoaThe())] : []));
+  /** ma: null = danh sách thẻ nhóm; '' = tất cả nhóm; CHUA_CO_THE; hoặc mã thẻ nhóm. */
+  moThe(ma) { this.loc_the = ma; this.bang_nhom.id = null; this.veNhom(); }
+  cacNhom(ma) { return this.d.nhom.filter(n => !ma || (ma === CHUA_CO_THE ? !n.the : n.the === ma)); }
+  /** Ô một thẻ nhóm ở màn hình đầu. */
+  oThe(ma, ten) {
+    const ds = this.cacNhom(ma), sl = ds.map(n => soLieuNhom(this.d, n)), can = ds.filter(n => !['bo', 'chua_vao'].includes(n.trang_thai) && !viecHomNayNhom(this.d, n).includes('✓')).length;
+    return el('button', { type: 'button', class: 'o-the', onclick: () => this.moThe(ma) }, el('b', {}, ten), el('span', { class: 'so' }, `${ds.length} nhóm`),
+      nho(TRANG_THAI_NHOM.map(([k, t]) => [t, ds.filter(n => n.trang_thai === k).length]).filter(x => x[1]).map(([t, so]) => `${t}: ${so}`).join(' · ') || 'Chưa có nhóm nào'),
+      ds.length ? nho(`Khách: ${tong(sl, s => s.khach)} · Chốt: ${tong(sl, s => s.chot)}` + (can ? ` · Cần làm hôm nay: ${can}` : '')) : null);
+  }
+  veThe() {
+    const t = tim(this.d.the_nhom, this.loc_the);
+    if (this.loc_the && this.loc_the !== CHUA_CO_THE && !t) this.loc_the = null;
+    this.trang_ds.hidden = this.loc_the !== null; this.trang_ct.hidden = this.loc_the === null;
+    this.ds_the.replaceChildren(...this.d.the_nhom.map(t => this.oThe(t.id, t.ten)), this.oThe(CHUA_CO_THE, CHUA_CO_THE), this.oThe('', 'Tất cả nhóm'));
+    this.ten_the.textContent = `${t?.ten || this.loc_the || 'Tất cả nhóm'} (${this.cacNhom(this.loc_the).length} nhóm)`;
+    this.nut_the.replaceChildren(...(t ? [nut('Đổi tên thẻ nhóm', () => this.suaThe()), nut('Xóa thẻ nhóm', () => this.xoaThe())] : []));
   }
   async timNhomMoi() {
     const t = await hoiChu('Tìm nhóm trên Facebook', 'Từ khóa tìm nhóm (VD: đại lý xe máy, quà tặng doanh nghiệp):', 'đại lý xe máy');
@@ -127,7 +143,7 @@ class TheHoiNhom {
     if (it === null) return;
     const kq = nhapNhom(this.d, ds, it);
     await this.luu();
-    await baoTin('Đã nhập', `Thêm mới: ${kq.them} nhóm (trạng thái “Chưa vào”)\nCập nhật số thành viên: ${kq.cap_nhat}\nTrùng, bỏ qua: ${kq.trung}\nÍt thành viên, bỏ qua: ${kq.it_thanh_vien}\n\nMở xem từng nhóm, hợp thì xin vào; được duyệt thì bấm “Đã vào nhóm”.`);
+    await baoTin('Đã nhập', `Thêm mới: ${kq.them} nhóm (trạng thái “Chưa vào”)\nCập nhật số thành viên: ${kq.cap_nhat}\nTrùng, bỏ qua: ${kq.trung}\nÍt thành viên, bỏ qua: ${kq.it_thanh_vien}\n\nMở xem từng nhóm, hợp thì xin vào; được duyệt thì bấm “Đã vào nhóm”.\nNhóm mới nằm ở ô “${CHUA_CO_THE}”.`);
   }
   async daVaoNhom() { const n = await this.layNhom(); if (n) { n.trang_thai = 'lam_quen'; n.ngay_vao = homNay(); await this.luu(); } }
   async datTrangThai(tt) { const n = await this.layNhom(); if (n) { n.trang_thai = tt; await this.luu(); } }
@@ -172,9 +188,8 @@ class TheHoiNhom {
   }
   veNhom() {
     const dx = deXuatGiuBo(this.d), tt = { lam_quen: 0, giu: 1, chua_vao: 2, bo: 3 };
-    const hien = this.d.nhom.filter(n => (n.trang_thai !== 'bo' || this.hien_bo.checked) && (n.trang_thai !== 'chua_vao' || this.hien_chua_vao.checked));
-    this.veDaiThe(hien);
-    const ds = hien.filter(n => !this.loc_the || (this.loc_the === CHUA_CO_THE ? !n.the : n.the === this.loc_the))
+    this.veThe();
+    const ds = this.cacNhom(this.loc_the).filter(n => (n.trang_thai !== 'bo' || this.hien_bo.checked) && (n.trang_thai !== 'chua_vao' || this.hien_chua_vao.checked))
       .sort((a, b) => (tt[a.trang_thai] ?? 4) - (tt[b.trang_thai] ?? 4) || (a.trang_thai === 'chua_vao' ? (b.thanh_vien || 0) - (a.thanh_vien || 0) : 0) || a.ten.localeCompare(b.ten, 'vi'));
     this.bang_nhom.ve(ds.map(n => {
       const s = soLieuNhom(this.d, n);

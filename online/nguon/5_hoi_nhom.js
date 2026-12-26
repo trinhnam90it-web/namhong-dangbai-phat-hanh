@@ -156,9 +156,44 @@ function docCsv(chu, phan_cach) {
   if (o || dong.length) { dong.push(o); ra.push(dong); }
   return ra;
 }
+/** Giải nén .xlsx (zip): { tên file: chữ }, chỉ lấy các file .xml, .rels. */
+async function moZipChu(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), ra = {};
+  let c = b.length - 22;
+  while (c >= 0 && v.getUint32(c, true) !== 0x06054b50) c--;
+  if (c < 0) throw new Error('không phải file Excel .xlsx');
+  for (let i = v.getUint16(c + 10, true), p = v.getUint32(c + 16, true); i > 0; i--) {
+    const nen = v.getUint16(p + 10, true), dai = v.getUint32(p + 20, true), l_ten = v.getUint16(p + 28, true), cho = v.getUint32(p + 42, true), ten = new TextDecoder().decode(b.subarray(p + 46, p + 46 + l_ten));
+    if (/\.(xml|rels)$/.test(ten)) {
+      const dau = cho + 30 + v.getUint16(cho + 26, true) + v.getUint16(cho + 28, true), khoi = new Blob([b.subarray(dau, dau + dai)]);
+      ra[ten] = await (nen ? new Response(khoi.stream().pipeThrough(new DecompressionStream('deflate-raw'))) : khoi).text();
+    }
+    p += 46 + l_ten + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return ra;
+}
+/** Trang tính đầu tiên của file .xlsx -> các dòng chữ. */
+async function docExcel(b) {
+  const f = await moZipChu(b), xml = s => new DOMParser().parseFromString(s || '<x/>', 'application/xml'), cac = (e, ten) => [...e.getElementsByTagNameNS('*', ten)];
+  const chu = e => cac(e, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  const id = cac(xml(f['xl/workbook.xml']), 'sheet')[0]?.getAttribute('r:id'), noi = cac(xml(f['xl/_rels/workbook.xml.rels']), 'Relationship').find(r => r.getAttribute('Id') === id)?.getAttribute('Target');
+  const trang = f[noi?.startsWith('/') ? noi.slice(1) : 'xl/' + noi] ?? f['xl/worksheets/sheet1.xml'];
+  if (!trang) throw new Error('không thấy trang tính nào trong file Excel');
+  const chung = cac(xml(f['xl/sharedStrings.xml']), 'si').map(chu);
+  return cac(xml(trang), 'row').map(r => {
+    const dong = [];
+    for (const c of cac(r, 'c')) {
+      const cot = /^[A-Z]+/.exec(c.getAttribute('r') || ''), i = cot ? [...cot[0]].reduce((a, x) => a * 26 + x.charCodeAt(0) - 64, 0) - 1 : dong.length, kieu = c.getAttribute('t'), gt = cac(c, 'v')[0]?.textContent ?? '';
+      dong[i] = kieu === 's' ? chung[+gt] ?? '' : kieu === 'inlineStr' ? chu(c) : gt;
+    }
+    return Array.from(dong, x => x ?? '');
+  }).filter(r => r.some(c => c.trim()));
+}
 async function docBangTuFile(file) {
-  if (/\.xls[xm]?$/i.test(file.name)) throw new Error('File Excel: mở bằng Excel → Lưu thành → CSV UTF-8, rồi nhập file .csv');
-  const b = new Uint8Array(await file.arrayBuffer()), utf16 = b[0] === 0xFF && b[1] === 0xFE;
+  if (/\.xls$/i.test(file.name)) throw new Error('File Excel kiểu cũ (.xls): mở bằng Excel, Lưu thành .xlsx hoặc CSV UTF-8 rồi tải lên lại.');
+  const b = new Uint8Array(await file.arrayBuffer());
+  if (b[0] === 0x50 && b[1] === 0x4B) return docExcel(b);   // đầu file "PK" = .xlsx, kể cả khi đuôi bị đổi
+  const utf16 = b[0] === 0xFF && b[1] === 0xFE;
   let chu;
   try { chu = new TextDecoder(utf16 ? 'utf-16le' : 'utf-8', { fatal: true }).decode(b); } catch (e) { chu = new TextDecoder('windows-1258').decode(b); }
   const mau = chu.slice(0, 4000), so = c => mau.split(c).length;
