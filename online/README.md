@@ -19,7 +19,7 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
 - **Đang ở demo, chờ anh Nam duyệt** – Đăng nhóm nằm trong từng thẻ nhóm, nhiều via cùng lo một thẻ, mỗi via cài đặt, nhóm riêng (nhóm via khác đã nhận thì ẩn) và một link cố định;
-  nội dung bài dán ngay ở trang của via; kết quả tự chép về, xem từng nhóm rồi lưu. Có lịch sử đăng theo via.
+  nội dung bài dán ngay ở trang của via; kết quả tự chép về, xem từng nhóm rồi lưu. Có lịch sử đăng theo via. Nhóm đăng xong xuống cuối danh sách; nối thư mục một lần thì thêm, bớt nhóm trang via tự đổi theo.
 - **2.3.6 (26/12/2026)** – Hội nhóm: bấm tên nhóm là mở Facebook (bỏ nút Mở nhóm); sắp lại nút thêm, sửa, xóa, chuyển thẻ nhóm; thẻ mới “3. Đăng nhóm” (`6_b_dang_nhom.js`, trang `dang-nhom.html`):
   soạn nội dung theo thẻ nhóm, chép link sang trình duyệt đã đăng nhập, mở từng nhóm theo lượt, dán kết quả về. Người dùng tự đăng. Mở lần đầu mỗi phiên bản: mời chép phần đã nhập ở demo, chỉ thêm phần còn thiếu.
 - **2.3.5 (26/12/2026)** – Hội nhóm: thêm thẻ “2. Tìm nhóm FB” (`6_a_tim_nhom.js`, chuyển từ Công cụ Nam Hồng), tải lên / tải xuống Excel, CSV, tick nhiều nhóm để gắn thẻ;

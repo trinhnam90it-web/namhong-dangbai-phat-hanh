@@ -65,6 +65,7 @@ async function luuHoiNhom() {
   await kv.ghi('sl:' + homNay(), ban);
   for (const k of (await kv.khoa('sl:')).sort().slice(0, -30)) await kv.xoa(k);
   kenh?.postMessage('hoi_nhom');
+  UD.hoi_nhom?.dang_nhom.gui(false);   // trang của các via tự nhận danh sách nhóm mới
 }
 const maMoi = () => crypto.randomUUID().replace(/-/g, '').slice(0, 10);
 const tim = (ds, ma) => ds.find(x => x.id === ma);
