@@ -23,6 +23,7 @@ button.chinh{background:var(--chinh);border-color:var(--chinh);color:#fff;font-w
 .hang{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.day{flex:1}
 .toi-luot{display:block;width:100%;text-align:left;background:var(--chinh);border-color:var(--chinh);color:#fff;padding:14px 16px;font-size:19px;font-weight:700;overflow-wrap:anywhere}.toi-luot:hover{background:#0b5e51}
 .toi-luot small{display:block;font-size:13.5px;font-weight:400;color:var(--chanh);margin-top:2px}
+.ca-nhan{border-top:1px solid #e6ecea;margin-top:14px;padding-top:12px}.ca-nhan h2{margin:0}
 .bao{background:var(--chanh);border-radius:6px;padding:8px 11px}.bao:empty{display:none}
 .nhac{border:2px solid #c8102e}.nhac b{color:#a50d25}
 textarea[readonly]{background:#f6f9f8}
@@ -259,6 +260,15 @@ async function moNhom(n) {
   bao = (!chu.trim() ? 'Ô nội dung đang trống nên chưa chép gì. ' : duoc ? 'Đã chép nội dung. Sang nhóm bấm vào ô viết bài, Ctrl+V, chọn ảnh rồi đăng. ' : 'Chưa chép được, anh bấm “Chép nội dung” ở bên cạnh. ') + (w ? 'Xong quay lại đây bấm Đã đăng.' : 'Trình duyệt chặn mở trang: cho phép “Cửa sổ bật lên” với trang này rồi bấm lại.');
   ve();
 }
+/** Trang cá nhân của tài khoản đang đăng nhập ở trình duyệt này. Chỉ chép nội dung và mở chỗ đăng, không tính vào lượt đăng nhóm. */
+async function moCaNhan(video) {
+  const chu = baiCua(), duoc = chu.trim() && await chep(chu);
+  const w = window.open(video ? 'https://www.facebook.com/reels/create/' : 'https://www.facebook.com/me', '_blank');
+  if (w) w.opener = null;
+  bao = (!chu.trim() ? 'Ô nội dung đang trống nên chưa chép gì. ' : duoc ? 'Đã chép nội dung. ' : 'Chưa chép được, anh bấm “Chép nội dung” ở bên cạnh. ')
+    + (video ? 'Sang tab Facebook: chọn video, bấm Tiếp, Ctrl+V vào ô mô tả rồi đăng.' : 'Sang tab Facebook: bấm ô “Bạn đang nghĩ gì?”, Ctrl+V, chọn ảnh rồi đăng.') + (w ? '' : ' Chrome đang chặn mở tab mới: bấm biểu tượng ở cuối thanh địa chỉ để cho phép.');
+  ve();
+}
 function ghiLuot(n, kq) {
   const b = baiCua().trim().replace(/\s+/g, ' ').slice(0, 80);
   dang = ''; bao = kq === 'dang' ? `Đã ghi: ${n.ten}.` : `Đã ghi, đang chờ admin duyệt: ${n.ten}.`;
@@ -291,7 +301,8 @@ function ve() {
         n.luat && el('p', { class: 'nho' }, `Luật nhóm: ${n.luat}`),
         el('div', { class: 'hang' }, nut('✓ Đã đăng', () => ghiLuot(n, 'dang'), 'chinh'), nut('Chờ duyệt', () => ghiLuot(n, 'cho')), nut('Bỏ qua', () => boQua(n)))]
         : el('p', {}, th.length ? `Đã đăng hết một vòng. Nhóm tới lượt lại sớm nhất: ngày ${hien(th.map(x => x.lai).sort()[0])}.` : 'Thẻ này chưa có nhóm nào.'),
-      el('p', { class: 'bao', role: 'status' }, bao), n && hom >= goi.mn ? el('p', { class: 'bao' }, `Hôm nay đã đủ ${goi.mn} nhóm. Anh nên nghỉ, mai đăng tiếp.`) : ''),
+      el('p', { class: 'bao', role: 'status' }, bao), n && hom >= goi.mn ? el('p', { class: 'bao' }, `Hôm nay đã đủ ${goi.mn} nhóm. Anh nên nghỉ, mai đăng tiếp.`) : '',
+      el('div', { class: 'ca-nhan' }, el('h2', {}, 'Trang cá nhân của via'), el('div', { class: 'hang' }, nut('Đăng bài via', () => moCaNhan(false), 'chinh'), nut('Đăng video via', () => moCaNhan(true), 'chinh')), el('p', { class: 'nho' }, 'Dùng bài ở ô Nội dung bài đăng. Không tính vào số nhóm đã đăng.'))),
     el('section', {}, el('h2', {}, 'Nội dung bài đăng'),
       el('textarea', { rows: '9', 'aria-label': 'Nội dung bài đăng', placeholder: 'Dán nội dung bài vào đây (Ctrl+V)', oninput: e => nhapBai(e.target.value) }, baiCua()),
       el('div', { class: 'hang', id: 'nut-bai' })),
@@ -308,7 +319,7 @@ addEventListener('storage', e => { if (goi && e.key?.startsWith(KHO)) { goi = do
 document.addEventListener('visibilitychange', () => { if (!document.hidden && quyen === 'co') dongBo(false); });
 setInterval(() => { if (!document.hidden && quyen === 'co') dongBo(false); }, 5000);
 /** Trang để mở lâu ngày: có bản mới thì tự tải lại. Mọi thứ đã nhớ trong trình duyệt nên không mất gì; đang gõ dở thì để lần sau. */
-const MA_TRANG = 'db58abc0';
+const MA_TRANG = '7ac04028';
 async function xemBanMoi() {
   if (document.hidden || dangGo()) return;
   try { const b = await (await fetch('phien-ban.json?t=' + Date.now(), { cache: 'no-store' })).json(); if (b.ma_trang_via && b.ma_trang_via !== MA_TRANG && sessionStorage.getItem('da_tai') !== b.ma_trang_via) { sessionStorage.setItem('da_tai', b.ma_trang_via); await hang_doi; location.reload(); } } catch (e) { /* mất mạng: lần sau xem lại */ }
