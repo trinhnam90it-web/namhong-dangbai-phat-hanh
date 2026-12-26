@@ -152,14 +152,6 @@ async function ketNoiFacebook(cfg, user_token) {
   await luuConfig(cfg);
   return [cfg, dai_han];
 }
-async function chonPageDangChung(cfg, ten) {
-  const tat_ca = tatCaPage(cfg), chon = new Set(ten.map(chuanTen));
-  cfg.pages_tat_ca = tat_ca;
-  cfg.pages = tat_ca.filter(p => chon.has(chuanTen(p.ten)));
-  cfg.chi_dang_cac_page = cfg.pages.map(p => p.ten);
-  await luuConfig(cfg);
-  return cfg;
-}
 const tatCaPage = cfg => cfg.pages_tat_ca?.length ? cfg.pages_tat_ca : (cfg.pages || []);
 
 /* ---------------------------------------------------------------- nội dung */
@@ -218,7 +210,7 @@ async function datNoiDung(khoa, noi_dung, chan) {
 /* ---------------------------------------------------------------- viết bài */
 function baiVietMau(cfg, so_page) {
   const m = cfg.bai_mau, lay = (ds, n) => { ds = xao(ds); return Array.from({ length: n }, (_, i) => ds[i % ds.length]); };
-  return { mo_ta_anh: '', bai_page: lay(m.page, so_page), caption_reel: lay(m.reel, so_page), bai_nhom: lay(m.nhom, 3), tin_nhan_chao_hang: m.tin_nhan };
+  return { mo_ta_anh: '', bai_page: lay(m.page, so_page), caption_reel: lay(m.reel, so_page) };
 }
 async function goiClaude(cfg, { he_thong, noi_dung, max_tokens, effort, schema }) {
   let r;
@@ -254,12 +246,10 @@ Quy tắc:
   noi_dung.push({ type: 'text', text: `Đây là ${anh.length} ảnh sản phẩm mới chụp hôm nay. Hãy trả về:
 - mo_ta_anh: 1-2 câu mô tả ảnh.
 - bai_page: đúng ${so_page} bài đăng fanpage (mỗi bài 60-120 chữ), mỗi bài một góc nhìn khác.
-- caption_reel: đúng ${so_page} chú thích thước phim (mỗi cái 1-2 câu ngắn, có câu móc ở đầu).
-- bai_nhom: đúng 3 bài để đăng hội nhóm (giọng chia sẻ, ít quảng cáo, 50-90 chữ).
-- tin_nhan_chao_hang: đúng 3 mẫu tin nhắn chào hàng ngắn (2-3 câu) gửi chủ cửa hàng xe, có chỗ [Tên cửa hàng] để người gửi tự điền.` });
+- caption_reel: đúng ${so_page} chú thích thước phim (mỗi cái 1-2 câu ngắn, có câu móc ở đầu).` });
   const kq = await goiClaude(cfg, { he_thong, noi_dung, max_tokens: 16000, effort: 'medium',
-    schema: doiTuong({ mo_ta_anh: chu, bai_page: ds, caption_reel: ds, bai_nhom: ds, tin_nhan_chao_hang: ds }) });
-  if (!kq.bai_page?.length || !kq.caption_reel?.length || !kq.bai_nhom?.length) throw new Error('Claude trả về thiếu bài');
+    schema: doiTuong({ mo_ta_anh: chu, bai_page: ds, caption_reel: ds }) });
+  if (!kq.bai_page?.length || !kq.caption_reel?.length) throw new Error('Claude trả về thiếu bài');
   return kq;
 }
 
@@ -310,35 +300,6 @@ async function thuNho(blob, canh_dai, chat_luong) {
   return new Promise((ok, hong) => c.toBlob(b => b ? ok(b) : hong(new Error('không xử lý được ảnh')), 'image/jpeg', chat_luong));
 }
 const blobDataUrl = b => new Promise((ok, hong) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => hong(r.error); r.readAsDataURL(b); });
-
-/* ---------------------------------------------------------------- gói đăng nhóm */
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-async function taoGoiDangNhom(cfg, ngay, bai, anh, video_ten, noi_anh) {
-  const the = (cfg.nhom || []).map((n, i) => `
-<div class="the"><h3>${i + 1}. ${esc(n.ten)}</h3>
-<a href="${/^https?:/.test(n.link) ? esc(n.link) : '#'}" target="_blank" rel="noopener">Mở nhóm ↗</a>
-<textarea readonly>${esc(ganChanBai(cfg, bai.bai_nhom[i % bai.bai_nhom.length]))}</textarea>
-<button onclick="chep(this)">Sao chép bài</button><label><input type="checkbox"> Đã đăng</label></div>`).join('');
-  const tin = bai.tin_nhan_chao_hang.map(t => `<div class="the"><textarea readonly>${esc(t)}</textarea>
-<button onclick="chep(this)">Sao chép</button></div>`).join('');
-  let hinh = '';
-  for (const a of anh) hinh += `<img alt="" src="${await blobDataUrl(await thuNho(a.blob, 800, .8))}">`;
-  return new Blob([`<!doctype html><html lang="vi"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Đăng nhóm ${ngay}</title>
-<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:auto;padding:16px;background:#f6f6f4;color:#222}
-.the{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}
-textarea{width:100%;box-sizing:border-box;height:150px;font:inherit;margin:8px 0}button{padding:6px 14px;margin-right:12px}
-img{width:120px;height:120px;object-fit:cover;margin:4px;border-radius:6px}h3{margin:0 0 6px}</style>
-<h1>Gói đăng nhóm – ${ngay}</h1>
-<p>Ảnh dùng hôm nay (nằm trong thư mục <b>${esc(anh.length ? noi_anh : '(hôm nay không có ảnh, chỉ có video)')}</b>):</p>${hinh}${video_ten ? `<p>Video: ${esc(video_ten)}</p>` : ''}
-<p><b>Cách làm:</b> mở nhóm → tạo bài → dán nội dung → thêm 3–4 ảnh trên → đăng. Đăng cách nhau ít nhất
-10–15 phút, tối đa ${esc(cfg.so_nhom_moi_ngay ?? 5)} nhóm/ngày/tài khoản để tránh bị Facebook chặn.</p>
-<h2>Bài cho từng nhóm</h2>${the || '<p>Chưa có nhóm nào trong thẻ Cài đặt.</p>'}
-<h2>Mẫu tin nhắn chào hàng (gửi thủ công, sửa tên cửa hàng)</h2>${tin}
-<p>SĐT/Zalo: ${esc(cfg.thong_tin?.sdt)}</p>
-<script>function chep(b){const t=b.parentElement.querySelector('textarea'),c=b.textContent;navigator.clipboard.writeText(t.value);
-b.textContent='Đã chép ✓';setTimeout(()=>b.textContent=c,1500)}<\/script></html>`], { type: 'text/html;charset=utf-8' });
-}
 
 /* ---------------------------------------------------------------- chạy */
 async function timFileMoi(tm) {
@@ -392,7 +353,7 @@ async function chuaCoVideo(cfg, ds_nv, thu_muc) {
 async function lenhChay(args) {
   const cfg = docConfig();
   inRa(`Phần mềm đăng bài Nam Hồng - phiên bản ${PHIEN_BAN}`);
-  if (args.thu) inRa('CHẠY THỬ: viết bài, tạo gói đăng nhóm. KHÔNG đăng lên Facebook.');
+  if (args.thu) inRa('CHẠY THỬ: viết bài, chuẩn bị ảnh. KHÔNG đăng lên Facebook.');
   if (!tatCaPage(cfg).length) inRa('Chưa kết nối fanpage nào. Vào thẻ Fanpage để kết nối Facebook.');
   if (args.che_do === 'hen') inRa('Hẹn giờ: ' + args.gio_hen_unix.map(hienGio).join(', '));
   else if (args.che_do === 'ngay') inRa('Đăng ngay tất cả bài.');
@@ -542,13 +503,6 @@ async function chayMotNhom(cfg, args) {
     }
     await ngu((cfg.nghi_giua_cac_page_giay ?? 20) * 1000);
   }
-
-  // 5. gói đăng nhóm + tin nhắn (lỗi ở bước phụ này không chặn bước dọn file)
-  try {
-    const noi = args.thu || nguon.rieng_anh ? nguon.anh : `${cfg.thu_muc_anh}/da_dang/${ngay}`;
-    await xuat(`goi_dang_nhom_${ngay}.html`, await taoGoiDangNhom(cfg, ngay, bai, anh, reel?.ten, noi), true);
-    inRa('Đã tạo gói đăng nhóm: bấm “Mở thư mục kết quả” để xem.');
-  } catch (e) { inRa(`  Không tạo được gói đăng nhóm (${e.message}); bài trên page vẫn đã đăng.`); }
 
   if (args.thu) return inRa('Xong.');
   if (nd_phan_mem && so_ok) {

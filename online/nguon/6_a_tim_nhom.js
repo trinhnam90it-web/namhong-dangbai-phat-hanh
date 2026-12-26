@@ -260,7 +260,7 @@ class TheTimNhom {
         el('fieldset', {}, el('legend', {}, 'Bước 2 · Dán kết quả'), this.o_dan, hangNut(this.o_tu2, nut('Thêm vào danh sách', () => this.themDan(), 'chinh')))),
       this.bao,
       el('div', { class: 'hang loc-nhom' }, o('Tìm trong danh sách', this.loc_chu), o('Từ khóa', this.loc_tu), o('Quyền riêng tư', this.loc_quyen), o('Ít nhất (thành viên)', this.loc_tv), this.dem),
-      hangNut('Danh sách nhóm:', nut('⬆ Tải lên…', () => this.taiLen(), 'chinh'), nut('⬇ Tải xuống…', () => this.taiXuongDs(), 'chinh'), nut('Sao chép bảng', () => this.chepBang()), day(), nut('Xóa các nhóm đang lọc', () => this.xoaLoc())),
+      hangNut('Danh sách nhóm:', nut('⬆ Tải lên…', () => this.taiLen(), 'chinh'), nut('⬇ Tải xuống…', () => this.taiXuongDs(), 'chinh'), day(), nut('Xóa các nhóm đang lọc', () => this.xoaLoc())),
       hangNut(this.dem_tick, this.the_het, day(), this.nut_con, this.nut_luu),
       el('div', { class: 'bang tim-nhom' }, el('table', {}, el('colgroup', {}, this.cot.map(c => el('col', { style: `width:${c[2]}%` }))), el('thead', {}, el('tr', {}, this.dau_cot)), this.than)),
       el('p', { class: 'nho' }, 'Facebook không cho phần mềm ngoài tự tìm nhóm, nên việc tìm chạy trên trình duyệt của anh, bằng tài khoản Facebook của anh. Nhóm đã chuyển thì nằm ở thẻ 1. Nhóm; tìm lại hay nhập lại cũng không hiện ở đây nữa. Số bài/ngày chỉ có khi Facebook hiện nó trong kết quả.'));
@@ -403,10 +403,5 @@ class TheTimNhom {
     const o = v => /[",\n;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
     taiXuong(`nhom-facebook_${tu ? tu + '_' : ''}${homNay()}.${duoi}`, duoi === 'xlsx' ? taoExcelNhom(bang) : new Blob(['\ufeff' + bang.map(r => r.map(v => o(String(v ?? ''))).join(',')).join('\r\n')], { type: 'text/csv' }));
     this.noi(`Đã tải xuống ${ds.length} nhóm (${duoi === 'xlsx' ? 'Excel' : 'CSV'}).`);
-  }
-  async chepBang() {
-    const ds = this.dangLoc();
-    if (!ds.length) return this.noi('Chưa có nhóm nào để sao chép.', true);
-    if (await chep([COT_NHOM_FB, ...ds.map(dongNhomFb)].map(r => r.map(v => String(v ?? '').replace(/[\t\n]+/g, ' ')).join('\t')).join('\n'))) this.noi(`Đã sao chép ${ds.length} nhóm. Dán vào Excel hoặc Google Sheets.`);
   }
 }

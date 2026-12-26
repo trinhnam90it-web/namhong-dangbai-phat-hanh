@@ -92,7 +92,7 @@ function xoaNhom(d, ma) {
 /** Thẻ phân loại nhóm: the_nhom = [{ id, ten }], mỗi nhóm thuộc nhiều nhất một thẻ (nhom.the = id). */
 const DA_XOA = 'da_xoa';
 const tenThe = (d, ma) => ma === DA_XOA ? 'Đã xóa' : tim(d.the_nhom, ma)?.ten || '';
-/** Gắn thẻ cho nhóm. DA_XOA: cất đi (trạng thái “bo” nên mọi việc hôm nay, chấm điểm, săn bài đều bỏ qua), dữ liệu giữ nguyên; gắn thẻ khác thì trở lại như cũ. */
+/** Gắn thẻ cho nhóm. DA_XOA: cất đi (trạng thái “bo” nên mọi việc hôm nay, săn bài đều bỏ qua), dữ liệu giữ nguyên; gắn thẻ khác thì trở lại như cũ. */
 function ganThe(n, ma) {
   if (ma === DA_XOA && n.trang_thai !== 'bo') Object.assign(n, { trang_thai_cu: n.trang_thai, trang_thai: 'bo', ngay_xoa: homNay() });
   if (ma !== DA_XOA && n.trang_thai === 'bo') { n.trang_thai = n.trang_thai_cu || 'chua_vao'; delete n.trang_thai_cu; delete n.ngay_xoa; }
@@ -118,27 +118,18 @@ function soLieuNhom(d, n) {
   return { khach: kh.length, chot: chot.length, doanh_so: tong(chot, k => k.gia_tri), binh_luan: viecCuaNhom(d, n.id, 'binh_luan').length,
     bai: bai.length, tuong_tac, diem: kh.length * 10 + chot.length * 30 + tuong_tac };
 }
+/** Việc của nhóm theo vòng đăng của via đang giữ nhóm (Hội nhóm › thẻ nhóm › Đăng nhóm). */
 function viecHomNayNhom(d, n) {
-  const ngay = homNay(), tt = n.trang_thai;
-  if (tt === 'bo') return '';
-  if (tt === 'chua_vao') return 'Chưa vào: mở xem nhóm, hợp thì xin vào rồi bấm “Đã vào nhóm”';
-  const da_bl = viecCuaNhom(d, n.id, 'binh_luan', ngay, ngay).length > 0;
-  if (tt === 'giu') {
-    if (n.cho_dang_ban === 'khong') return da_bl ? '✓ Đã làm hôm nay' : 'Bình luận giúp, săn bài hỏi mua (nhóm cấm đăng bán)';
-    if (!viecCuaNhom(d, n.id, 'dang_bai', congNgay(ngay, -3), ngay).length) return 'Đến lượt đăng bài (giữ 1–2 bài/tuần, đúng luật nhóm)';
-    return da_bl ? '✓ Đã làm hôm nay' : 'Bình luận giúp 2–3 bài';
-  }
-  const t = ngayThu(n);
-  if (t <= 3) return da_bl ? `Ngày ${t}/7: ✓ đã bình luận` : `Ngày ${t}/7: bình luận giúp 3–5 bài, CHƯA đăng bán`;
-  if (t <= 5) return viecCuaNhom(d, n.id, 'dang_bai').length ? `Ngày ${t}/7: ✓ đã đăng bài, theo dõi bình luận` : `Ngày ${t}/7: đăng 1 bài giá trị, cuối bài: ai cần mẫu inbox mình gửi`;
-  return t === 6 ? 'Ngày 6/7: trả lời bình luận, nhắn người đã hỏi' : 'Đủ 7 ngày: chấm điểm, quyết định giữ hay bỏ';
+  if (n.trang_thai === 'bo') return '';
+  const cuoi = viecCuaNhom(d, n.id, 'dang_bai').map(v => v.ngay).sort().at(-1) || '', via = tim(cacVia(tim(d.the_nhom, n.the) || {}), n.via);
+  if (n.trang_thai === 'chua_vao') return 'Chưa vào: mở xem nhóm, hợp thì xin vào rồi bấm “Đã vào nhóm”';
+  if (cuoi === homNay()) return '✓ Đã đăng hôm nay';
+  if (n.cho_dang_ban === 'khong') return 'Nhóm cấm đăng bán: chỉ bình luận giúp, săn bài hỏi mua';
+  if (!via) return 'Chưa giao via nào';
+  const lai = cuoi && congNgay(cuoi, via.chu_ky);
+  return lai > homNay() ? `Đang nghỉ, tới lượt lại ${hienNgay(lai).slice(0, 5)} · ${via.ten}` : `Tới lượt đăng · ${via.ten}`;
 }
-function deXuatGiuBo(d) {
-  const cd = d.cai_dat, du = d.nhom.filter(n => n.trang_thai === 'lam_quen' && ngayThu(n) >= (cd.ngay_danh_gia ?? 7));
-  const xep = [...du, ...d.nhom.filter(n => n.trang_thai === 'giu')].map(n => [n.id, soLieuNhom(d, n).diem]).sort((a, b) => b[1] - a[1]);
-  const giu = new Set(xep.slice(0, cd.so_nhom_giu ?? 5).filter(x => x[1] > 0).map(x => x[0]));
-  return Object.fromEntries(du.map(n => [n.id, giu.has(n.id) ? 'giu' : 'bo']));
-}
+const toiLuot = (d, n) => viecHomNayNhom(d, n).startsWith('Tới lượt');
 const maNhomTuLink = l => /facebook\.com\/groups\/([^/?#]+)/.exec(l || '')?.[1] || '';
 const linkTimNhom = t => `https://www.facebook.com/search/groups/?q=${encodeURIComponent(t.trim())}`;
 function docThanhVien(s) {
@@ -387,9 +378,9 @@ function goiY(d, viec, dem, kh_moi, kh_chot, nick) {
 }
 function viecHomNay(d) {
   const hom = homNay();
-  return { nhom_can_lam: d.nhom.filter(n => !['bo', 'chua_vao'].includes(n.trang_thai)).map(n => viecHomNayNhom(d, n)).filter(v => v && !v.includes('✓')).length,
+  return { nhom_can_lam: d.nhom.filter(n => toiLuot(d, n)).length,
     khach_nhan_lai: canNhanLai(d).length, doi_tac_nhan_lai: d.doi_tac.filter(p => p.buoc !== 'ngung' && p.ngay_nhan_lai && p.ngay_nhan_lai <= hom).length,
-    nhom_cham_diem: Object.keys(deXuatGiuBo(d)).length, san_hom_nay: d.nhat_ky.filter(v => v.loai === 'san_bai' && v.ngay === hom).length };
+    san_hom_nay: d.nhat_ky.filter(v => v.loai === 'san_bai' && v.ngay === hom).length };
 }
 function xuatCsv(d) {
   const ten_nhom = Object.fromEntries(d.nhom.map(n => [n.id, n.ten])), ten_kh = Object.fromEntries(d.khach.map(k => [k.id, k.ten]));

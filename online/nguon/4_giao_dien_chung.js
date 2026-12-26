@@ -48,11 +48,6 @@ function hoiChu(t, s, cu = '') {
   o.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); o.closest('dialog').querySelector('.chan .chinh').click(); } });
   return hop(t, [doanChu(s), o], [['OK', () => o.value, 'chinh'], ['Hủy', null]]);
 }
-async function hoiSo(t, s, cu = 0) {
-  const v = await hoiChu(t, s, cu);
-  return v === null ? null : Math.max(0, docSo(v, 0));
-}
-
 /** Mở link ở tab mới; trình duyệt chặn thì đưa link ra cho bấm. */
 async function mo(...link) {
   const chan = link.filter(l => { const w = window.open(l, '_blank'); if (w) w.opener = null; return !w; });
