@@ -1,5 +1,5 @@
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.3.5';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
+const PHIEN_BAN = '2.3.6';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
 const MA_DUNG = '';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
 const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
@@ -44,7 +44,7 @@ async function chepTuBanDangDung() {
     const s = d.transaction('kv', 'readonly').objectStore('kv'), doc = y => new Promise((ok, hong) => { y.onsuccess = () => ok(y.result); y.onerror = () => hong(y.error); });
     const [khoa, gt] = await Promise.all([doc(s.getAllKeys()), doc(s.getAll())]);
     for (const [i, k] of khoa.entries()) if (/^(config|hoi_nhom|goc)$|^(tm|nhac):/.test(k)) {
-      if (k === 'hoi_nhom' && !gt[i]?.the_nhom) {   // bản chính chưa có Tìm nhóm FB, thẻ nhóm: giữ nguyên phần đã nhập, đã chia ở demo
+      if (k === 'hoi_nhom' && gt[khoa.indexOf('nhan_demo')] !== PHIEN_BAN) {   // bản chính chưa kịp mời nhận phần đã nhập ở demo: giữ nguyên ở demo
         const cu = await kv.doc(k);
         if (cu?.tim_nhom?.length || cu?.the_nhom?.length) continue;
       }

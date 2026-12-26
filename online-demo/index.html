@@ -69,6 +69,7 @@ dialog{border:0;border-radius:10px;padding:0;box-shadow:0 12px 44px #0005;max-he
 .tim-nhom th button{border:0;background:none;padding:0;font-weight:600}.tim-nhom td button{padding:2px 8px;font-size:13px}ol.nho{margin:6px 0;padding-left:20px}
 @media(max-width:760px){.dong-bo{position:static;max-width:none;margin-bottom:6px;flex-wrap:wrap}#app{padding:6px}#dau .tab button{padding:8px 11px 9px}.trang{padding:10px}.tab button{padding:8px 10px;font-size:14px}.luoi{grid-template-columns:1fr;gap:3px}.luoi>label{padding-top:8px}.san,.hai-cot{grid-template-columns:1fr}.luoi-nv{grid-template-columns:1fr}.ds-page{grid-template-columns:1fr}.cach{display:none}.ket-qua{height:320px}}
 .dang-nhom .ba-cot{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px 14px}.dang-nhom .mau-dang .hang{margin:10px 0 3px}.dang-nhom .hang>input{flex:1 1 220px}.dang-nhom .canh-bao:empty{display:none}@media(max-width:640px){.dang-nhom .ba-cot{grid-template-columns:1fr}}
+.bang td>a,.nhu-link{color:inherit;font-weight:600;text-decoration:none;cursor:pointer}.bang td>a:hover,.nhu-link:hover{text-decoration:underline}.nhu-link,.nhu-link:hover{border:0;background:none;padding:0}
 </style>
 </head>
 <body>
@@ -183,8 +184,8 @@ dialog{border:0;border-radius:10px;padding:0;box-shadow:0 12px 44px #0005;max-he
 </script>
 <script>'use strict';
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.3.5';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
-const MA_DUNG = '2f5ae45c';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
+const PHIEN_BAN = '2.3.6';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
+const MA_DUNG = '53e4add6';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
 const LA_DEMO = true;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
 const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom
@@ -228,7 +229,7 @@ async function chepTuBanDangDung() {
     const s = d.transaction('kv', 'readonly').objectStore('kv'), doc = y => new Promise((ok, hong) => { y.onsuccess = () => ok(y.result); y.onerror = () => hong(y.error); });
     const [khoa, gt] = await Promise.all([doc(s.getAllKeys()), doc(s.getAll())]);
     for (const [i, k] of khoa.entries()) if (/^(config|hoi_nhom|goc)$|^(tm|nhac):/.test(k)) {
-      if (k === 'hoi_nhom' && !gt[i]?.the_nhom) {   // bản chính chưa có Tìm nhóm FB, thẻ nhóm: giữ nguyên phần đã nhập, đã chia ở demo
+      if (k === 'hoi_nhom' && gt[khoa.indexOf('nhan_demo')] !== PHIEN_BAN) {   // bản chính chưa kịp mời nhận phần đã nhập ở demo: giữ nguyên ở demo
         const cu = await kv.doc(k);
         if (cu?.tim_nhom?.length || cu?.the_nhom?.length) continue;
       }
@@ -1026,7 +1027,7 @@ function hopForm(tieu_de, truong, gt = {}, rong = 640) {
   }, 'chinh'], ['Hủy', null]], rong);
 }
 
-/** Bảng có chọn dòng. cot: [[tên, rộng px]]; ve([{id, o:[...], mau}]). */
+/** Bảng có chọn dòng. cot: [[tên, rộng px]]; ve([{id, o:[...], mau}]). Ô { chu, link } mở trang khác khi bấm; { chu, bam } gọi hàm. */
 class Bang {
   /** khi_tick: có thì thêm cột ô tick chọn nhiều dòng (this.tick = các mã đã tick), gọi lại mỗi lần đổi. */
   constructor(cot, { bam_dup, chon, khi_tick } = {}) {
@@ -1043,10 +1044,11 @@ class Bang {
   ve(dong) {
     this.than.replaceChildren(...dong.map(d => el('tr', { class: d.mau || '', 'data-id': d.id, tabindex: '0',
       onclick: () => this.dat(d.id), ondblclick: () => { this.dat(d.id); this.bam_dup?.(d.id); },
-      onkeydown: e => { if (e.key === 'Enter') { this.dat(d.id); this.bam_dup?.(d.id); } if (e.key === ' ') { e.preventDefault(); this.dat(d.id); } } },
-      this.khi_tick && el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Tick ${d.o[0]}`, checked: this.tick.has(d.id), onclick: e => e.stopPropagation(), ondblclick: e => e.stopPropagation(),
+      onkeydown: e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter') { this.dat(d.id); this.bam_dup?.(d.id); } if (e.key === ' ') { e.preventDefault(); this.dat(d.id); } } },
+      this.khi_tick && el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Tick ${d.o[0]?.chu ?? d.o[0]}`, checked: this.tick.has(d.id), onclick: e => e.stopPropagation(), ondblclick: e => e.stopPropagation(),
         onchange: e => { this.datTick(d.id, e.target.checked); this.xongTick(); } })),
-      d.o.map(v => el('td', { title: String(v ?? '') }, String(v ?? ''))))));
+      d.o.map(v => el('td', { title: String(v?.chu ?? v ?? '') }, v?.chu == null ? String(v ?? '') : v.link ? el('a', { href: v.link, target: '_blank', rel: 'noopener noreferrer', ondblclick: e => e.stopPropagation() }, v.chu)
+        : el('button', { type: 'button', class: 'nhu-link', onclick: v.bam, ondblclick: e => e.stopPropagation() }, v.chu))))));
     if (this.khi_tick) { const con = new Set(dong.map(d => d.id)); for (const id of this.tick) if (!con.has(id)) this.tick.delete(id); this.xongTick(); }
     this.dat(dong.some(d => d.id === this.id) ? this.id : null);
   }
@@ -1656,34 +1658,47 @@ function chiaThe(d, cap) {
   return xong.size;
 }
 
-/* ---------- bản chính mở lần đầu ở 2.3.5: nhận phần anh Nam đã làm thử ở demo trên cùng trình duyệt ---------- */
-/** Gộp thẻ nhóm, nhóm, danh sách tìm của demo (b) vào bản chính (a). Nhóm đã có ở bản chính: chỉ nhận thẻ, số liệu ghi ở bản chính giữ nguyên. */
+/* ---------- mỗi phiên bản mới, bản chính mở lần đầu: mời nhận phần anh Nam đã nhập ở demo trên cùng trình duyệt ---------- */
+/** Thêm vào bản chính (a) những gì demo (b) có mà bản chính chưa có. Thẻ, nội dung, số liệu đã có ở bản chính giữ nguyên. */
 function gopTuDemo(a, b) {
-  const doi = { [DA_XOA]: DA_XOA }, kq = { the: 0, nhom: 0, tim: 0 };
-  for (const t of b.the_nhom) { const so = a.the_nhom.length; doi[t.id] = themThe(a, t.ten).id; kq.the += a.the_nhom.length - so; }
+  const doi = { [DA_XOA]: DA_XOA }, kq = { the: [], noi_dung: [], nhom: 0, chia: 0, dang: 0, tim: 0 }, sang = {};
+  for (const t of b.the_nhom) {
+    let cu = tim(a.the_nhom, t.id);
+    if (!cu) { const so = a.the_nhom.length; cu = themThe(a, t.ten); if (a.the_nhom.length > so) kq.the.push(cu.ten); }
+    doi[t.id] = cu.id;
+    if (t.dang?.mau?.some(m => m.trim()) && !cu.dang?.mau?.some(m => m.trim())) { cu.dang = { ...sao(t.dang), da_chep: '' }; kq.noi_dung.push(cu.ten); }
+  }
   for (const n of b.nhom) {
     const cu = tim(a.nhom, n.id) || nhomCungFb(a, n), ma = doi[n.the] || '';
-    if (!cu) { a.nhom.push({ ...sao(n), the: ma }); kq.nhom++; } else if (ma && cu.the !== ma) { ganThe(cu, ma); kq.nhom++; }
+    sang[n.id] = cu?.id || n.id;
+    if (!cu) { a.nhom.push({ ...sao(n), the: ma }); kq.nhom++; } else if (ma && !cu.the) { ganThe(cu, ma); kq.chia++; }
   }
+  for (const v of b.nhat_ky) if (v.loai === 'dang_bai' && /^Mẫu \d/.test(v.ghi_chu) && sang[v.nhom_id] && !tim(a.nhat_ky, v.id)) { a.nhat_ky.push({ ...sao(v), nhom_id: sang[v.nhom_id] }); kq.dang++; }
   const co = new Set(a.tim_nhom.map(khoaNhomFb));
   for (const r of b.tim_nhom) if (!co.has(khoaNhomFb(r)) && !nhomCungFb(a, r)) { a.tim_nhom.push(sao(r)); kq.tim++; }
   a.tu_khoa_nhom = [...new Set([...a.tu_khoa_nhom, ...b.tu_khoa_nhom])].slice(0, 8);
   return kq;
 }
-/** Chỉ làm một lần mỗi trình duyệt. Trả về câu báo, hoặc '' nếu không có gì để nhận. */
+/** Hỏi một lần mỗi phiên bản, mỗi trình duyệt. Trả về true nếu đã chép. */
 async function nhanTuDemo() {
-  if (LA_DEMO || await kv.doc('nhan_demo')) return '';
+  if (LA_DEMO || await kv.doc('nhan_demo') === PHIEN_BAN) return false;
   const d = await moKhoKia('nam-hong-dang-bai-demo');
   let b = null;
   if (d) try { b = await new Promise((ok, hong) => { const r = d.transaction('kv', 'readonly').objectStore('kv').get('hoi_nhom'); r.onsuccess = () => ok(r.result); r.onerror = () => hong(r.error); }); } finally { d.close(); }
-  let kq = null;
-  if (b?.the_nhom?.length || b?.tim_nhom?.length) {
-    await kv.ghi('truoc_nhan_demo', sao(DEM.hoi_nhom));   // phòng khi cần lấy lại
-    kq = gopTuDemo(DEM.hoi_nhom, chuanHoaHoiNhom(b));
-    await luuHoiNhom();
+  let nhan = false;
+  if (b) {
+    const demo = chuanHoaHoiNhom(b), kq = gopTuDemo(sao(DEM.hoi_nhom), demo), ke = ds => ds.map(t => `“${t}”`).join(', ');
+    const dong = [kq.the.length && `thẻ nhóm mới: ${ke(kq.the)}`, kq.noi_dung.length && `nội dung đăng nhóm của thẻ: ${ke(kq.noi_dung)}`, kq.nhom && `${kq.nhom} nhóm chưa có ở đây`, kq.chia && `chia thẻ cho ${kq.chia} nhóm chưa có thẻ`,
+      kq.dang && `${kq.dang} lượt đăng nhóm`, kq.tim && `${kq.tim} nhóm chờ chọn thẻ ở Tìm nhóm FB`].filter(Boolean);
+    nhan = dong.length > 0 && await hoiCo('Nhận phần đã nhập ở demo', `Trên bản demo anh có nhập thêm:\n${dong.map(x => `• ${x}`).join('\n')}\n\nChép sang phần mềm? Chỉ thêm phần còn thiếu, những gì đang có ở đây giữ nguyên.`, 'Chép sang', 'Không cần');
+    if (nhan) {
+      await kv.ghi('truoc_nhan_demo', sao(DEM.hoi_nhom));   // phòng khi cần lấy lại
+      gopTuDemo(DEM.hoi_nhom, demo);
+      await luuHoiNhom();
+    }
   }
-  await kv.ghi('nhan_demo', homNay());
-  return kq && (kq.the || kq.nhom || kq.tim) ? `Đã chép từ bản demo sang: ${kq.the} thẻ nhóm, ${kq.nhom} nhóm trong thẻ Nhóm, ${kq.tim} nhóm chờ chọn thẻ ở Tìm nhóm FB.` : '';
+  await kv.ghi('nhan_demo', PHIEN_BAN);
+  return nhan;
 }
 
 /* ---------- xuất file ---------- */
@@ -2088,7 +2103,7 @@ class TheHoiNhom {
       hangNut(nut('← Các thẻ nhóm', () => this.moThe(null)), this.ten_the),
       el('p', { class: 'nho' }, 'Lịch làm quen 7 ngày: ngày 1–3 chỉ bình luận giúp · ngày 4–5 đăng 1 bài giá trị (cuối bài: ai cần mẫu inbox) · ngày 6 trả lời, nhắn người hỏi · ngày 7 chấm điểm, giữ 3–5 nhóm ra khách nhiều nhất.'),
       this.nut_ct = hangNut(), this.nut_lam = hangNut('Đã làm:', nut('✓ Bình luận', () => this.ghiViecNhom('binh_luan')), nut('✓ Đăng bài', () => this.ghiViecNhom('dang_bai')), nut('Ghi tương tác bài', () => this.ghiTuongTac()), cach(),
-        nut('Đã vào nhóm', () => this.daVaoNhom()), nut('Giữ', () => this.datTrangThai('giu'))),
+        nut('Đã vào nhóm', () => this.daVaoNhom()), nut('Giữ', () => this.datTrangThai('giu')), day(), nut('Tìm trong nhóm…', () => this.timTrongNhom())),
       this.bang_nhom.e, this.chi_tiet);
     return el('div', {}, this.trang_ds, this.trang_ct);
   }
@@ -2116,7 +2131,7 @@ class TheHoiNhom {
     return kq;
   }
   async themNhom() { const kq = await this.formNhom(null); if (kq) { this.bang_nhom.id = themNhom(this.d, kq).id; await this.luu(); } }
-  async suaNhom() { const n = await this.layNhom(), kq = n && await this.formNhom(n); if (kq) { const { the, ...con } = kq; layTruong(n, con); ganThe(n, the); await this.luu(); } }
+  async suaNhom(nhom) { const n = nhom || await this.layNhom(), kq = n && await this.formNhom(n); if (kq) { const { the, ...con } = kq; layTruong(n, con); ganThe(n, the); await this.luu(); } }
   /** Các nhóm đã tick; chưa tick thì nhóm đang bấm chọn. */
   async layCacNhom() {
     const ds = this.d.nhom.filter(n => this.bang_nhom.tick.has(n.id));
@@ -2201,18 +2216,19 @@ class TheHoiNhom {
     this.ten_the.textContent = `${tenThe(this.d, this.loc_the) || this.loc_the || 'Tất cả nhóm'} (${this.cacNhom(this.loc_the).length} nhóm)`;
     this.nut_lam.hidden = da_xoa;
     this.nut_ct.replaceChildren(...(da_xoa ? [] : [nut('+ Thêm nhóm', () => this.themNhom(), 'chinh')]), nut('Sửa nhóm', () => this.suaNhom()), da_xoa ? nut('Xóa hẳn', () => this.xoaHan()) : nut('Xóa nhóm', () => this.xoaNhom()), cach(),
-      nut('⇄ Chuyển thẻ nhóm…', () => this.doiThe(), 'chinh'), this.dem_tick, cach(), nut('Mở nhóm', () => this.moNhom()), nut('Tìm trong nhóm…', () => this.timTrongNhom()), day(), ...(da_xoa ? [] : [el('label', {}, this.hien_chua_vao, 'Hiện nhóm chưa vào')]));
+      nut('⇄ Chuyển thẻ nhóm…', () => this.doiThe(), 'chinh'), this.dem_tick, day(), ...(da_xoa ? [] : [el('label', {}, this.hien_chua_vao, 'Hiện nhóm chưa vào')]));
   }
   async daVaoNhom() { const n = await this.layNhom(); if (n) { n.trang_thai = 'lam_quen'; n.ngay_vao = homNay(); await this.luu(); } }
   async datTrangThai(tt) { const n = await this.layNhom(); if (n) { n.trang_thai = tt; await this.luu(); } }
-  async moNhom() {
-    const n = await this.layNhom();
-    if (n) /^https?:/.test(n.link || '') ? await mo(n.link) : await baoTin('Chưa có link', 'Nhóm này chưa có link. Bấm Sửa để dán link nhóm.');
+  /** Tên nhóm trong bảng: bấm là mở Facebook; chưa có link thì mời dán link. */
+  oTen(n) {
+    return /^https?:/.test(n.link || '') ? { chu: n.ten, link: n.link }
+      : { chu: n.ten, bam: async () => { if (await hoiCo('Chưa có link', `“${n.ten}” chưa có link nên chưa mở được. Dán link nhóm vào bây giờ?`, 'Sửa nhóm', 'Để sau')) await this.suaNhom(n); } };
   }
   async timTrongNhom() {
     const n = await this.layNhom();
     if (!n) return;
-    if (!maNhomTuLink(n.link)) return baoTin('Chưa có link', 'Cần link nhóm dạng facebook.com/groups/… (bấm Sửa).');
+    if (!maNhomTuLink(n.link)) return baoTin('Chưa có link', 'Cần link nhóm dạng facebook.com/groups/… (bấm Sửa nhóm).');
     const t = await hoiChu('Tìm trong nhóm', 'Từ khóa cần tìm:', this.d.tu_khoa[0] || 'quà tặng');
     if (t) await mo(linkTim(t, n.link));
   }
@@ -2254,12 +2270,12 @@ class TheHoiNhom {
       let viec = viecHomNayNhom(this.d, n);
       if (dx[n.id]) viec += `  → đề xuất ${dx[n.id] === 'giu' ? 'GIỮ' : 'XÓA'}`;
       const mau = n.trang_thai === 'bo' ? 'mo' : n.trang_thai === 'chua_vao' ? 'cho' : viec.includes('✓') ? 'xanh' : viec ? 'do' : '';
-      return { id: n.id, mau, o: [n.ten, tenThe(this.d, n.the), n.thanh_vien ? hienSo(n.thanh_vien) : '', tenCua(CHO_DANG_BAN, n.cho_dang_ban), tenCua(TRANG_THAI_NHOM, n.trang_thai), s.khach, s.chot, s.diem, viec] };
+      return { id: n.id, mau, o: [this.oTen(n), tenThe(this.d, n.the), n.thanh_vien ? hienSo(n.thanh_vien) : '', tenCua(CHO_DANG_BAN, n.cho_dang_ban), tenCua(TRANG_THAI_NHOM, n.trang_thai), s.khach, s.chot, s.diem, viec] };
     }));
   }
   veChiTietNhom() {
     const n = tim(this.d.nhom, this.bang_nhom.id);
-    if (!n) { this.chi_tiet.textContent = 'Chọn một nhóm để xem luật nhóm và việc đã làm gần đây.'; return; }
+    if (!n) { this.chi_tiet.textContent = 'Bấm tên nhóm để mở Facebook. Muốn sửa, xóa, chuyển thẻ thì tick ô đầu dòng. Bấm vào chỗ khác trên dòng để xem luật nhóm và việc đã làm gần đây.'; return; }
     const gan = viecCuaNhom(this.d, n.id).slice(-5).reverse().map(v => `${hienNgay(v.ngay).slice(0, 5)} ${tenCua(LOAI_VIEC, v.loai).toLowerCase()}` + (v.loai === 'dang_bai' && v.so ? ` (${v.so} tương tác)` : '')).join('; ') || 'chưa có';
     this.chi_tiet.textContent = (n.trang_thai === 'bo' ? `${n.ten} · đã xóa` + (n.ngay_xoa ? ` ngày ${hienNgay(n.ngay_xoa)}` : '') : n.trang_thai === 'chua_vao' ? `${n.ten} · chưa vào nhóm` : `${n.ten} · ngày thứ ${ngayThu(n)} · vào ${hienNgay(n.ngay_vao)}`)
       + [n.quyen, n.bai_ngay].filter(Boolean).map(x => ` · ${x}`).join('') + (n.tu_khoa_tim ? ` · tìm theo “${n.tu_khoa_tim}”` : '') + (n.admin ? ` · admin: ${n.admin}` : '')
@@ -3879,7 +3895,6 @@ const UD = {
     if (LA_DEMO && await kv.doc('ban_demo') !== MA_DUNG) { await chepTuBanDangDung(); await kv.ghi('ban_demo', MA_DUNG); }
     DEM.config = await kv.doc('config') || JSON.parse(document.getElementById('config-mau').textContent);
     DEM.hoi_nhom = chuanHoaHoiNhom(await kv.doc('hoi_nhom'));
-    const tu_demo = await nhanTuDemo().catch(e => { console.error(e); return ''; });
     inRa = s => this.ghi(s);
     this.thanh_moi = el('div', { class: 'ban-moi', hidden: true });
     const chinh = this.theChinh();
@@ -3894,7 +3909,7 @@ const UD = {
     document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử trước khi đưa lên phần mềm. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);
     this.hoi_nhom.tab.dau();
     this.tab.dau();
-    if (tu_demo) baoTin('Hội nhóm', tu_demo);
+    nhanTuDemo().then(co => { if (co) { this.hoi_nhom.lamMoi(); baoTin('Hội nhóm', 'Đã chép phần nhập ở demo sang phần mềm.'); } }).catch(e => console.error(e));
     this.ghi('Chào anh! Lần đầu dùng trên máy này, làm lần lượt:\n  0. Đang dùng bản cài máy: thẻ Cài đặt → "Nhập cài đặt từ máy khác (config.json)…" là có đủ, bỏ qua bước 2, 3.\n  1. Thẻ Cài đặt: chọn Thư mục gốc trên máy này; điền SĐT, địa chỉ → Lưu.\n  2. Thẻ Fanpage: điền ID + khóa bí mật ứng dụng, dán mã EAA… → Kết nối.\n  3. Thẻ Nhân viên: thêm nhân viên, tick fanpage giao cho từng người.\n  4. Tick nhân viên, chọn thời gian đăng, bấm "Chạy thử" để xem trước, "Đăng thật" để đăng.\nKết quả có link từng bài, bấm vào link để mở.');
     if (!CO_THU_MUC) this.ghi('CHÚ Ý: trình duyệt này không mở được thư mục ảnh nên không đăng bài được. Mở link bằng Chrome hoặc Edge trên máy tính.');
     kenh?.addEventListener('message', async e => {           // tab khác vừa lưu: lấy bản mới, tránh ghi đè nhau

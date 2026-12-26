@@ -355,7 +355,6 @@ const UD = {
     if (LA_DEMO && await kv.doc('ban_demo') !== MA_DUNG) { await chepTuBanDangDung(); await kv.ghi('ban_demo', MA_DUNG); }
     DEM.config = await kv.doc('config') || JSON.parse(document.getElementById('config-mau').textContent);
     DEM.hoi_nhom = chuanHoaHoiNhom(await kv.doc('hoi_nhom'));
-    const tu_demo = await nhanTuDemo().catch(e => { console.error(e); return ''; });
     inRa = s => this.ghi(s);
     this.thanh_moi = el('div', { class: 'ban-moi', hidden: true });
     const chinh = this.theChinh();
@@ -370,7 +369,7 @@ const UD = {
     document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử trước khi đưa lên phần mềm. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);
     this.hoi_nhom.tab.dau();
     this.tab.dau();
-    if (tu_demo) baoTin('Hội nhóm', tu_demo);
+    nhanTuDemo().then(co => { if (co) { this.hoi_nhom.lamMoi(); baoTin('Hội nhóm', 'Đã chép phần nhập ở demo sang phần mềm.'); } }).catch(e => console.error(e));
     this.ghi('Chào anh! Lần đầu dùng trên máy này, làm lần lượt:\n  0. Đang dùng bản cài máy: thẻ Cài đặt → "Nhập cài đặt từ máy khác (config.json)…" là có đủ, bỏ qua bước 2, 3.\n  1. Thẻ Cài đặt: chọn Thư mục gốc trên máy này; điền SĐT, địa chỉ → Lưu.\n  2. Thẻ Fanpage: điền ID + khóa bí mật ứng dụng, dán mã EAA… → Kết nối.\n  3. Thẻ Nhân viên: thêm nhân viên, tick fanpage giao cho từng người.\n  4. Tick nhân viên, chọn thời gian đăng, bấm "Chạy thử" để xem trước, "Đăng thật" để đăng.\nKết quả có link từng bài, bấm vào link để mở.');
     if (!CO_THU_MUC) this.ghi('CHÚ Ý: trình duyệt này không mở được thư mục ảnh nên không đăng bài được. Mở link bằng Chrome hoặc Edge trên máy tính.');
     kenh?.addEventListener('message', async e => {           // tab khác vừa lưu: lấy bản mới, tránh ghi đè nhau

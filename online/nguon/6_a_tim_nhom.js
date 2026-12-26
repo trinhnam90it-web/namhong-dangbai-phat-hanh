@@ -142,34 +142,47 @@ function chiaThe(d, cap) {
   return xong.size;
 }
 
-/* ---------- bản chính mở lần đầu ở 2.3.5: nhận phần anh Nam đã làm thử ở demo trên cùng trình duyệt ---------- */
-/** Gộp thẻ nhóm, nhóm, danh sách tìm của demo (b) vào bản chính (a). Nhóm đã có ở bản chính: chỉ nhận thẻ, số liệu ghi ở bản chính giữ nguyên. */
+/* ---------- mỗi phiên bản mới, bản chính mở lần đầu: mời nhận phần anh Nam đã nhập ở demo trên cùng trình duyệt ---------- */
+/** Thêm vào bản chính (a) những gì demo (b) có mà bản chính chưa có. Thẻ, nội dung, số liệu đã có ở bản chính giữ nguyên. */
 function gopTuDemo(a, b) {
-  const doi = { [DA_XOA]: DA_XOA }, kq = { the: 0, nhom: 0, tim: 0 };
-  for (const t of b.the_nhom) { const so = a.the_nhom.length; doi[t.id] = themThe(a, t.ten).id; kq.the += a.the_nhom.length - so; }
+  const doi = { [DA_XOA]: DA_XOA }, kq = { the: [], noi_dung: [], nhom: 0, chia: 0, dang: 0, tim: 0 }, sang = {};
+  for (const t of b.the_nhom) {
+    let cu = tim(a.the_nhom, t.id);
+    if (!cu) { const so = a.the_nhom.length; cu = themThe(a, t.ten); if (a.the_nhom.length > so) kq.the.push(cu.ten); }
+    doi[t.id] = cu.id;
+    if (t.dang?.mau?.some(m => m.trim()) && !cu.dang?.mau?.some(m => m.trim())) { cu.dang = { ...sao(t.dang), da_chep: '' }; kq.noi_dung.push(cu.ten); }
+  }
   for (const n of b.nhom) {
     const cu = tim(a.nhom, n.id) || nhomCungFb(a, n), ma = doi[n.the] || '';
-    if (!cu) { a.nhom.push({ ...sao(n), the: ma }); kq.nhom++; } else if (ma && cu.the !== ma) { ganThe(cu, ma); kq.nhom++; }
+    sang[n.id] = cu?.id || n.id;
+    if (!cu) { a.nhom.push({ ...sao(n), the: ma }); kq.nhom++; } else if (ma && !cu.the) { ganThe(cu, ma); kq.chia++; }
   }
+  for (const v of b.nhat_ky) if (v.loai === 'dang_bai' && /^Mẫu \d/.test(v.ghi_chu) && sang[v.nhom_id] && !tim(a.nhat_ky, v.id)) { a.nhat_ky.push({ ...sao(v), nhom_id: sang[v.nhom_id] }); kq.dang++; }
   const co = new Set(a.tim_nhom.map(khoaNhomFb));
   for (const r of b.tim_nhom) if (!co.has(khoaNhomFb(r)) && !nhomCungFb(a, r)) { a.tim_nhom.push(sao(r)); kq.tim++; }
   a.tu_khoa_nhom = [...new Set([...a.tu_khoa_nhom, ...b.tu_khoa_nhom])].slice(0, 8);
   return kq;
 }
-/** Chỉ làm một lần mỗi trình duyệt. Trả về câu báo, hoặc '' nếu không có gì để nhận. */
+/** Hỏi một lần mỗi phiên bản, mỗi trình duyệt. Trả về true nếu đã chép. */
 async function nhanTuDemo() {
-  if (LA_DEMO || await kv.doc('nhan_demo')) return '';
+  if (LA_DEMO || await kv.doc('nhan_demo') === PHIEN_BAN) return false;
   const d = await moKhoKia('nam-hong-dang-bai-demo');
   let b = null;
   if (d) try { b = await new Promise((ok, hong) => { const r = d.transaction('kv', 'readonly').objectStore('kv').get('hoi_nhom'); r.onsuccess = () => ok(r.result); r.onerror = () => hong(r.error); }); } finally { d.close(); }
-  let kq = null;
-  if (b?.the_nhom?.length || b?.tim_nhom?.length) {
-    await kv.ghi('truoc_nhan_demo', sao(DEM.hoi_nhom));   // phòng khi cần lấy lại
-    kq = gopTuDemo(DEM.hoi_nhom, chuanHoaHoiNhom(b));
-    await luuHoiNhom();
+  let nhan = false;
+  if (b) {
+    const demo = chuanHoaHoiNhom(b), kq = gopTuDemo(sao(DEM.hoi_nhom), demo), ke = ds => ds.map(t => `“${t}”`).join(', ');
+    const dong = [kq.the.length && `thẻ nhóm mới: ${ke(kq.the)}`, kq.noi_dung.length && `nội dung đăng nhóm của thẻ: ${ke(kq.noi_dung)}`, kq.nhom && `${kq.nhom} nhóm chưa có ở đây`, kq.chia && `chia thẻ cho ${kq.chia} nhóm chưa có thẻ`,
+      kq.dang && `${kq.dang} lượt đăng nhóm`, kq.tim && `${kq.tim} nhóm chờ chọn thẻ ở Tìm nhóm FB`].filter(Boolean);
+    nhan = dong.length > 0 && await hoiCo('Nhận phần đã nhập ở demo', `Trên bản demo anh có nhập thêm:\n${dong.map(x => `• ${x}`).join('\n')}\n\nChép sang phần mềm? Chỉ thêm phần còn thiếu, những gì đang có ở đây giữ nguyên.`, 'Chép sang', 'Không cần');
+    if (nhan) {
+      await kv.ghi('truoc_nhan_demo', sao(DEM.hoi_nhom));   // phòng khi cần lấy lại
+      gopTuDemo(DEM.hoi_nhom, demo);
+      await luuHoiNhom();
+    }
   }
-  await kv.ghi('nhan_demo', homNay());
-  return kq && (kq.the || kq.nhom || kq.tim) ? `Đã chép từ bản demo sang: ${kq.the} thẻ nhóm, ${kq.nhom} nhóm trong thẻ Nhóm, ${kq.tim} nhóm chờ chọn thẻ ở Tìm nhóm FB.` : '';
+  await kv.ghi('nhan_demo', PHIEN_BAN);
+  return nhan;
 }
 
 /* ---------- xuất file ---------- */

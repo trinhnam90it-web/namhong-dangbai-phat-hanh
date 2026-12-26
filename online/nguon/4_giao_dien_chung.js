@@ -89,7 +89,7 @@ function hopForm(tieu_de, truong, gt = {}, rong = 640) {
   }, 'chinh'], ['Hủy', null]], rong);
 }
 
-/** Bảng có chọn dòng. cot: [[tên, rộng px]]; ve([{id, o:[...], mau}]). */
+/** Bảng có chọn dòng. cot: [[tên, rộng px]]; ve([{id, o:[...], mau}]). Ô { chu, link } mở trang khác khi bấm; { chu, bam } gọi hàm. */
 class Bang {
   /** khi_tick: có thì thêm cột ô tick chọn nhiều dòng (this.tick = các mã đã tick), gọi lại mỗi lần đổi. */
   constructor(cot, { bam_dup, chon, khi_tick } = {}) {
@@ -106,10 +106,11 @@ class Bang {
   ve(dong) {
     this.than.replaceChildren(...dong.map(d => el('tr', { class: d.mau || '', 'data-id': d.id, tabindex: '0',
       onclick: () => this.dat(d.id), ondblclick: () => { this.dat(d.id); this.bam_dup?.(d.id); },
-      onkeydown: e => { if (e.key === 'Enter') { this.dat(d.id); this.bam_dup?.(d.id); } if (e.key === ' ') { e.preventDefault(); this.dat(d.id); } } },
-      this.khi_tick && el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Tick ${d.o[0]}`, checked: this.tick.has(d.id), onclick: e => e.stopPropagation(), ondblclick: e => e.stopPropagation(),
+      onkeydown: e => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter') { this.dat(d.id); this.bam_dup?.(d.id); } if (e.key === ' ') { e.preventDefault(); this.dat(d.id); } } },
+      this.khi_tick && el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Tick ${d.o[0]?.chu ?? d.o[0]}`, checked: this.tick.has(d.id), onclick: e => e.stopPropagation(), ondblclick: e => e.stopPropagation(),
         onchange: e => { this.datTick(d.id, e.target.checked); this.xongTick(); } })),
-      d.o.map(v => el('td', { title: String(v ?? '') }, String(v ?? ''))))));
+      d.o.map(v => el('td', { title: String(v?.chu ?? v ?? '') }, v?.chu == null ? String(v ?? '') : v.link ? el('a', { href: v.link, target: '_blank', rel: 'noopener noreferrer', ondblclick: e => e.stopPropagation() }, v.chu)
+        : el('button', { type: 'button', class: 'nhu-link', onclick: v.bam, ondblclick: e => e.stopPropagation() }, v.chu))))));
     if (this.khi_tick) { const con = new Set(dong.map(d => d.id)); for (const id of this.tick) if (!con.has(id)) this.tick.delete(id); this.xongTick(); }
     this.dat(dong.some(d => d.id === this.id) ? this.id : null);
   }

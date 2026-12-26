@@ -47,7 +47,7 @@ class TheHoiNhom {
       hangNut(nut('← Các thẻ nhóm', () => this.moThe(null)), this.ten_the),
       el('p', { class: 'nho' }, 'Lịch làm quen 7 ngày: ngày 1–3 chỉ bình luận giúp · ngày 4–5 đăng 1 bài giá trị (cuối bài: ai cần mẫu inbox) · ngày 6 trả lời, nhắn người hỏi · ngày 7 chấm điểm, giữ 3–5 nhóm ra khách nhiều nhất.'),
       this.nut_ct = hangNut(), this.nut_lam = hangNut('Đã làm:', nut('✓ Bình luận', () => this.ghiViecNhom('binh_luan')), nut('✓ Đăng bài', () => this.ghiViecNhom('dang_bai')), nut('Ghi tương tác bài', () => this.ghiTuongTac()), cach(),
-        nut('Đã vào nhóm', () => this.daVaoNhom()), nut('Giữ', () => this.datTrangThai('giu'))),
+        nut('Đã vào nhóm', () => this.daVaoNhom()), nut('Giữ', () => this.datTrangThai('giu')), day(), nut('Tìm trong nhóm…', () => this.timTrongNhom())),
       this.bang_nhom.e, this.chi_tiet);
     return el('div', {}, this.trang_ds, this.trang_ct);
   }
@@ -75,7 +75,7 @@ class TheHoiNhom {
     return kq;
   }
   async themNhom() { const kq = await this.formNhom(null); if (kq) { this.bang_nhom.id = themNhom(this.d, kq).id; await this.luu(); } }
-  async suaNhom() { const n = await this.layNhom(), kq = n && await this.formNhom(n); if (kq) { const { the, ...con } = kq; layTruong(n, con); ganThe(n, the); await this.luu(); } }
+  async suaNhom(nhom) { const n = nhom || await this.layNhom(), kq = n && await this.formNhom(n); if (kq) { const { the, ...con } = kq; layTruong(n, con); ganThe(n, the); await this.luu(); } }
   /** Các nhóm đã tick; chưa tick thì nhóm đang bấm chọn. */
   async layCacNhom() {
     const ds = this.d.nhom.filter(n => this.bang_nhom.tick.has(n.id));
@@ -160,18 +160,19 @@ class TheHoiNhom {
     this.ten_the.textContent = `${tenThe(this.d, this.loc_the) || this.loc_the || 'Tất cả nhóm'} (${this.cacNhom(this.loc_the).length} nhóm)`;
     this.nut_lam.hidden = da_xoa;
     this.nut_ct.replaceChildren(...(da_xoa ? [] : [nut('+ Thêm nhóm', () => this.themNhom(), 'chinh')]), nut('Sửa nhóm', () => this.suaNhom()), da_xoa ? nut('Xóa hẳn', () => this.xoaHan()) : nut('Xóa nhóm', () => this.xoaNhom()), cach(),
-      nut('⇄ Chuyển thẻ nhóm…', () => this.doiThe(), 'chinh'), this.dem_tick, cach(), nut('Mở nhóm', () => this.moNhom()), nut('Tìm trong nhóm…', () => this.timTrongNhom()), day(), ...(da_xoa ? [] : [el('label', {}, this.hien_chua_vao, 'Hiện nhóm chưa vào')]));
+      nut('⇄ Chuyển thẻ nhóm…', () => this.doiThe(), 'chinh'), this.dem_tick, day(), ...(da_xoa ? [] : [el('label', {}, this.hien_chua_vao, 'Hiện nhóm chưa vào')]));
   }
   async daVaoNhom() { const n = await this.layNhom(); if (n) { n.trang_thai = 'lam_quen'; n.ngay_vao = homNay(); await this.luu(); } }
   async datTrangThai(tt) { const n = await this.layNhom(); if (n) { n.trang_thai = tt; await this.luu(); } }
-  async moNhom() {
-    const n = await this.layNhom();
-    if (n) /^https?:/.test(n.link || '') ? await mo(n.link) : await baoTin('Chưa có link', 'Nhóm này chưa có link. Bấm Sửa để dán link nhóm.');
+  /** Tên nhóm trong bảng: bấm là mở Facebook; chưa có link thì mời dán link. */
+  oTen(n) {
+    return /^https?:/.test(n.link || '') ? { chu: n.ten, link: n.link }
+      : { chu: n.ten, bam: async () => { if (await hoiCo('Chưa có link', `“${n.ten}” chưa có link nên chưa mở được. Dán link nhóm vào bây giờ?`, 'Sửa nhóm', 'Để sau')) await this.suaNhom(n); } };
   }
   async timTrongNhom() {
     const n = await this.layNhom();
     if (!n) return;
-    if (!maNhomTuLink(n.link)) return baoTin('Chưa có link', 'Cần link nhóm dạng facebook.com/groups/… (bấm Sửa).');
+    if (!maNhomTuLink(n.link)) return baoTin('Chưa có link', 'Cần link nhóm dạng facebook.com/groups/… (bấm Sửa nhóm).');
     const t = await hoiChu('Tìm trong nhóm', 'Từ khóa cần tìm:', this.d.tu_khoa[0] || 'quà tặng');
     if (t) await mo(linkTim(t, n.link));
   }
@@ -213,12 +214,12 @@ class TheHoiNhom {
       let viec = viecHomNayNhom(this.d, n);
       if (dx[n.id]) viec += `  → đề xuất ${dx[n.id] === 'giu' ? 'GIỮ' : 'XÓA'}`;
       const mau = n.trang_thai === 'bo' ? 'mo' : n.trang_thai === 'chua_vao' ? 'cho' : viec.includes('✓') ? 'xanh' : viec ? 'do' : '';
-      return { id: n.id, mau, o: [n.ten, tenThe(this.d, n.the), n.thanh_vien ? hienSo(n.thanh_vien) : '', tenCua(CHO_DANG_BAN, n.cho_dang_ban), tenCua(TRANG_THAI_NHOM, n.trang_thai), s.khach, s.chot, s.diem, viec] };
+      return { id: n.id, mau, o: [this.oTen(n), tenThe(this.d, n.the), n.thanh_vien ? hienSo(n.thanh_vien) : '', tenCua(CHO_DANG_BAN, n.cho_dang_ban), tenCua(TRANG_THAI_NHOM, n.trang_thai), s.khach, s.chot, s.diem, viec] };
     }));
   }
   veChiTietNhom() {
     const n = tim(this.d.nhom, this.bang_nhom.id);
-    if (!n) { this.chi_tiet.textContent = 'Chọn một nhóm để xem luật nhóm và việc đã làm gần đây.'; return; }
+    if (!n) { this.chi_tiet.textContent = 'Bấm tên nhóm để mở Facebook. Muốn sửa, xóa, chuyển thẻ thì tick ô đầu dòng. Bấm vào chỗ khác trên dòng để xem luật nhóm và việc đã làm gần đây.'; return; }
     const gan = viecCuaNhom(this.d, n.id).slice(-5).reverse().map(v => `${hienNgay(v.ngay).slice(0, 5)} ${tenCua(LOAI_VIEC, v.loai).toLowerCase()}` + (v.loai === 'dang_bai' && v.so ? ` (${v.so} tương tác)` : '')).join('; ') || 'chưa có';
     this.chi_tiet.textContent = (n.trang_thai === 'bo' ? `${n.ten} · đã xóa` + (n.ngay_xoa ? ` ngày ${hienNgay(n.ngay_xoa)}` : '') : n.trang_thai === 'chua_vao' ? `${n.ten} · chưa vào nhóm` : `${n.ten} · ngày thứ ${ngayThu(n)} · vào ${hienNgay(n.ngay_vao)}`)
       + [n.quyen, n.bai_ngay].filter(Boolean).map(x => ` · ${x}`).join('') + (n.tu_khoa_tim ? ` · tìm theo “${n.tu_khoa_tim}”` : '') + (n.admin ? ` · admin: ${n.admin}` : '')

@@ -68,6 +68,8 @@ async function moGoi(ma) {
     n: g.n.filter(x => /^[\w.-]+$/.test(x[0])).map(x => ({ s: x[0], ten: chu(x[1]) || x[0], tv: +x[2] || 0, luat: chu(x[3]), ngay: /^\d{4}-\d\d-\d\d$/.test(x[4]) ? x[4] : '', lan: +x[5] || 0, hoi: +x[6] || 0 })) };
 }
 async function batDau() {
+  // lượt đã đăng khi còn dùng link demo ở trình duyệt này: bản chính nhận một lần
+  if (KHO === 'nhdn:' && doc('luot', null) === null) { const cu = localStorage.getItem('nhdn-demo:luot'); if (cu) localStorage.setItem(KHO + 'luot', cu); }
   const h = location.hash.slice(1);
   goi = null; dang = ''; mau_chon = null; bao = '';
   if (h.startsWith('the=')) mo_the = h.slice(4);
