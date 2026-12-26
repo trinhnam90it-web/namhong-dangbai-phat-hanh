@@ -41,7 +41,13 @@ async function chepTuBanDangDung() {
   try {
     const s = d.transaction('kv', 'readonly').objectStore('kv'), doc = y => new Promise((ok, hong) => { y.onsuccess = () => ok(y.result); y.onerror = () => hong(y.error); });
     const [khoa, gt] = await Promise.all([doc(s.getAllKeys()), doc(s.getAll())]);
-    for (const [i, k] of khoa.entries()) if (/^(config|hoi_nhom|goc)$|^(tm|nhac):/.test(k)) await kv.ghi(k, gt[i]);
+    for (const [i, k] of khoa.entries()) if (/^(config|hoi_nhom|goc)$|^(tm|nhac):/.test(k)) {
+      if (k === 'hoi_nhom' && !gt[i]?.tim_nhom) {   // bản chính chưa có thẻ Tìm nhóm FB: giữ danh sách đã nhập ở demo
+        const { tim_nhom = [], tu_khoa_nhom = [] } = await kv.doc(k) || {};
+        Object.assign(gt[i], { tim_nhom, tu_khoa_nhom });
+      }
+      await kv.ghi(k, gt[i]);
+    }
   } finally { d.close(); }
 }
 const sao = o => JSON.parse(JSON.stringify(o));

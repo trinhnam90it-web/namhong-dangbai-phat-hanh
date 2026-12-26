@@ -5,13 +5,14 @@ class TheHoiNhom {
   constructor() {
     this.kq_ai = null; this.da_san = new Set(); this.sap = [];
     this.dong_hom_nay = el('div', { class: 'xuong-dong' });
-    this.tab = theTab([['1. Nhóm', this.theNhom()], ['2. Săn nhu cầu', this.theSan()], ['3. Khách', this.theKhach()],
-      ['4. Đối tác', this.theDoiTac()], ['5. Báo cáo', this.theBaoCao(), () => this.veBaoCao()]], 'phu');
+    this.tim_nhom = new TheTimNhom(this);
+    this.tab = theTab([['1. Nhóm', this.theNhom()], ['2. Tìm nhóm FB', this.tim_nhom.e], ['3. Săn nhu cầu', this.theSan()], ['4. Khách', this.theKhach()],
+      ['5. Đối tác', this.theDoiTac()], ['6. Báo cáo', this.theBaoCao(), () => this.veBaoCao()]], 'phu');
     this.e = el('section', {}, el('fieldset', { class: 'hom-nay' }, el('legend', {}, 'Việc hôm nay'), this.dong_hom_nay, hangNut(nut('Làm mới', () => this.lamMoi()), nut('⚙ Cài đặt', () => this.caiDat()))), this.tab.e);
   }
   get d() { return DEM.hoi_nhom; }
   async luu() { await luuHoiNhom(); this.lamMoi(); }
-  lamMoi() { this.veHomNay(); this.veNhom(); this.veKhach(); this.veDoiTac(); this.veSan(); }
+  lamMoi() { this.veHomNay(); this.veNhom(); this.tim_nhom.ve(); this.veKhach(); this.veDoiTac(); this.veSan(); }
   get nick() { return this.d.cai_dat.nick || []; }
   get gioiHan() { return this.d.cai_dat.gioi_han_nhan_tin ?? 5; }
   veHomNay() {
@@ -147,7 +148,7 @@ class TheHoiNhom {
       + (n.mo_ta ? `\nMô tả: ${n.mo_ta.slice(0, 220)}` : '') + (n.luat ? `\nLuật: ${n.luat}` : '') + (n.ghi_chu ? `\nGhi chú: ${n.ghi_chu}` : '') + `\nGần đây: ${gan}`;
   }
 
-  /* ================= 2. SĂN NHU CẦU */
+  /* ================= 3. SĂN NHU CẦU */
   theSan() {
     this.tu_khoa = el('select', { size: 12, 'aria-label': 'Từ khóa', ondblclick: () => this.timFb() });
     this.o_bai = el('textarea', { rows: '3', 'aria-label': 'Nội dung bài' }); this.o_nguoi = el('input'); this.o_link = el('input'); this.o_nhom = el('select'); this.o_ghi = el('input');
@@ -227,10 +228,10 @@ class TheHoiNhom {
     if (buoc === 'nhan_tin') { ghiLichSu(k, `Nhắn (${nick}): ${tn.slice(0, 300)}`); ghiViec(this.d, 'nhan_tin', { nick, khach_id: k.id }); }
     this.xoaO();
     await this.luu();
-    this.nhan_ai.textContent = `Đã lưu “${k.ten}” vào thẻ 3. Khách, hẹn nhắn lại ${hienNgay(k.ngay_nhan_lai)}.`;
+    this.nhan_ai.textContent = `Đã lưu “${k.ten}” vào thẻ 4. Khách, hẹn nhắn lại ${hienNgay(k.ngay_nhan_lai)}.`;
   }
 
-  /* ================= 3. KHÁCH */
+  /* ================= 4. KHÁCH */
   theKhach() {
     this.loc_khach = el('select', { 'aria-label': 'Xem', onchange: () => this.veKhach() }, ['Đang theo', 'Cần nhắn lại hôm nay', 'Tất cả', ...cacTen(BUOC_KHACH)].map(t => el('option', { value: t }, t)));
     this.tim_khach = el('input', { type: 'search', 'aria-label': 'Tìm khách', oninput: () => this.veKhach() });
@@ -330,7 +331,7 @@ class TheHoiNhom {
       : 'Chọn một khách để xem lịch sử liên hệ. Dòng đỏ = đến hạn nhắn lại.';
   }
 
-  /* ================= 4. ĐỐI TÁC */
+  /* ================= 5. ĐỐI TÁC */
   theDoiTac() {
     this.nhan_dt = el('p', { class: 'nho' });
     this.bang_dt = new Bang([['Tên', 160], ['Loại', 90], ['Bước', 110], ['C.khấu', 65], ['H.hồng', 65], ['Đơn', 45], ['Giá trị đơn', 115], ['HH chưa trả', 105], ['Nhắn lại', 75], ['Ghi chú', 150]], { bam_dup: () => this.suaDt(), chon: () => this.veDon() });
@@ -395,7 +396,7 @@ class TheHoiNhom {
     this.bang_don.ve([...(p?.don || [])].sort((a, b) => a.ngay < b.ngay ? 1 : -1).map(o => ({ id: o.id, mau: o.da_tra ? '' : 'do', o: [hienNgay(o.ngay), o.khach, o.so_luong || '', hienTien(o.gia_tri), hienTien(o.hoa_hong), o.da_tra ? 'Rồi' : 'Chưa', o.ghi_chu] })));
   }
 
-  /* ================= 5. BÁO CÁO */
+  /* ================= 6. BÁO CÁO */
   theBaoCao() {
     this.khoang = el('select', { 'aria-label': 'Khoảng', onchange: () => this.veBaoCao() }, CAC_KHOANG.map(k => el('option', { value: k }, k)));
     this.o_bc = el('pre', { class: 'bao-cao' });

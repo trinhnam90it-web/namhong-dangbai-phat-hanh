@@ -47,12 +47,12 @@ const hienTien = n => n ? hienSo(n) + ' đ' : '';
 
 /* ---------- lưu / đọc ---------- */
 const duLieuTrong = () => ({ phien_ban: 1, cai_dat: { nick: ['Nick cá nhân', 'Fanpage'], gioi_han_nhan_tin: 5, so_nhom_giu: 5, ngay_danh_gia: 7, cong_cu_logo: '', ngay_nhan_lai: 2 },
-  tu_khoa: [...TU_KHOA_MAC_DINH], nhom: [], khach: [], doi_tac: [], nhat_ky: [] });
+  tu_khoa: [...TU_KHOA_MAC_DINH], nhom: [], khach: [], doi_tac: [], nhat_ky: [], tim_nhom: [], tu_khoa_nhom: [] });
 function chuanHoaHoiNhom(cu) {
   const d = duLieuTrong();
   if (!cu) return d;
   const kq = { ...d, ...cu, cai_dat: { ...d.cai_dat, ...(cu.cai_dat || {}) } };
-  for (const k of ['nhom', 'khach', 'doi_tac', 'nhat_ky', 'tu_khoa']) if (!Array.isArray(kq[k])) kq[k] = d[k];
+  for (const k of ['nhom', 'khach', 'doi_tac', 'nhat_ky', 'tu_khoa', 'tim_nhom', 'tu_khoa_nhom']) if (!Array.isArray(kq[k])) kq[k] = d[k];
   return kq;
 }
 /** Ghi + mỗi ngày giữ 1 bản sao lưu, giữ 30 bản gần nhất. */
@@ -142,13 +142,16 @@ function docCsv(chu, phan_cach) {
   if (o || dong.length) { dong.push(o); ra.push(dong); }
   return ra;
 }
-async function docFileNhom(file) {
+async function docBangTuFile(file) {
   if (/\.xls[xm]?$/i.test(file.name)) throw new Error('File Excel: mở bằng Excel → Lưu thành → CSV UTF-8, rồi nhập file .csv');
   const b = new Uint8Array(await file.arrayBuffer()), utf16 = b[0] === 0xFF && b[1] === 0xFE;
   let chu;
   try { chu = new TextDecoder(utf16 ? 'utf-16le' : 'utf-8', { fatal: true }).decode(b); } catch (e) { chu = new TextDecoder('windows-1258').decode(b); }
   const mau = chu.slice(0, 4000), so = c => mau.split(c).length;
-  let dong = docCsv(chu, so('\t') > so(',') && so('\t') > so(';') ? '\t' : so(';') > so(',') ? ';' : ',').filter(r => r.some(c => c.trim()));
+  return docCsv(chu.replace(/^\ufeff/, ''), so('\t') > so(',') && so('\t') > so(';') ? '\t' : so(';') > so(',') ? ';' : ',').filter(r => r.some(c => c.trim()));
+}
+async function docFileNhom(file) {
+  let dong = await docBangTuFile(file);
   if (!dong.length) return [];
   const td = dong[0].map(c => boDau(c).trim());
   let vt = {};
