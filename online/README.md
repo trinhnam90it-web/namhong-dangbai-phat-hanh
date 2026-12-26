@@ -18,7 +18,8 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
-- **2.4.1 (26/12/2026)** – trang của via: nút Đăng bài via, Đăng video via (chép nội dung, mở trang cá nhân hoặc chỗ đăng Reels) (lên thẳng theo ý anh Nam). Phần dọn mục thừa trong `nguon/` mới có ở demo, chưa nằm trong bản này.
+- **2.4.2 (26/12/2026)** – bỏ phần thừa (anh Nam duyệt): gói đăng nhóm cũ và ô Hội nhóm Facebook ở Cài đặt, nút ghi tay Đăng bài / Ghi tương tác, tải và nhập config.json / hoi_nhom.json, nút Làm mới / Xem / Sao chép bảng / Làm mẫu nón, lịch làm quen 7 ngày và Chấm điểm, Fanpage Bước 3 và Thư mục ảnh chung. Dữ liệu cũ giữ nguyên. Việc hôm nay của nhóm theo vòng đăng của via; phải có nhân viên mới đăng fanpage.
+- **2.4.1 (26/12/2026)** – trang của via: nút Đăng bài via, Đăng video via (chép nội dung, mở trang cá nhân hoặc chỗ đăng Reels) (lên thẳng theo ý anh Nam).
 - **2.4.0 (26/12/2026)** – Thư mục phần mềm chọn riêng ở Cài đặt (NamHong_DangNhom, NamHong_CaiDat), tách khỏi Thư mục gốc của ảnh; chưa chọn thì như cũ. Trang của via: báo rõ kết quả đã gửi, phần mềm đã nhận hay hai bên khác thư mục, tự tải bản mới; nội dung bài có Lưu, Sửa (lên thẳng theo ý anh Nam).
 - **2.3.9 (26/12/2026)** – Đăng nhóm: via đã nối thư mục thì kết quả đăng tự về phần mềm (`ketqua_<mã>.json`), ẩn ô dán và nút Chép kết quả; sửa được số người hỏi trong Lịch sử đăng (lên thẳng theo ý anh Nam).
 - **2.3.8 (26/12/2026)** – Đăng nhóm: danh sách nhóm của via khóa lại, bấm “Sửa nhóm” mới tick được, bấm “Lưu” mới cập nhật sang trang của via (lên thẳng theo ý anh Nam).
