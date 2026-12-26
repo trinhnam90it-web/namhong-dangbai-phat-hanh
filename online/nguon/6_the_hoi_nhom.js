@@ -12,7 +12,7 @@ class TheHoiNhom {
     this.e = el('section', {}, el('fieldset', { class: 'hom-nay' }, el('legend', {}, 'Việc hôm nay'), this.dong_hom_nay, hangNut(nut('Làm mới', () => this.lamMoi()), nut('⚙ Cài đặt', () => this.caiDat()))), this.tab.e);
   }
   get d() { return DEM.hoi_nhom; }
-  async luu() { await luuHoiNhom(); this.lamMoi(); this.dang_nhom.gui(false); }
+  async luu() { await luuHoiNhom(); this.lamMoi(); }
   lamMoi() { this.veHomNay(); this.veNhom(); this.tim_nhom.ve(); this.dang_nhom.ve(); this.veKhach(); this.veDoiTac(); this.veSan(); }
   get nick() { return this.d.cai_dat.nick || []; }
   get gioiHan() { return this.d.cai_dat.gioi_han_nhan_tin ?? 5; }
@@ -44,7 +44,7 @@ class TheHoiNhom {
         day(), nut('Chấm điểm giữ / xóa', () => this.chamDiem())),
       el('p', { class: 'nho' }, 'Bấm vào một thẻ nhóm để xem chi tiết các nhóm bên trong. Lấy thêm nhóm ở thẻ 2. Tìm nhóm FB.'), this.ds_the);
     this.trang_ct = el('div', { hidden: true },
-      hangNut(nut('← Các thẻ nhóm', () => this.moThe(null)), this.ten_the), (this.tab_the = theTab([['Danh sách nhóm', this.danh_sach = el('div')], ['Đăng nhóm', this.dang_nhom.e, () => { if (this.loc_the) this.dang_nhom.mo(); }]], 'trong')).e);
+      hangNut(nut('← Các thẻ nhóm', () => this.moThe(null)), this.ten_the), (this.tab_the = theTab([['Danh sách nhóm', this.danh_sach = el('div')], ['Đăng nhóm', this.dang_nhom.e, () => { if (this.loc_the) this.dang_nhom.ve(); }]], 'trong')).e);
     this.danh_sach.append(
       el('p', { class: 'nho' }, 'Lịch làm quen 7 ngày: ngày 1–3 chỉ bình luận giúp · ngày 4–5 đăng 1 bài giá trị (cuối bài: ai cần mẫu inbox) · ngày 6 trả lời, nhắn người hỏi · ngày 7 chấm điểm, giữ 3–5 nhóm ra khách nhiều nhất.'),
       this.nut_ct = hangNut(), this.nut_lam = hangNut('Đã làm:', nut('✓ Bình luận', () => this.ghiViecNhom('binh_luan')), nut('✓ Đăng bài', () => this.ghiViecNhom('dang_bai')), nut('Ghi tương tác bài', () => this.ghiTuongTac()), cach(),

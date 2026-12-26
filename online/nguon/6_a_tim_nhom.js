@@ -150,7 +150,7 @@ function gopTuDemo(a, b) {
     let cu = tim(a.the_nhom, t.id);
     if (!cu) { const so = a.the_nhom.length; cu = themThe(a, t.ten); if (a.the_nhom.length > so) kq.the.push(cu.ten); }
     doi[t.id] = cu.id;
-    for (const v of cacVia(t)) if (!tim(cacVia(cu), v.id)) { cu.dang = { via: [...cacVia(cu), { ...sao(v), co_link: false }] }; kq.noi_dung.push(`${cu.ten} · ${v.ten}`); }
+    for (const v of cacVia(t)) if (!tim(cacVia(cu), v.id)) { cu.dang = { via: [...cacVia(cu), sao(v)] }; kq.noi_dung.push(`${cu.ten} · ${v.ten}`); }
   }
   for (const n of b.nhom) {
     const cu = tim(a.nhom, n.id) || nhomCungFb(a, n), ma = doi[n.the] || '';
