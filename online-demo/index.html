@@ -186,8 +186,8 @@ dialog{border:0;border-radius:10px;padding:0;box-shadow:0 12px 44px #0005;max-he
 </script>
 <script>'use strict';
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.3.8';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
-const MA_DUNG = 'd7a36910';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
+const PHIEN_BAN = '2.3.9';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
+const MA_DUNG = '3afa99d5';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
 const LA_DEMO = true;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
 const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom
@@ -1939,8 +1939,9 @@ class TheTimNhom {
 /* Hội nhóm › (một thẻ nhóm) › Đăng nhóm: nhiều via cùng lo một thẻ nhóm. Mỗi via có cài đặt, nhóm quản lý riêng (the_nhom[].dang.via, nhom[].via); một nhóm chỉ một via.
    Nội dung bài anh dán ngay ở trang dang-nhom.html, phần mềm không soạn (mau: chỉ còn để chuyển nội dung đã soạn ở bản cũ sang trang).
    Link chép ra: dang-nhom.html#via=<mã>&d=<danh sách nhóm>. Trang nhớ danh sách rồi tự rút còn #via=<mã>, dùng mãi được.
-   Trang nối thư mục <Thư mục gốc>/NamHong_DangNhom một lần (không bắt buộc) thì mỗi lần thêm, bớt nhóm phần mềm ghi noidung_<mã>.json vào đó, trang tự đọc. Chưa nối thì chép link dán lại.
-   Kết quả đăng anh Nam tự chép về, xem từng nhóm, sửa số người hỏi rồi mới lưu (anh muốn tự đánh giá nhóm, không tự động).
+   Trang nối thư mục <Thư mục gốc>/NamHong_DangNhom một lần (không bắt buộc) thì mỗi lần thêm, bớt nhóm phần mềm ghi noidung_<mã>.json vào đó, trang tự đọc;
+   trang ghi lượt đăng vào ketqua_<mã>.json, phần mềm tự lấy về nhật ký. Mỗi file chỉ một bên ghi nên không đè nhau.
+   Chưa nối thì chép link dán lại, chép kết quả dán về, xem từng nhóm rồi lưu. Số người hỏi luôn do người dùng tự ghi.
    Link và kết quả chỉ có tên nhóm, link nhóm, luật nhóm, lượt đăng; KHÔNG chứa mã Facebook, khách hàng. Người dùng tự dán, tự đăng. */
 const TM_DANG = LA_DEMO ? 'NamHong_DangNhom_demo' : 'NamHong_DangNhom';
 const viaMoi = (ten, f = {}) => ({ id: maMoi(), ten, chu_ky: 7, moi_ngay: 10, mau: [], ...f });
@@ -2001,6 +2002,7 @@ function docKetQua(chu) {
 class TheDangNhom {
   constructor(hoi_nhom) {
     this.hn = hoi_nhom; this.via = ''; this.chon = null;
+    this.da_noi = new Set(); this.da_doc = {};   // via đã nối thư mục; file kết quả đã lấy về
     const luu = () => this.luu();
     /* màn hình các via */
     this.ds_via = el('div', { class: 'luoi-the' }); this.chua_giao = nho();
@@ -2009,8 +2011,8 @@ class TheDangNhom {
     this.o_kq = el('textarea', { rows: '2', 'aria-label': 'Dán kết quả', placeholder: 'Bấm vào đây rồi Ctrl+V', oninput: () => this.nhanDan() }); this.bao_kq = el('p', { class: 'nho', role: 'status' });
     this.trang_ds = el('div', {},
       hangNut(nut('+ Thêm via', () => this.themVia(), 'chinh'), this.chua_giao), el('p', { class: 'nho' }, 'Mỗi via có nhóm quản lý và link riêng. Bấm vào một via để cài đặt.'), this.ds_via,
-      el('fieldset', {}, el('legend', {}, 'Nhận kết quả của via'), el('p', { class: 'nho' }, 'Ở trang của via bấm “Chép kết quả” rồi dán vào đây. Phần mềm hiện từng nhóm để anh xem, sửa số người hỏi rồi mới lưu.'), this.o_kq, this.bao_kq),
-      el('fieldset', {}, el('legend', {}, 'Lịch sử đăng'), hangNut('Xem:', this.loc_ls, this.dem_ls), this.bang_ls.e));
+      this.khung_kq = el('fieldset', {}, el('legend', {}, 'Nhận kết quả của via chưa nối thư mục'), el('p', { class: 'nho' }, 'Via đã nối thư mục thì kết quả tự về, không cần làm gì. Via chưa nối: ở trang của via bấm “Chép kết quả” rồi dán vào đây. Phần mềm hiện từng nhóm để anh xem, sửa số người hỏi rồi mới lưu.'), this.o_kq, this.bao_kq),
+      el('fieldset', {}, el('legend', {}, 'Lịch sử đăng'), hangNut('Xem:', this.loc_ls, this.dem_ls), el('p', { class: 'nho' }, 'Bấm vào số ở cột Người hỏi để sửa.'), this.bang_ls.e));
     /* màn hình một via */
     this.ten_via = el('h2');
     this.o_ten = el('input', { maxlength: '60', onchange: luu }); this.o_ck = el('input', { type: 'number', min: '1', max: '60', onchange: luu }); this.o_mn = el('input', { type: 'number', min: '1', max: '50', onchange: luu });
@@ -2026,9 +2028,11 @@ class TheDangNhom {
       el('fieldset', {}, el('legend', {}, '3 · Link của via'), hangNut(nut('Chép link', () => this.chepLink(), 'chinh')), this.bao,
         el('p', { class: 'nho' }, 'Dán link vào Chrome đã đăng nhập via là dùng được ngay, rồi lưu dấu trang để lần sau mở lại. Nội dung bài anh dán thẳng ở trang đó.'),
         this.noi_tm = el('p', { class: 'nho' })));
-    this.bao_tm = nho('Trang của các via chưa nhận được thay đổi mới vì Chrome cần hỏi lại quyền mở Thư mục gốc.');
-    this.hang_tm = hangNut(this.bao_tm, nut('Cho phép thư mục', () => this.gui(true))); this.hang_tm.hidden = true;
+    this.bao_tm = nho('Phần mềm và trang của các via chưa trao đổi được vì Chrome cần hỏi lại quyền mở Thư mục gốc.');
+    this.hang_tm = hangNut(this.bao_tm, nut('Cho phép thư mục', () => this.dongBo(true))); this.hang_tm.hidden = true;
     this.e = el('div', { class: 'dang-nhom' }, this.hang_tm, this.trang_ds, this.trang_via);
+    const nghe = () => { if (!document.hidden) this.dongBo(false); };
+    document.addEventListener('visibilitychange', nghe); setInterval(nghe, 10000);
   }
   get d() { return this.hn.d; }
   get t() { return tim(this.d.the_nhom, this.hn.loc_the); }
@@ -2042,8 +2046,8 @@ class TheDangNhom {
     this.trang_ds.hidden = !!v; this.trang_via.hidden = !v;
     if (!v) { this.via = ''; this.chon = null; this.veDs(); return; }
     for (const [o, x] of [[this.o_ten, v.ten], [this.o_ck, v.chu_ky], [this.o_mn, v.moi_ngay]]) if (o !== document.activeElement) o.value = x;
-    kv.doc('goc').then(g => { this.noi_tm.textContent = g ? `Thêm, bớt nhóm rồi bấm Lưu thì trang của via tự đổi theo, không cần link mới. Chỉ cần ở trang đó bấm “Nối thư mục” một lần, chọn “${g.name}”. Chưa nối thì chép link này dán lại.`
-      : 'Muốn trang của via tự đổi theo khi thêm, bớt nhóm thì chọn Thư mục gốc ở thẻ Cài đặt trước. Chưa có thì chép link này dán lại.'; });
+    kv.doc('goc').then(g => { this.noi_tm.textContent = g ? `Thêm, bớt nhóm rồi bấm Lưu thì trang của via tự đổi theo, kết quả đăng cũng tự về phần mềm. Chỉ cần ở trang đó bấm “Nối thư mục” một lần, chọn “${g.name}”. Chưa nối thì chép link này dán lại, kết quả tự chép về.`
+      : 'Muốn danh sách nhóm và kết quả tự qua lại thì chọn Thư mục gốc ở thẻ Cài đặt trước. Chưa có thì chép link này dán lại.'; });
     this.veNhom(); this.veDem();
   }
   /** Lượt đăng của một via (lượt ghi ở 2.3.6 chưa có mã via thì theo tên). */
@@ -2057,7 +2061,8 @@ class TheDangNhom {
     const ds = cacVia(this.t), chua = this.d.nhom.filter(n => n.the === this.t.id && !tim(ds, n.via)).length;
     this.chua_giao.textContent = ds.length && chua ? `Còn ${chua} nhóm chưa giao via nào.` : '';
     this.ds_via.replaceChildren(...ds.map(v => { const s = this.soLieu(v); return el('button', { type: 'button', class: 'o-the', onclick: () => this.moVia(v.id) }, el('b', {}, v.ten), el('span', { class: 'so' }, `${s.nhom} nhóm`),
-      nho(`Hôm nay đã đăng ${s.hom}/${v.moi_ngay} · ${s.toi} tới lượt · ${s.nghi} đang nghỉ`), nho(s.luot ? `Tổng ${s.luot} lượt, ${s.hoi} người hỏi · gần nhất ${hienNgay(s.cuoi)}` : 'Chưa đăng lượt nào')); }));
+      nho(`Hôm nay đã đăng ${s.hom}/${v.moi_ngay} · ${s.toi} tới lượt · ${s.nghi} đang nghỉ`), nho(s.luot ? `Tổng ${s.luot} lượt, ${s.hoi} người hỏi · gần nhất ${hienNgay(s.cuoi)}` : 'Chưa đăng lượt nào'), nho(this.da_noi.has(v.id) ? '✓ Đã nối, kết quả tự về' : 'Chưa nối thư mục')); }));
+    this.khung_kq.hidden = ds.length > 0 && ds.every(v => this.da_noi.has(v.id) || !nhomCuaVia(this.d, this.t, v).length);
     if (!ds.length) this.ds_via.append(el('p', {}, 'Chưa có via nào. Bấm “+ Thêm via” để bắt đầu.'));
     this.veLichSu();
   }
@@ -2067,7 +2072,13 @@ class TheDangNhom {
     this.loc_ls.replaceChildren(el('option', { value: '' }, 'Tất cả via'), ...cac.map(x => el('option', { value: x }, x))); this.loc_ls.value = cac.includes(cu) ? cu : '';
     const loc = het.filter(x => !this.loc_ls.value || ten(x) === this.loc_ls.value).sort((a, b) => a.ngay + a.luc < b.ngay + b.luc ? 1 : -1);
     this.dem_ls.textContent = `${loc.length} lượt · ${tong(loc, x => x.so)} người hỏi` + (loc.length > 500 ? ' · bảng hiện 500 lượt mới nhất' : '');
-    this.bang_ls.ve(loc.slice(0, 500).map(x => { const n = tim(this.d.nhom, x.nhom_id); return { id: x.id, o: [`${hienNgay(x.ngay)} ${x.luc}`, ten(x), n ? this.hn.oTen(n) : x.ten_nhom || '(nhóm đã xóa)', x.ghi_chu, x.so || ''] }; }));
+    this.bang_ls.ve(loc.slice(0, 500).map(x => { const n = tim(this.d.nhom, x.nhom_id); return { id: x.id, o: [`${hienNgay(x.ngay)} ${x.luc}`, ten(x), n ? this.hn.oTen(n) : x.ten_nhom || '(nhóm đã xóa)', x.ghi_chu, { chu: String(x.so || 0), bam: () => this.suaHoi(x) }] }; }));
+  }
+  async suaHoi(x) {
+    const y = await hoiChu('Số người hỏi', `${x.ten_nhom || tim(this.d.nhom, x.nhom_id)?.ten || 'Nhóm'}, đăng ngày ${hienNgay(x.ngay)}:`, String(x.so || 0));
+    if (y === null || !/^\s*\d+\s*$/.test(y)) return;
+    x.hoi_goc ??= x.so || 0; x.so = docSo(y);   // giữ số này tới khi anh sửa lại ở trang của via
+    await this.hn.luu();
   }
   /** Bình thường chỉ xem. Bấm Sửa mới tick được (this.chon là bản đang sửa), bấm Lưu mới ghi và cập nhật sang trang của via. */
   veNhom() {
@@ -2169,6 +2180,32 @@ class TheDangNhom {
     }
     this.hang_tm.hidden = true;
   }
+  /** Tự lấy lượt đăng các via đã ghi. Chỉ đọc file mới đổi; mỗi lượt có mã riêng nên không ghi trùng. */
+  layKetQua(hoi) { return this.dang_gui = (this.dang_gui || Promise.resolve()).then(() => this.lamLay(hoi)).catch(e => console.warn('chưa lấy được kết quả đăng nhóm', e)); }
+  async lamLay(hoi) {
+    const goc = await kv.doc('goc'), dl = this.d;
+    if (!goc || !dl.the_nhom.some(t => cacVia(t).length)) return;
+    if (goc.queryPermission && await goc.queryPermission({ mode: 'readwrite' }) !== 'granted' && !(hoi && await xinQuyen(goc))) { this.hang_tm.hidden = false; return; }
+    const tm = await goc.getDirectoryHandle(TM_DANG, { create: true }), noi = new Set(), luot = [], doc = {};
+    if (this.dl_cu !== dl) { this.dl_cu = dl; this.da_doc = {}; }   // vừa nạp dữ liệu khác: đọc lại hết
+    for await (const h of tm.values()) {
+      const m = h.kind === 'file' && /^ketqua_(\w+)( \(\d+\))?\.json$/.exec(h.name);
+      if (!m) continue;
+      noi.add(m[1]);
+      try {
+        const f = await h.getFile(), dau = f.size + ':' + f.lastModified;
+        if (this.da_doc[h.name] === dau) continue;
+        luot.push(...JSON.parse(await f.text()).luot); doc[h.name] = dau;
+      } catch (e) { console.info('đọc lại sau', h.name, e); }   // Drive chưa chép xong
+    }
+    this.hang_tm.hidden = true;
+    const doi_noi = noi.size !== this.da_noi.size || [...noi].some(x => !this.da_noi.has(x)); this.da_noi = noi;
+    if (dl !== this.d) return;
+    const { viec } = soLuot(dl, luot);
+    if (viec.length) { ghiLuot(dl, viec); await this.hn.luu(); } else if (doi_noi) this.ve();
+    Object.assign(this.da_doc, doc);
+  }
+  dongBo(hoi) { const y = this.layKetQua(hoi); return hoi ? y.then(() => this.gui(true)) : y; }
   async nhanDan() {
     const chu = this.o_kq.value;
     if (!chu.trim()) return;
@@ -2239,7 +2276,7 @@ class TheHoiNhom {
         day(), nut('Chấm điểm giữ / xóa', () => this.chamDiem())),
       el('p', { class: 'nho' }, 'Bấm vào một thẻ nhóm để xem chi tiết các nhóm bên trong. Lấy thêm nhóm ở thẻ 2. Tìm nhóm FB.'), this.ds_the);
     this.trang_ct = el('div', { hidden: true },
-      hangNut(nut('← Các thẻ nhóm', async () => { if (!this.dang_nhom.v || await this.dang_nhom.roiVia()) this.moThe(null); }), this.ten_the), (this.tab_the = theTab([['Danh sách nhóm', this.danh_sach = el('div')], ['Đăng nhóm', this.dang_nhom.e, () => { if (this.loc_the) this.dang_nhom.ve(); }]], 'trong')).e);
+      hangNut(nut('← Các thẻ nhóm', async () => { if (!this.dang_nhom.v || await this.dang_nhom.roiVia()) this.moThe(null); }), this.ten_the), (this.tab_the = theTab([['Danh sách nhóm', this.danh_sach = el('div')], ['Đăng nhóm', this.dang_nhom.e, () => { if (this.loc_the) { this.dang_nhom.ve(); this.dang_nhom.dongBo(false); } }]], 'trong')).e);
     this.danh_sach.append(
       el('p', { class: 'nho' }, 'Lịch làm quen 7 ngày: ngày 1–3 chỉ bình luận giúp · ngày 4–5 đăng 1 bài giá trị (cuối bài: ai cần mẫu inbox) · ngày 6 trả lời, nhắn người hỏi · ngày 7 chấm điểm, giữ 3–5 nhóm ra khách nhiều nhất.'),
       this.nut_ct = hangNut(), this.nut_lam = hangNut('Đã làm:', nut('✓ Bình luận', () => this.ghiViecNhom('binh_luan')), nut('✓ Đăng bài', () => this.ghiViecNhom('dang_bai')), nut('Ghi tương tác bài', () => this.ghiTuongTac()), cach(),
