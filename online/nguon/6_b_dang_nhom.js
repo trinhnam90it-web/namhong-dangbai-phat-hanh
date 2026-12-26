@@ -62,7 +62,7 @@ function docKetQua(chu) {
 
 class TheDangNhom {
   constructor(hoi_nhom) {
-    this.hn = hoi_nhom; this.via = '';
+    this.hn = hoi_nhom; this.via = ''; this.chon = null;
     const luu = () => this.luu();
     /* màn hình các via */
     this.ds_via = el('div', { class: 'luoi-the' }); this.chua_giao = nho();
@@ -80,11 +80,11 @@ class TheDangNhom {
     this.bao = el('p', { class: 'nho', role: 'status' });
     const o = (ten, e, goi_y) => el('label', { class: 'o' }, ten, e, goi_y && nho(goi_y));
     this.trang_via = el('div', { hidden: true },
-      hangNut(nut('← Các via', () => this.moVia('')), this.ten_via, day(), nut('Xóa via', () => this.xoaVia())),
+      hangNut(nut('← Các via', () => this.roiVia()), this.ten_via, day(), nut('Xóa via', () => this.xoaVia())),
       el('fieldset', {}, el('legend', {}, '1 · Cài đặt của via'),
         el('div', { class: 'ba-cot' }, o('Tên via', this.o_ten, 'Tên để anh nhớ, VD: Via 1 (Chrome 1)'), o('Đăng lại sau (ngày)', this.o_ck, 'Nhóm vừa đăng nghỉ chừng này ngày'), o('Mỗi ngày (nhóm)', this.o_mn, 'Đủ số thì trang nhắc nghỉ'))),
-      el('fieldset', {}, el('legend', {}, '2 · Nhóm via này quản lý'), hangNut(nut('Chọn hết nhóm chưa giao', () => this.giaoHet()), this.dem_nhom), this.ds_nhom,
-        el('p', { class: 'nho' }, 'Nhóm via khác đã nhận thì không hiện ở đây. Muốn chuyển nhóm sang via này thì bỏ tick ở via kia trước.')),
+      el('fieldset', {}, el('legend', {}, '2 · Nhóm via này quản lý'), hangNut(this.nut_sua = nut('Sửa nhóm', () => this.suaNhom(), 'chinh'), this.nut_luu = nut('Lưu', () => this.luuNhom(), 'chinh'), this.nut_huy = nut('Hủy', () => this.huyNhom()), this.nut_het = nut('Chọn hết nhóm chưa giao', () => this.giaoHet()), this.dem_nhom), this.bao_nhom = el('p', { class: 'nho', role: 'status' }), this.ds_nhom,
+        el('p', { class: 'nho' }, 'Bấm Sửa nhóm để thêm, bớt; bấm Lưu thì trang của via mới cập nhật. Nhóm via khác đã nhận thì không hiện ở đây. Muốn chuyển nhóm sang via này thì bỏ tick ở via kia và lưu trước.')),
       el('fieldset', {}, el('legend', {}, '3 · Link của via'), hangNut(nut('Chép link', () => this.chepLink(), 'chinh')), this.bao,
         el('p', { class: 'nho' }, 'Dán link vào Chrome đã đăng nhập via là dùng được ngay, rồi lưu dấu trang để lần sau mở lại. Nội dung bài anh dán thẳng ở trang đó.'),
         this.noi_tm = el('p', { class: 'nho' })));
@@ -95,16 +95,16 @@ class TheDangNhom {
   get d() { return this.hn.d; }
   get t() { return tim(this.d.the_nhom, this.hn.loc_the); }
   get v() { return this.t && tim(cacVia(this.t), this.via); }
-  moVia(id) { this.via = id; this.bao.textContent = this.bao_kq.textContent = ''; document.activeElement?.blur(); this.ve(); }
+  moVia(id) { this.via = id; this.chon = null; if (id && !nhomCuaVia(this.d, this.t, this.v).length) this.chon = new Set(); this.bao_nhom.textContent = this.bao.textContent = this.bao_kq.textContent = ''; document.activeElement?.blur(); this.ve(); }
 
   /* ---------- hiện */
   ve() {
-    if (!this.t) { this.via = ''; return; }
+    if (!this.t) { this.via = ''; this.chon = null; return; }
     const v = this.v;
     this.trang_ds.hidden = !!v; this.trang_via.hidden = !v;
-    if (!v) { this.via = ''; this.veDs(); return; }
+    if (!v) { this.via = ''; this.chon = null; this.veDs(); return; }
     for (const [o, x] of [[this.o_ten, v.ten], [this.o_ck, v.chu_ky], [this.o_mn, v.moi_ngay]]) if (o !== document.activeElement) o.value = x;
-    kv.doc('goc').then(g => { this.noi_tm.textContent = g ? `Thêm, bớt nhóm ở đây thì trang của via tự đổi theo, không cần link mới. Chỉ cần ở trang đó bấm “Nối thư mục” một lần, chọn “${g.name}”. Chưa nối thì chép link này dán lại.`
+    kv.doc('goc').then(g => { this.noi_tm.textContent = g ? `Thêm, bớt nhóm rồi bấm Lưu thì trang của via tự đổi theo, không cần link mới. Chỉ cần ở trang đó bấm “Nối thư mục” một lần, chọn “${g.name}”. Chưa nối thì chép link này dán lại.`
       : 'Muốn trang của via tự đổi theo khi thêm, bớt nhóm thì chọn Thư mục gốc ở thẻ Cài đặt trước. Chưa có thì chép link này dán lại.'; });
     this.veNhom(); this.veDem();
   }
@@ -131,18 +131,47 @@ class TheDangNhom {
     this.dem_ls.textContent = `${loc.length} lượt · ${tong(loc, x => x.so)} người hỏi` + (loc.length > 500 ? ' · bảng hiện 500 lượt mới nhất' : '');
     this.bang_ls.ve(loc.slice(0, 500).map(x => { const n = tim(this.d.nhom, x.nhom_id); return { id: x.id, o: [`${hienNgay(x.ngay)} ${x.luc}`, ten(x), n ? this.hn.oTen(n) : x.ten_nhom || '(nhóm đã xóa)', x.ghi_chu, x.so || ''] }; }));
   }
+  /** Bình thường chỉ xem. Bấm Sửa mới tick được (this.chon là bản đang sửa), bấm Lưu mới ghi và cập nhật sang trang của via. */
   veNhom() {
-    const ds = cacVia(this.t), trong = this.d.nhom.filter(n => n.the === this.t.id), hien = trong.filter(n => n.via === this.via || !tim(ds, n.via));
-    this.ds_nhom.replaceChildren(...hien.sort((a, b) => (b.via === this.via) - (a.via === this.via) || (b.thanh_vien || 0) - (a.thanh_vien || 0)).map(n => el('label', {},
-      el('input', { type: 'checkbox', checked: n.via === this.via, onchange: e => { n.via = e.target.checked ? this.via : ''; return this.luu(); } }),
+    const ds = cacVia(this.t), chon = this.chon, trong = this.d.nhom.filter(n => n.the === this.t.id), cua = n => n.via === this.via;
+    const hien = trong.filter(n => cua(n) || chon && !tim(ds, n.via)).sort((a, b) => cua(b) - cua(a) || (b.thanh_vien || 0) - (a.thanh_vien || 0));
+    this.nut_sua.hidden = !!chon; this.nut_luu.hidden = this.nut_huy.hidden = this.nut_het.hidden = !chon;
+    this.ds_nhom.replaceChildren(...hien.map(n => el('label', {},
+      el('input', { type: 'checkbox', checked: chon ? chon.has(n.id) : true, disabled: !chon, onchange: e => { e.target.checked ? this.chon.add(n.id) : this.chon.delete(n.id); this.veDem(); } }),
       el('span', {}, n.ten, ' ', nho([n.thanh_vien && hienSo(n.thanh_vien), !maNhomTuLink(n.link) && 'chưa có link', n.cho_dang_ban === 'khong' && 'cấm đăng bán'].filter(Boolean).join(' · '))))));
-    if (!hien.length) this.ds_nhom.append(nho(trong.length ? 'Nhóm trong thẻ đã giao hết cho các via khác.' : 'Thẻ này chưa có nhóm nào.'));
+    if (!hien.length) this.ds_nhom.append(nho(!trong.length ? 'Thẻ này chưa có nhóm nào.' : chon ? 'Nhóm trong thẻ đã giao hết cho các via khác.' : 'Via này chưa có nhóm. Bấm “Sửa nhóm” để chọn.'));
+  }
+  /** Số nhóm đang tick thêm, bỏ bớt mà chưa lưu. */
+  get chuaLuu() {
+    if (!this.chon) return { them: 0, bot: 0 };
+    const cu = new Set(nhomCuaVia(this.d, this.t, this.v).map(n => n.id));
+    return { them: [...this.chon].filter(x => !cu.has(x)).length, bot: [...cu].filter(x => !this.chon.has(x)).length };
+  }
+  suaNhom() { this.chon = new Set(nhomCuaVia(this.d, this.t, this.v).map(n => n.id)); this.bao_nhom.textContent = ''; this.veNhom(); this.veDem(); }
+  huyNhom() { this.chon = null; this.veNhom(); this.veDem(); }
+  async luuNhom() {
+    const ds = cacVia(this.t), { them, bot } = this.chuaLuu;
+    for (const n of this.d.nhom) if (n.the === this.t.id && (n.via === this.via || !tim(ds, n.via))) n.via = this.chon.has(n.id) ? this.via : '';
+    this.chon = null;
+    await this.luu(); this.veNhom();
+    this.bao_nhom.textContent = them || bot ? `Đã lưu: ${[them && `thêm ${them} nhóm`, bot && `bớt ${bot} nhóm`].filter(Boolean).join(', ')}.` : 'Không có gì thay đổi.';
+  }
+  /** Rời màn hình khi còn tick chưa lưu: hỏi. Trả về false nếu anh muốn ở lại. */
+  async roiVia() {
+    const { them, bot } = this.chuaLuu;
+    if (them || bot) {
+      const y = await hop('Chưa lưu nhóm đã chọn', [el('p', {}, `Anh đang sửa nhóm của ${this.v.ten} mà chưa bấm Lưu.`)], [['Lưu', 'luu', 'chinh'], ['Bỏ thay đổi', 'bo'], ['Ở lại', null]]);
+      if (!y) return false;
+      if (y === 'luu') await this.luuNhom();
+    }
+    this.moVia(''); return true;
   }
   veDem() {
     const s = this.soLieu(this.v);
     const ds = cacVia(this.t), khac = this.d.nhom.filter(n => n.the === this.t.id && n.via !== this.via && tim(ds, n.via)).length;
+    const { them, bot } = this.chuaLuu;
     this.ten_via.textContent = this.v.ten;
-    this.dem_nhom.textContent = `Đang quản lý ${s.nhom} nhóm` + (khac ? ` · ${khac} nhóm via khác đã nhận` : '') + (s.nhom > s.dang ? `, ${s.nhom - s.dang} nhóm không đưa vào link vì chưa có link hoặc cấm đăng bán` : '');
+    this.dem_nhom.textContent = `Đang quản lý ${s.nhom} nhóm` + (khac ? ` · ${khac} nhóm via khác đã nhận` : '') + (s.nhom > s.dang ? `, ${s.nhom - s.dang} nhóm không đưa vào link vì chưa có link hoặc cấm đăng bán` : '') + (them || bot ? ` · chưa lưu: ${[them && `thêm ${them}`, bot && `bớt ${bot}`].filter(Boolean).join(', ')}` : '');
   }
 
   /* ---------- sửa */
@@ -171,14 +200,16 @@ class TheDangNhom {
     t.dang.via = cacVia(t).filter(x => x !== v);
     await luuHoiNhom(); this.moVia('');
   }
-  async giaoHet() {
+  giaoHet() {
     const ds = cacVia(this.t);
-    for (const n of this.d.nhom) if (n.the === this.t.id && !tim(ds, n.via)) n.via = this.via;
-    await this.luu(); this.veNhom();
+    for (const n of this.d.nhom) if (n.the === this.t.id && !tim(ds, n.via)) this.chon.add(n.id);
+    this.veNhom(); this.veDem();
   }
 
   /* ---------- link, kết quả */
   async chepLink() {
+    const { them, bot } = this.chuaLuu;
+    if (them || bot) return baoTin('Chưa lưu nhóm', 'Anh đang sửa nhóm mà chưa lưu. Bấm Lưu ở mục 2 rồi chép link.');
     await this.luu();
     const g = goiVia(this.d, this.t, this.v), goc = await kv.doc('goc');
     if (!g.n.length) return baoTin('Chưa có nhóm', 'Via này chưa có nhóm nào đăng được. Tick nhóm ở mục 2 (nhóm cần có link và không cấm đăng bán).');
