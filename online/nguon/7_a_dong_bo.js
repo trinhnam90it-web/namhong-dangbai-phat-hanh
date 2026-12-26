@@ -1,4 +1,4 @@
-/* Dùng chung cài đặt Chèn logo, Làm video giữa các máy, qua một thư mục nằm trong "Thư mục gốc" (Google Drive).
+/* Dùng chung cài đặt Chèn logo, Làm video giữa các máy, qua một thư mục nằm trong Thư mục phần mềm (Google Drive, xem thuMucPhanMem).
    Mỗi máy chỉ ghi file của chính nó (<mã máy>.json) và đọc file của mọi máy, nên Drive chép chậm cũng không ghi đè nhau.
    Mỗi mục kèm số lần sửa của từng máy (vv). Bản nào đã biết hết các lần sửa của bản kia thì dùng bản đó;
    hai máy cùng sửa mà chưa thấy bản của nhau thì hỏi, không tự chọn theo giờ.
@@ -51,6 +51,7 @@ class DongBo {
     this.chu = nho(); this.nut = nut('Đồng bộ ngay', () => this.chay(true));
     this.e = el('div', { class: 'hang dong-bo' }, this.chu, this.nut);
     addEventListener('storage', e => { if (e.key?.startsWith(DAU_LS) && /^(wm|vd|e:)/.test(e.key.slice(DAU_LS.length))) this.hen(); });   // công cụ vừa lưu cài đặt
+    addEventListener('doi-tm-phan-mem', () => { if (this.da_chay) this.hen(); });
     document.addEventListener('visibilitychange', () => { if (this.da_chay) this.chay(false); });
   }
   hen() { clearTimeout(this.cho); this.cho = setTimeout(() => this.chay(false), 2500); }
@@ -66,8 +67,8 @@ class DongBo {
     if (this.lai) { this.lai = false; this.hen(); }
   }
   async lam(hoi) {
-    const goc = await kv.doc('goc');
-    if (!goc) return this.bao('Chọn Thư mục gốc ở thẻ Cài đặt để dùng chung cài đặt hai máy');
+    const goc = await thuMucPhanMem();
+    if (!goc) return this.bao('Chọn Thư mục phần mềm ở thẻ Cài đặt để dùng chung cài đặt hai máy');
     if (goc.queryPermission && await goc.queryPermission({ mode: 'readwrite' }) !== 'granted' && !(hoi && await xinQuyen(goc))) return this.bao('Bấm “Đồng bộ ngay” để cho phép mở thư mục');
     this.da_chay = true;
     for (let i = 0; i < 3; i++) if (!await this.motLuot(await goc.getDirectoryHandle(TM_CAI_DAT, { create: true }), hoi)) break;   // vừa nhận thêm khung thì chạy lại để nhận cài đặt của khung đó

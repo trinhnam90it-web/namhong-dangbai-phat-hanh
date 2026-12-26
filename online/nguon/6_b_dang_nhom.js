@@ -1,11 +1,35 @@
 /* Hội nhóm › (một thẻ nhóm) › Đăng nhóm: nhiều via cùng lo một thẻ nhóm. Mỗi via có cài đặt, nhóm quản lý riêng (the_nhom[].dang.via, nhom[].via); một nhóm chỉ một via.
    Nội dung bài anh dán ngay ở trang dang-nhom.html, phần mềm không soạn (mau: chỉ còn để chuyển nội dung đã soạn ở bản cũ sang trang).
    Link chép ra: dang-nhom.html#via=<mã>&d=<danh sách nhóm>. Trang nhớ danh sách rồi tự rút còn #via=<mã>, dùng mãi được.
-   Trang nối thư mục <Thư mục gốc>/NamHong_DangNhom một lần (không bắt buộc) thì mỗi lần thêm, bớt nhóm phần mềm ghi noidung_<mã>.json vào đó, trang tự đọc;
-   trang ghi lượt đăng vào ketqua_<mã>.json, phần mềm tự lấy về nhật ký. Mỗi file chỉ một bên ghi nên không đè nhau.
+   Thư mục trao đổi NamHong_DangNhom nằm trong Thư mục phần mềm (thuMucPhanMem, chọn ở Cài đặt). Trang nối thư mục đó một lần (không bắt buộc) thì mỗi lần thêm, bớt nhóm phần mềm ghi noidung_<mã>.json vào đó, trang tự đọc;
+   trang ghi lượt đăng vào ketqua_<mã>.json, phần mềm tự lấy về nhật ký rồi ghi da_nhan.json (đã nhận tới lượt nào) cho trang báo lại. Mỗi file chỉ một bên ghi nên không đè nhau.
    Chưa nối thì chép link dán lại, chép kết quả dán về, xem từng nhóm rồi lưu. Số người hỏi luôn do người dùng tự ghi.
    Link và kết quả chỉ có tên nhóm, link nhóm, luật nhóm, lượt đăng; KHÔNG chứa mã Facebook, khách hàng. Người dùng tự dán, tự đăng. */
 const TM_DANG = LA_DEMO ? 'NamHong_DangNhom_demo' : 'NamHong_DangNhom';
+/** Từ thư mục anh chọn làm Thư mục phần mềm: chọn đúng, hay chọn nhầm lên một cấp (DANG BAI thay cho HE_THONG) đều ra đúng chỗ các via đang gửi kết quả. */
+async function timTmPhanMem(h) {
+  const trong_no = x => x.getDirectoryHandle(TM_DANG).catch(() => null);
+  if (await trong_no(h)) return h;
+  const co = [];
+  for await (const x of h.values()) {
+    const tm = x.kind === 'directory' && await trong_no(x);
+    if (!tm) continue;
+    let luc = 0;
+    for await (const f of tm.values()) if (/^ketqua_\w+\.json$/.test(f.name)) luc = Math.max(luc, (await f.getFile()).lastModified);
+    if (luc) co.push({ x, luc });
+  }
+  return co.sort((a, b) => b.luc - a.luc)[0]?.x || h;
+}
+/** Chọn thư mục chỉ để file của phần mềm (NamHong_DangNhom, NamHong_CaiDat). Trả về thư mục, null nếu thôi. */
+async function chonTmPhanMem() {
+  let h = await chonThuMuc('nh-phan-mem');
+  if (!h) return null;
+  if ([TM_DANG, TM_CAI_DAT].includes(h.name)) { await baoTin('Chọn thư mục bên ngoài', `“${h.name}” là thư mục phần mềm tự tạo. Anh chọn thư mục đang chứa nó, ví dụ HE_THONG.`); return null; }
+  try { h = await timTmPhanMem(h); } catch (e) { await baoTin('Không mở được thư mục', e.message || String(e)); return null; }
+  await kv.ghi('tm_phan_mem', h);
+  dispatchEvent(new Event('doi-tm-phan-mem'));
+  return h;
+}
 const viaMoi = (ten, f = {}) => ({ id: maMoi(), ten, chu_ky: 7, moi_ngay: 10, mau: [], ...f });
 const cacVia = t => t.dang?.via || [];
 /** Bản 2.3.6: mỗi thẻ một bộ cài đặt. Đổi thành một via giữ mọi nhóm của thẻ; mã via = mã thẻ để trang đã mở ở trình duyệt via nhận ra. */
@@ -64,17 +88,18 @@ function docKetQua(chu) {
 class TheDangNhom {
   constructor(hoi_nhom) {
     this.hn = hoi_nhom; this.via = ''; this.chon = null;
-    this.da_noi = new Set(); this.da_doc = {};   // via đã nối thư mục; file kết quả đã lấy về
+    this.da_noi = new Map(); this.da_doc = {}; this.nhan = {};   // via đã nối thư mục; file kết quả đã lấy về
     const luu = () => this.luu();
     /* màn hình các via */
     this.ds_via = el('div', { class: 'luoi-the' }); this.chua_giao = nho();
-    this.loc_ls = el('select', { 'aria-label': 'Lịch sử của via', onchange: () => this.veLichSu() }); this.dem_ls = nho();
+    this.loc_ls = el('select', { 'aria-label': 'Lịch sử của via', onchange: () => this.veLichSu() }); this.dem_ls = nho(); this.bao_lay = nho();
     this.bang_ls = new Bang([['Ngày', 125], ['Via', 130], ['Nhóm', 300], ['Bài đăng', 230], ['Người hỏi', 90]]);
     this.o_kq = el('textarea', { rows: '2', 'aria-label': 'Dán kết quả', placeholder: 'Bấm vào đây rồi Ctrl+V', oninput: () => this.nhanDan() }); this.bao_kq = el('p', { class: 'nho', role: 'status' });
     this.trang_ds = el('div', {},
       hangNut(nut('+ Thêm via', () => this.themVia(), 'chinh'), this.chua_giao), el('p', { class: 'nho' }, 'Mỗi via có nhóm quản lý và link riêng. Bấm vào một via để cài đặt.'), this.ds_via,
+      hangNut(this.bao_noi = nho(), this.nut_tm = nut('Chọn thư mục phần mềm…', chonTmPhanMem)),
       this.khung_kq = el('fieldset', {}, el('legend', {}, 'Nhận kết quả của via chưa nối thư mục'), el('p', { class: 'nho' }, 'Via đã nối thư mục thì kết quả tự về, không cần làm gì. Via chưa nối: ở trang của via bấm “Chép kết quả” rồi dán vào đây. Phần mềm hiện từng nhóm để anh xem, sửa số người hỏi rồi mới lưu.'), this.o_kq, this.bao_kq),
-      el('fieldset', {}, el('legend', {}, 'Lịch sử đăng'), hangNut('Xem:', this.loc_ls, this.dem_ls), el('p', { class: 'nho' }, 'Bấm vào số ở cột Người hỏi để sửa.'), this.bang_ls.e));
+      el('fieldset', {}, el('legend', {}, 'Lịch sử đăng'), hangNut('Xem:', this.loc_ls, this.dem_ls), el('p', { class: 'nho' }, 'Bấm vào số ở cột Người hỏi để sửa. ', this.bao_lay), this.bang_ls.e));
     /* màn hình một via */
     this.ten_via = el('h2');
     this.o_ten = el('input', { maxlength: '60', onchange: luu }); this.o_ck = el('input', { type: 'number', min: '1', max: '60', onchange: luu }); this.o_mn = el('input', { type: 'number', min: '1', max: '50', onchange: luu });
@@ -90,9 +115,10 @@ class TheDangNhom {
       el('fieldset', {}, el('legend', {}, '3 · Link của via'), hangNut(nut('Chép link', () => this.chepLink(), 'chinh')), this.bao,
         el('p', { class: 'nho' }, 'Dán link vào Chrome đã đăng nhập via là dùng được ngay, rồi lưu dấu trang để lần sau mở lại. Nội dung bài anh dán thẳng ở trang đó.'),
         this.noi_tm = el('p', { class: 'nho' })));
-    this.bao_tm = nho('Phần mềm và trang của các via chưa trao đổi được vì Chrome cần hỏi lại quyền mở Thư mục gốc.');
+    this.bao_tm = nho('Phần mềm và trang của các via chưa trao đổi được vì Chrome cần hỏi lại quyền mở thư mục.');
     this.hang_tm = hangNut(this.bao_tm, nut('Cho phép thư mục', () => this.dongBo(true))); this.hang_tm.hidden = true;
     this.e = el('div', { class: 'dang-nhom' }, this.hang_tm, this.trang_ds, this.trang_via);
+    addEventListener('doi-tm-phan-mem', () => { this.da_doc = {}; this.nhan = {}; this.da_noi = new Map(); this.dongBo(true).then(() => this.ve()); });
     const nghe = () => { if (!document.hidden) this.dongBo(false); };
     document.addEventListener('visibilitychange', nghe); setInterval(nghe, 10000);
   }
@@ -108,8 +134,8 @@ class TheDangNhom {
     this.trang_ds.hidden = !!v; this.trang_via.hidden = !v;
     if (!v) { this.via = ''; this.chon = null; this.veDs(); return; }
     for (const [o, x] of [[this.o_ten, v.ten], [this.o_ck, v.chu_ky], [this.o_mn, v.moi_ngay]]) if (o !== document.activeElement) o.value = x;
-    kv.doc('goc').then(g => { this.noi_tm.textContent = g ? `Thêm, bớt nhóm rồi bấm Lưu thì trang của via tự đổi theo, kết quả đăng cũng tự về phần mềm. Chỉ cần ở trang đó bấm “Nối thư mục” một lần, chọn “${g.name}”. Chưa nối thì chép link này dán lại, kết quả tự chép về.`
-      : 'Muốn danh sách nhóm và kết quả tự qua lại thì chọn Thư mục gốc ở thẻ Cài đặt trước. Chưa có thì chép link này dán lại.'; });
+    thuMucPhanMem().then(g => { this.noi_tm.textContent = g ? `Thêm, bớt nhóm rồi bấm Lưu thì trang của via tự đổi theo, kết quả đăng cũng tự về phần mềm. Chỉ cần ở trang đó bấm “Nối thư mục” một lần, chọn “${g.name}”. Chưa nối thì chép link này dán lại, kết quả tự chép về.`
+      : 'Muốn danh sách nhóm và kết quả tự qua lại thì chọn Thư mục phần mềm ở thẻ Cài đặt trước. Chưa có thì chép link này dán lại.'; });
     this.veNhom(); this.veDem();
   }
   /** Lượt đăng của một via (lượt ghi ở 2.3.6 chưa có mã via thì theo tên). */
@@ -123,10 +149,18 @@ class TheDangNhom {
     const ds = cacVia(this.t), chua = this.d.nhom.filter(n => n.the === this.t.id && !tim(ds, n.via)).length;
     this.chua_giao.textContent = ds.length && chua ? `Còn ${chua} nhóm chưa giao via nào.` : '';
     this.ds_via.replaceChildren(...ds.map(v => { const s = this.soLieu(v); return el('button', { type: 'button', class: 'o-the', onclick: () => this.moVia(v.id) }, el('b', {}, v.ten), el('span', { class: 'so' }, `${s.nhom} nhóm`),
-      nho(`Hôm nay đã đăng ${s.hom}/${v.moi_ngay} · ${s.toi} tới lượt · ${s.nghi} đang nghỉ`), nho(s.luot ? `Tổng ${s.luot} lượt, ${s.hoi} người hỏi · gần nhất ${hienNgay(s.cuoi)}` : 'Chưa đăng lượt nào'), nho(this.da_noi.has(v.id) ? '✓ Đã nối, kết quả tự về' : 'Chưa nối thư mục')); }));
+      nho(`Hôm nay đã đăng ${s.hom}/${v.moi_ngay} · ${s.toi} tới lượt · ${s.nghi} đang nghỉ`), nho(s.luot ? `Tổng ${s.luot} lượt, ${s.hoi} người hỏi · gần nhất ${hienNgay(s.cuoi)}` : 'Chưa đăng lượt nào'), nho(this.da_noi.has(v.id) ? `✓ Đã nối, kết quả tự về${this.da_noi.get(v.id) ? ` · trang của via gửi lần cuối ${this.da_noi.get(v.id)}` : ''}` : 'Chưa nối: mở trang của via này, bấm “Nối thư mục” hoặc “Cho phép thư mục”')); }));
     this.khung_kq.hidden = ds.length > 0 && ds.every(v => this.da_noi.has(v.id) || !nhomCuaVia(this.d, this.t, v).length);
+    this.veTm();
     if (!ds.length) this.ds_via.append(el('p', {}, 'Chưa có via nào. Bấm “+ Thêm via” để bắt đầu.'));
     this.veLichSu();
+  }
+  /** Đang trao đổi với các via qua thư mục nào. Nút chọn chỉ hiện khi chưa chọn, chọn rồi thì đổi ở Cài đặt. */
+  async veTm() {
+    const h = await thuMucPhanMem(), rieng = !!await kv.doc('tm_phan_mem'), via = this.d.the_nhom.flatMap(cacVia), so = via.filter(v => this.da_noi.has(v.id)).length;
+    this.nut_tm.hidden = rieng || !CO_THU_MUC;
+    this.bao_noi.textContent = (h ? `Trao đổi với các via qua thư mục “${h.name}”. ` : 'Chọn thư mục phần mềm một lần để danh sách nhóm và kết quả đăng tự qua lại với các via. ')
+      + (!h || !via.length ? '' : so ? `${so}/${via.length} via đang gửi kết quả vào đây.` : `Chưa thấy via nào gửi kết quả vào đây. Nếu các via nối thư mục khác thì ${rieng ? 'vào Cài đặt đổi Thư mục phần mềm' : 'bấm nút bên cạnh'}, chọn đúng thư mục đó.`);
   }
   veLichSu() {
     const ds = cacVia(this.t), trong = this.trongThe, cu = this.loc_ls.value, ten = x => tim(ds, x.via_id)?.ten || x.nick || '';
@@ -222,7 +256,7 @@ class TheDangNhom {
     const { them, bot } = this.chuaLuu;
     if (them || bot) return baoTin('Chưa lưu nhóm', 'Anh đang sửa nhóm mà chưa lưu. Bấm Lưu ở mục 2 rồi chép link.');
     await this.luu();
-    const g = goiVia(this.d, this.t, this.v), goc = await kv.doc('goc');
+    const g = goiVia(this.d, this.t, this.v), goc = await thuMucPhanMem();
     if (!g.n.length) return baoTin('Chưa có nhóm', 'Via này chưa có nhóm nào đăng được. Tick nhóm ở mục 2 (nhóm cần có link và không cấm đăng bán).');
     if (goc) await this.gui(true);
     if (await chep(await linkVia(g, goc?.name || ''))) this.bao.textContent = `Đã chép link của ${g.via} (${g.n.length} nhóm). Sang Chrome của via, dán vào thanh địa chỉ rồi Enter.`;
@@ -230,7 +264,7 @@ class TheDangNhom {
   /** Ghi danh sách nhóm của các via vào thư mục chung cho trang đọc. hoi = true khi anh vừa bấm: được phép hiện hộp xin quyền. Các lần gọi xếp hàng để không ghi chồng. */
   gui(hoi) { return this.dang_gui = (this.dang_gui || Promise.resolve()).then(() => this.lamGui(hoi)).catch(e => { console.warn('chưa ghi được danh sách nhóm cho via', e); this.hang_tm.hidden = false; }); }
   async lamGui(hoi) {
-    const goc = await kv.doc('goc'), can = this.d.the_nhom.flatMap(t => cacVia(t).map(v => [v.id, JSON.stringify(goiVia(this.d, t, v))]));
+    const goc = await thuMucPhanMem(), can = this.d.the_nhom.flatMap(t => cacVia(t).map(v => [v.id, JSON.stringify({ ...goiVia(this.d, t, v), tm: goc?.name || '' })]));
     if (!goc || !can.length) return;
     if (goc.queryPermission && await goc.queryPermission({ mode: 'readwrite' }) !== 'granted' && !(hoi && await xinQuyen(goc))) { this.hang_tm.hidden = false; return; }
     const tm = await goc.getDirectoryHandle(TM_DANG, { create: true });
@@ -245,27 +279,30 @@ class TheDangNhom {
   /** Tự lấy lượt đăng các via đã ghi. Chỉ đọc file mới đổi; mỗi lượt có mã riêng nên không ghi trùng. */
   layKetQua(hoi) { return this.dang_gui = (this.dang_gui || Promise.resolve()).then(() => this.lamLay(hoi)).catch(e => console.warn('chưa lấy được kết quả đăng nhóm', e)); }
   async lamLay(hoi) {
-    const goc = await kv.doc('goc'), dl = this.d;
+    const goc = await thuMucPhanMem(), dl = this.d;
     if (!goc || !dl.the_nhom.some(t => cacVia(t).length)) return;
     if (goc.queryPermission && await goc.queryPermission({ mode: 'readwrite' }) !== 'granted' && !(hoi && await xinQuyen(goc))) { this.hang_tm.hidden = false; return; }
-    const tm = await goc.getDirectoryHandle(TM_DANG, { create: true }), noi = new Set(), luot = [], doc = {};
-    if (this.dl_cu !== dl) { this.dl_cu = dl; this.da_doc = {}; }   // vừa nạp dữ liệu khác: đọc lại hết
+    const tm = await goc.getDirectoryHandle(TM_DANG, { create: true }), nhan = {}, noi = new Map(), luot = [], doc = {}, hong = [];
+    if (this.dl_cu !== dl) { this.dl_cu = dl; this.da_doc = {}; this.nhan = {}; }   // vừa nạp dữ liệu khác: đọc lại hết
     for await (const h of tm.values()) {
       const m = h.kind === 'file' && /^ketqua_(\w+)( \(\d+\))?\.json$/.exec(h.name);
       if (!m) continue;
-      noi.add(m[1]);
       try {
         const f = await h.getFile(), dau = f.size + ':' + f.lastModified;
+        noi.set(m[1], hienGio(f.lastModified / 1000));
         if (this.da_doc[h.name] === dau) continue;
-        luot.push(...JSON.parse(await f.text()).luot); doc[h.name] = dau;
-      } catch (e) { console.info('đọc lại sau', h.name, e); }   // Drive chưa chép xong
+        const ds = JSON.parse(await f.text()).luot;
+        luot.push(...ds); doc[h.name] = dau; nhan[m[1]] = Math.max(nhan[m[1]] || 0, ...ds.map(l => +l?.t || 0));
+      } catch (e) { noi.set(m[1], noi.get(m[1]) || ''); hong.push(h.name); console.info('đọc lại sau', h.name, e); }   // Drive chưa chép xong
     }
     this.hang_tm.hidden = true;
-    const doi_noi = noi.size !== this.da_noi.size || [...noi].some(x => !this.da_noi.has(x)); this.da_noi = noi;
+    const doi_noi = noi.size !== this.da_noi.size || [...noi].some(([k, luc]) => this.da_noi.get(k) !== luc); this.da_noi = noi;
+    this.bao_lay.textContent = `Kiểm tra kết quả các via lần cuối lúc ${bayGioChu().slice(11)}.` + (hong.length ? ` ${hong.length} file Drive chưa chép xong, phần mềm tự đọc lại.` : '');
     if (dl !== this.d) return;
     const { viec } = soLuot(dl, luot);
     if (viec.length) { ghiLuot(dl, viec); await this.hn.luu(); } else if (doi_noi) this.ve();
     Object.assign(this.da_doc, doc);
+    if (Object.entries(nhan).some(([k, t]) => this.nhan[k] !== t)) { Object.assign(this.nhan, nhan); await ghiFile(tm, 'da_nhan.json', JSON.stringify(this.nhan)); }   // cho trang của via biết phần mềm đã nhận tới đâu
   }
   dongBo(hoi) { const y = this.layKetQua(hoi); return hoi ? y.then(() => this.gui(true)) : y; }
   async nhanDan() {

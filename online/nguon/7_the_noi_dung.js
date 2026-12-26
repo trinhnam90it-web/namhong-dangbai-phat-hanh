@@ -318,7 +318,7 @@ class TheNoiDung {
   async lamMoi() {
     this.baoNoiLuu();
     await this.taiDsGoc();      // xin quyền mở thư mục ngay lúc vừa bấm thẻ
-    if (await kv.doc('goc')) await this.dong_bo.chay(true); else this.dong_bo.bao('Chọn Thư mục gốc ở thẻ Cài đặt để dùng chung cài đặt hai máy');   // nhận cài đặt trước khi mở công cụ
+    if (await thuMucPhanMem()) await this.dong_bo.chay(true); else this.dong_bo.bao('Chọn Thư mục phần mềm ở thẻ Cài đặt để dùng chung cài đặt hai máy');   // nhận cài đặt trước khi mở công cụ
     this.san_sang = true;
     this.tab.mo(this.dang_mo);
   }

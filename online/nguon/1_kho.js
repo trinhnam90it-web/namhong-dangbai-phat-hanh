@@ -1,5 +1,5 @@
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.3.9';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
+const PHIEN_BAN = '2.4.0';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
 const MA_DUNG = '';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
 const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
@@ -69,6 +69,8 @@ async function luuConfig(cfg) {
    Cài đặt giữ đường dẫn dạng chữ như bản cài máy (G:/My Drive/AnhMoi_Lan). Trình duyệt chỉ mở được thư mục
    người dùng đã chọn, nên mỗi máy chọn "thư mục gốc" 1 lần; thư mục con tìm theo tên trong đường dẫn. */
 const CO_THU_MUC = 'showDirectoryPicker' in window;
+/** Nơi để file của riêng phần mềm (NamHong_DangNhom, NamHong_CaiDat), tách khỏi thư mục ảnh. Máy chưa chọn thì dùng Thư mục gốc như trước. */
+const thuMucPhanMem = async () => await kv.doc('tm_phan_mem') || await kv.doc('goc');
 const cacDoan = p => String(p || '').replace(/\\/g, '/').split('/').filter(Boolean);
 
 async function xinQuyen(h, mode = 'readwrite') {

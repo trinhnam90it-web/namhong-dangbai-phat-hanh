@@ -37,10 +37,11 @@ trang = dien(doc("khung.html"), ("/*CSS*/", doc("giao-dien.css")), ("/*CONFIG*/"
 if demo:
     trang = trang.replace("<title>Nam Hồng Đăng Bài</title>", "<title>DEMO – Nam Hồng Đăng Bài</title>")
 (ra / "index.html").write_text(trang, encoding="utf-8")
+ma_trang = hashlib.sha256(doc("cong-cu/dang-nhom.html").encode()).hexdigest()[:8]   # trang của via tự nhận ra có bản mới
 for ten in ("chen-logo.html", "lam-video.html", "dang-nhom.html"):
-    (ra / ten).write_text(dien(doc("cong-cu/" + ten), boi_den), encoding="utf-8")
+    (ra / ten).write_text(dien(doc("cong-cu/" + ten), boi_den, *([("/*MA_TRANG*/", ma_trang)] if ten == "dang-nhom.html" else [])), encoding="utf-8")
 # ban_online: chỉ để trang bản cũ (“bản online 3” trở về trước) còn mở trên máy nhận ra có bản mới
-(ra / "phien-ban.json").write_text(json.dumps({"phien_ban": ban, "ban_online": int("".join(ban.split(".")[1:])), **({"ma": ma} if demo else {})}) + "\n", encoding="utf-8")
+(ra / "phien-ban.json").write_text(json.dumps({"phien_ban": ban, "ban_online": int("".join(ban.split(".")[1:])), "ma_trang_via": ma_trang, **({"ma": ma} if demo else {})}) + "\n", encoding="utf-8")
 # ma-nguon.zip: đủ để dựng lại phần mềm ở nơi khác; nút "Backup toàn bộ" chép file này vào Google Drive
 with zipfile.ZipFile(ra / "ma-nguon.zip", "w", zipfile.ZIP_DEFLATED) as z:
     ds = [(p, "online/" + p.relative_to(d.parent).as_posix()) for p in [d.parent / "README.md", *sorted(d.rglob("*"))] if p.is_file() and "__pycache__" not in p.parts]

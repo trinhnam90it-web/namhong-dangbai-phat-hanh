@@ -159,12 +159,15 @@ const UD = {
       return [el('label', { for: 'cd_' + khoa }, ten), el('div', {}, el('div', { class: 'hang sat' }, o[khoa], chon && nut('Chọn…', () => chon(o[khoa]))), goi_y && nho(goi_y))];
     };
     const tm = async e => { const p = await chonThuMucLayDuongDan(e.value); if (p) e.value = p; };
-    const goc = await kv.doc('goc'), ten_goc = el('b', {}, goc ? goc.name : 'chưa chọn');
+    const goc = await kv.doc('goc'), ten_goc = el('b', {}, goc ? goc.name : 'chưa chọn'), pm = await kv.doc('tm_phan_mem'), ten_pm = el('b', {}, pm ? pm.name : goc ? `${goc.name} (đang dùng chung Thư mục gốc)` : 'chưa chọn');
+    addEventListener('doi-tm-phan-mem', async () => { ten_pm.textContent = (await kv.doc('tm_phan_mem')).name; });
     this.o_ai = el('input', { type: 'checkbox', checked: !!cfg.dung_claude });
     this.o_nhom = el('textarea', { rows: '6', wrap: 'off', 'aria-label': 'Hội nhóm Facebook' }, (cfg.nhom || []).map(n => `${n.ten || ''} | ${n.link || ''}`).join('\n'));
     this.e_cai_dat.replaceChildren(
       el('fieldset', {}, el('legend', {}, 'Thư mục gốc trên máy này'), hangNut(ten_goc, nut('Chọn…', async () => { const h = await chonThuMuc('nh-goc'); if (h) { await kv.ghi('goc', h); ten_goc.textContent = h.name; } }, goc ? '' : 'chinh'),
         nho('Mỗi máy chọn 1 lần: chọn thư mục đang chứa các thư mục ảnh AnhMoi…, ví dụ “My Drive” trong ổ Google Drive (G:).'))),
+      el('fieldset', {}, el('legend', {}, 'Thư mục phần mềm trên máy này'), hangNut(ten_pm, nut('Chọn…', chonTmPhanMem, pm ? '' : 'chinh'),
+        nho('Chỉ để file của phần mềm: kết quả đăng nhóm và cài đặt logo, video. Mỗi máy chọn 1 lần, ví dụ HE_THONG. Ảnh vẫn ở Thư mục gốc, file cũ không bị xóa.'))),
       el('div', { class: 'luoi' },
         el('h2', {}, 'Thông tin xưởng (gắn cuối mỗi bài)'), muc('Tên xưởng', 'ten_xuong', tt.ten_xuong), muc('SĐT / Zalo', 'sdt', tt.sdt), muc('Địa chỉ', 'dia_chi', tt.dia_chi), muc('Hashtag', 'hashtag', (tt.hashtag || []).join(' '), { goi_y: 'cách nhau dấu cách' }),
         el('h2', {}, 'Ảnh và giờ đăng'), muc('Thư mục ảnh chung', 'thu_muc_anh', cfg.thu_muc_anh, { chon: tm, goi_y: 'dùng khi chưa chia nhân viên' }), muc('Thư mục kết quả', 'thu_muc_xuat', cfg.thu_muc_xuat, { chon: tm, goi_y: 'để trống = giữ trong trình duyệt, xem ở nút “Mở thư mục kết quả”' }),
@@ -382,6 +385,7 @@ const UD = {
     const han = congNgay(homNay(), -14);
     for (const k of await kv.khoa('kq:')) if (k.slice(3, 13) < han) await kv.xoa(k);
     this.sao_luu.baoSauKhiThay();
+    setInterval(() => { if (!document.hidden) this.kiemTraBanMoi().catch(() => {}); }, 600000);   // trang để mở lâu ngày vẫn biết có bản mới
     this.kiemTraBanMoi().catch(() => {});                    // mất mạng thì thôi, không làm phiền
   },
 };
