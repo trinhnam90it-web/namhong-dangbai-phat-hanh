@@ -18,6 +18,7 @@ Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, ho�
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
+- **2.3.9 (26/12/2026)** – Đăng nhóm: via đã nối thư mục thì kết quả đăng tự về phần mềm (`ketqua_<mã>.json`), ẩn ô dán và nút Chép kết quả; sửa được số người hỏi trong Lịch sử đăng (lên thẳng theo ý anh Nam).
 - **2.3.8 (26/12/2026)** – Đăng nhóm: danh sách nhóm của via khóa lại, bấm “Sửa nhóm” mới tick được, bấm “Lưu” mới cập nhật sang trang của via (lên thẳng theo ý anh Nam).
 - **2.3.7 (26/12/2026)** – Đăng nhóm nằm trong từng thẻ nhóm, nhiều via cùng lo một thẻ, mỗi via cài đặt, nhóm riêng (nhóm via khác đã nhận thì ẩn) và một link cố định;
   nội dung bài dán ngay ở trang của via; kết quả tự chép về, xem từng nhóm rồi lưu. Có lịch sử đăng theo via. Nhóm đăng xong xuống cuối danh sách; nối thư mục một lần thì thêm, bớt nhóm trang via tự đổi theo.
