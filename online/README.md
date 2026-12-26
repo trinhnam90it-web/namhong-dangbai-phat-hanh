@@ -10,11 +10,11 @@ không qua máy chủ hay dịch vụ trung gian. Mã Facebook, cài đặt, nh�
 1. Sửa file trong `nguon/` (`2_loi.js`: đăng bài · `5_`, `6_`: Hội nhóm · `7_the_noi_dung.js` và `cong-cu/`: thẻ Nội dung · `8_ung_dung.js`: các thẻ · `boi-den.js`: bôi đen, sao chép chữ).
 2. Làm demo thì **không** đổi số phiên bản. Khi anh Nam duyệt lên bản chính mới tăng số cuối của `PHIEN_BAN` trong `nguon/1_kho.js` (2.3.0 → 2.3.1 … 2.3.9 → 2.4.0) và ghi vào lịch sử bên dưới.
 3. Chạy `python3 online/nguon/dong_goi.py` → ra `index.html`, `chen-logo.html`, `lam-video.html`, `phien-ban.json`, `ma-nguon.zip` (toàn bộ mã nguồn, nút Backup dùng).
-   Bản xem thử: `python3 online/nguon/dong_goi.py demo` → ra `online-demo/` (kho dữ liệu riêng, chặn đăng thật).
+   Bản xem thử: `python3 online/nguon/dong_goi.py demo` → ra `online-demo/` (kho dữ liệu riêng, chặn đăng thật; không đưa vào nhánh main). Lên bản chính xong thì xóa `online-demo/` khỏi gh-pages, để không lộn link (anh Nam yêu cầu 26/12/2026).
 4. Đẩy lên `main`, và chép các file đó vào `online/` của nhánh `gh-pages` (đang là trang web).
 
 Chú ý: workflow `dang-huong-dan.yml` ở kho phần mềm ghi đè cả nhánh `gh-pages` mỗi khi sửa cẩm nang.
-Sau khi nó chạy phải đưa lại thư mục `online/`, `online-demo/`, hoặc sửa workflow cho giữ thư mục này.
+Sau khi nó chạy phải đưa lại thư mục `online/`, hoặc sửa workflow cho giữ thư mục này.
 
 ## Lịch sử
 Mỗi lần sửa: đưa lên demo trước, anh Nam duyệt mới lên bản chính (trừ khi anh bảo lên thẳng).
