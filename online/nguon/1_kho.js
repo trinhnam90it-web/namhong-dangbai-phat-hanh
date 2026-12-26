@@ -1,5 +1,5 @@
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.3.4';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
+const PHIEN_BAN = '2.3.5';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
 const MA_DUNG = '';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
 const LA_DEMO = false;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
@@ -29,14 +29,16 @@ const kv = {
   xoa: k => db('kv', 'readwrite', s => s.delete(k)),
   khoa: async dau => (await db('kv', 'readonly', s => s.getAllKeys(IDBKeyRange.bound(dau, dau + '\uffff')))),
 };
+/** Mở kho của bản kia (chính hoặc demo) để đọc; máy này chưa dùng bản kia thì null, không tạo kho rỗng. */
+const moKhoKia = ten => new Promise(ok => {
+  const r = indexedDB.open(ten);
+  r.onupgradeneeded = () => r.transaction.abort();
+  r.onsuccess = () => ok(r.result);
+  r.onerror = e => { e.preventDefault(); ok(null); };
+});
 /** Bản demo mở lần đầu ở mỗi phiên bản: chép cài đặt, thư mục đã chọn, Hội nhóm từ bản đang dùng. Chỉ đọc, không sửa gì ở kho kia. */
 async function chepTuBanDangDung() {
-  const d = await new Promise(ok => {
-    const r = indexedDB.open('nam-hong-dang-bai');
-    r.onupgradeneeded = () => r.transaction.abort();   // máy này chưa dùng bản chính: không tạo kho rỗng
-    r.onsuccess = () => ok(r.result);
-    r.onerror = e => { e.preventDefault(); ok(null); };
-  });
+  const d = await moKhoKia('nam-hong-dang-bai');
   if (!d) return;
   try {
     const s = d.transaction('kv', 'readonly').objectStore('kv'), doc = y => new Promise((ok, hong) => { y.onsuccess = () => ok(y.result); y.onerror = () => hong(y.error); });

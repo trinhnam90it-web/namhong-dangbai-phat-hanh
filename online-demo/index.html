@@ -182,8 +182,8 @@ dialog{border:0;border-radius:10px;padding:0;box-shadow:0 12px 44px #0005;max-he
 </script>
 <script>'use strict';
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
-const PHIEN_BAN = '2.3.4';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
-const MA_DUNG = 'f672e78f';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
+const PHIEN_BAN = '2.3.5';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
+const MA_DUNG = '8aacc1d0';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
 const LA_DEMO = true;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
 const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom
@@ -212,14 +212,16 @@ const kv = {
   xoa: k => db('kv', 'readwrite', s => s.delete(k)),
   khoa: async dau => (await db('kv', 'readonly', s => s.getAllKeys(IDBKeyRange.bound(dau, dau + '\uffff')))),
 };
+/** Mở kho của bản kia (chính hoặc demo) để đọc; máy này chưa dùng bản kia thì null, không tạo kho rỗng. */
+const moKhoKia = ten => new Promise(ok => {
+  const r = indexedDB.open(ten);
+  r.onupgradeneeded = () => r.transaction.abort();
+  r.onsuccess = () => ok(r.result);
+  r.onerror = e => { e.preventDefault(); ok(null); };
+});
 /** Bản demo mở lần đầu ở mỗi phiên bản: chép cài đặt, thư mục đã chọn, Hội nhóm từ bản đang dùng. Chỉ đọc, không sửa gì ở kho kia. */
 async function chepTuBanDangDung() {
-  const d = await new Promise(ok => {
-    const r = indexedDB.open('nam-hong-dang-bai');
-    r.onupgradeneeded = () => r.transaction.abort();   // máy này chưa dùng bản chính: không tạo kho rỗng
-    r.onsuccess = () => ok(r.result);
-    r.onerror = e => { e.preventDefault(); ok(null); };
-  });
+  const d = await moKhoKia('nam-hong-dang-bai');
   if (!d) return;
   try {
     const s = d.transaction('kv', 'readonly').objectStore('kv'), doc = y => new Promise((ok, hong) => { y.onsuccess = () => ok(y.result); y.onerror = () => hong(y.error); });
@@ -1653,6 +1655,36 @@ function chiaThe(d, cap) {
   return xong.size;
 }
 
+/* ---------- bản chính mở lần đầu ở 2.3.5: nhận phần anh Nam đã làm thử ở demo trên cùng trình duyệt ---------- */
+/** Gộp thẻ nhóm, nhóm, danh sách tìm của demo (b) vào bản chính (a). Nhóm đã có ở bản chính: chỉ nhận thẻ, số liệu ghi ở bản chính giữ nguyên. */
+function gopTuDemo(a, b) {
+  const doi = { [DA_XOA]: DA_XOA }, kq = { the: 0, nhom: 0, tim: 0 };
+  for (const t of b.the_nhom) { const so = a.the_nhom.length; doi[t.id] = themThe(a, t.ten).id; kq.the += a.the_nhom.length - so; }
+  for (const n of b.nhom) {
+    const cu = tim(a.nhom, n.id) || nhomCungFb(a, n), ma = doi[n.the] || '';
+    if (!cu) { a.nhom.push({ ...sao(n), the: ma }); kq.nhom++; } else if (ma && cu.the !== ma) { ganThe(cu, ma); kq.nhom++; }
+  }
+  const co = new Set(a.tim_nhom.map(khoaNhomFb));
+  for (const r of b.tim_nhom) if (!co.has(khoaNhomFb(r)) && !nhomCungFb(a, r)) { a.tim_nhom.push(sao(r)); kq.tim++; }
+  a.tu_khoa_nhom = [...new Set([...a.tu_khoa_nhom, ...b.tu_khoa_nhom])].slice(0, 8);
+  return kq;
+}
+/** Chỉ làm một lần mỗi trình duyệt. Trả về câu báo, hoặc '' nếu không có gì để nhận. */
+async function nhanTuDemo() {
+  if (LA_DEMO || await kv.doc('nhan_demo')) return '';
+  const d = await moKhoKia('nam-hong-dang-bai-demo');
+  let b = null;
+  if (d) try { b = await new Promise((ok, hong) => { const r = d.transaction('kv', 'readonly').objectStore('kv').get('hoi_nhom'); r.onsuccess = () => ok(r.result); r.onerror = () => hong(r.error); }); } finally { d.close(); }
+  let kq = null;
+  if (b?.the_nhom?.length || b?.tim_nhom?.length) {
+    await kv.ghi('truoc_nhan_demo', sao(DEM.hoi_nhom));   // phòng khi cần lấy lại
+    kq = gopTuDemo(DEM.hoi_nhom, chuanHoaHoiNhom(b));
+    await luuHoiNhom();
+  }
+  await kv.ghi('nhan_demo', homNay());
+  return kq && (kq.the || kq.nhom || kq.tim) ? `Đã chép từ bản demo sang: ${kq.the} thẻ nhóm, ${kq.nhom} nhóm trong thẻ Nhóm, ${kq.tim} nhóm chờ chọn thẻ ở Tìm nhóm FB.` : '';
+}
+
 /* ---------- xuất file ---------- */
 const COT_NHOM_FB = ['Tên nhóm', 'Link', 'Thành viên', 'Quyền riêng tư', 'Bài/ngày', 'Mô tả', 'Từ khóa'];
 const dongNhomFb = r => [r.ten, r.link, r.thanh_vien, r.quyen, r.bai, r.mo_ta, r.tu_khoa];
@@ -2616,7 +2648,7 @@ class DongBo {
    Dạng file: một dòng JSON {nhan, dang, phien_ban, luc, vong, muoi, iv} + xuống dòng + phần đã mã hóa.
    Không chép được: quyền mở thư mục (goc, tm_du_lieu, tm_backup, tm_nhac, tm:…) vì trình duyệt cấp theo từng máy. */
 const NHAN_SL = 'NamHongDangBai-SaoLuu', VONG_SL = 600000;
-const KHOA_KHONG_CHEP = /^(goc|he_thong|tm_du_lieu|tm_backup|tm_nhac|khoa_drive|dl_drive|dong_bo|ban_demo|truoc_khoi_phuc|lan_sao_luu|lan_backup)$|^tm:/;
+const KHOA_KHONG_CHEP = /^(goc|he_thong|tm_du_lieu|tm_backup|tm_nhac|khoa_drive|dl_drive|dong_bo|ban_demo|nhan_demo|truoc_nhan_demo|truoc_khoi_phuc|lan_sao_luu|lan_backup)$|^tm:/;
 const LS_CONG_CU = /^(wm-|vd-|e:)/;
 const laThuMuc = v => typeof FileSystemHandle !== 'undefined' && v instanceof FileSystemHandle;
 const soBan = v => String(v).split('.').reduce((t, x) => t * 1000 + +x, 0);
@@ -3705,6 +3737,7 @@ const UD = {
     if (LA_DEMO && await kv.doc('ban_demo') !== MA_DUNG) { await chepTuBanDangDung(); await kv.ghi('ban_demo', MA_DUNG); }
     DEM.config = await kv.doc('config') || JSON.parse(document.getElementById('config-mau').textContent);
     DEM.hoi_nhom = chuanHoaHoiNhom(await kv.doc('hoi_nhom'));
+    const tu_demo = await nhanTuDemo().catch(e => { console.error(e); return ''; });
     inRa = s => this.ghi(s);
     this.thanh_moi = el('div', { class: 'ban-moi', hidden: true });
     const chinh = this.theChinh();
@@ -3719,6 +3752,7 @@ const UD = {
     document.getElementById('app').replaceChildren(LA_DEMO ? el('div', { class: 'ban-moi' }, el('b', {}, 'BẢN DEMO'), el('span', {}, 'Để anh xem thử trước khi đưa lên phần mềm. Bản này không đăng thật lên Facebook, bản đang dùng vẫn giữ nguyên.'), day(), el('a', { href: '../online/' }, 'Mở bản đang dùng')) : '', this.thanh_moi, this.tab.e);
     this.hoi_nhom.tab.dau();
     this.tab.dau();
+    if (tu_demo) baoTin('Hội nhóm', tu_demo);
     this.ghi('Chào anh! Lần đầu dùng trên máy này, làm lần lượt:\n  0. Đang dùng bản cài máy: thẻ Cài đặt → "Nhập cài đặt từ máy khác (config.json)…" là có đủ, bỏ qua bước 2, 3.\n  1. Thẻ Cài đặt: chọn Thư mục gốc trên máy này; điền SĐT, địa chỉ → Lưu.\n  2. Thẻ Fanpage: điền ID + khóa bí mật ứng dụng, dán mã EAA… → Kết nối.\n  3. Thẻ Nhân viên: thêm nhân viên, tick fanpage giao cho từng người.\n  4. Tick nhân viên, chọn thời gian đăng, bấm "Chạy thử" để xem trước, "Đăng thật" để đăng.\nKết quả có link từng bài, bấm vào link để mở.');
     if (!CO_THU_MUC) this.ghi('CHÚ Ý: trình duyệt này không mở được thư mục ảnh nên không đăng bài được. Mở link bằng Chrome hoặc Edge trên máy tính.');
     kenh?.addEventListener('message', async e => {           // tab khác vừa lưu: lấy bản mới, tránh ghi đè nhau

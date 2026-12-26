@@ -142,6 +142,36 @@ function chiaThe(d, cap) {
   return xong.size;
 }
 
+/* ---------- bản chính mở lần đầu ở 2.3.5: nhận phần anh Nam đã làm thử ở demo trên cùng trình duyệt ---------- */
+/** Gộp thẻ nhóm, nhóm, danh sách tìm của demo (b) vào bản chính (a). Nhóm đã có ở bản chính: chỉ nhận thẻ, số liệu ghi ở bản chính giữ nguyên. */
+function gopTuDemo(a, b) {
+  const doi = { [DA_XOA]: DA_XOA }, kq = { the: 0, nhom: 0, tim: 0 };
+  for (const t of b.the_nhom) { const so = a.the_nhom.length; doi[t.id] = themThe(a, t.ten).id; kq.the += a.the_nhom.length - so; }
+  for (const n of b.nhom) {
+    const cu = tim(a.nhom, n.id) || nhomCungFb(a, n), ma = doi[n.the] || '';
+    if (!cu) { a.nhom.push({ ...sao(n), the: ma }); kq.nhom++; } else if (ma && cu.the !== ma) { ganThe(cu, ma); kq.nhom++; }
+  }
+  const co = new Set(a.tim_nhom.map(khoaNhomFb));
+  for (const r of b.tim_nhom) if (!co.has(khoaNhomFb(r)) && !nhomCungFb(a, r)) { a.tim_nhom.push(sao(r)); kq.tim++; }
+  a.tu_khoa_nhom = [...new Set([...a.tu_khoa_nhom, ...b.tu_khoa_nhom])].slice(0, 8);
+  return kq;
+}
+/** Chỉ làm một lần mỗi trình duyệt. Trả về câu báo, hoặc '' nếu không có gì để nhận. */
+async function nhanTuDemo() {
+  if (LA_DEMO || await kv.doc('nhan_demo')) return '';
+  const d = await moKhoKia('nam-hong-dang-bai-demo');
+  let b = null;
+  if (d) try { b = await new Promise((ok, hong) => { const r = d.transaction('kv', 'readonly').objectStore('kv').get('hoi_nhom'); r.onsuccess = () => ok(r.result); r.onerror = () => hong(r.error); }); } finally { d.close(); }
+  let kq = null;
+  if (b?.the_nhom?.length || b?.tim_nhom?.length) {
+    await kv.ghi('truoc_nhan_demo', sao(DEM.hoi_nhom));   // phòng khi cần lấy lại
+    kq = gopTuDemo(DEM.hoi_nhom, chuanHoaHoiNhom(b));
+    await luuHoiNhom();
+  }
+  await kv.ghi('nhan_demo', homNay());
+  return kq && (kq.the || kq.nhom || kq.tim) ? `Đã chép từ bản demo sang: ${kq.the} thẻ nhóm, ${kq.nhom} nhóm trong thẻ Nhóm, ${kq.tim} nhóm chờ chọn thẻ ở Tìm nhóm FB.` : '';
+}
+
 /* ---------- xuất file ---------- */
 const COT_NHOM_FB = ['Tên nhóm', 'Link', 'Thành viên', 'Quyền riêng tư', 'Bài/ngày', 'Mô tả', 'Từ khóa'];
 const dongNhomFb = r => [r.ten, r.link, r.thanh_vien, r.quyen, r.bai, r.mo_ta, r.tu_khoa];
