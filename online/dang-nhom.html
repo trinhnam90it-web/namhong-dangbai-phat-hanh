@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Đăng nhóm – Nam Hồng</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2300463c'/><text x='16' y='22' font-size='16' font-family='Arial' font-weight='700' fill='white' text-anchor='middle'>NH</text></svg>">
+<style>
+:root{--chinh:#00463c;--chu:#13201d;--nho:#56655f;--vien:#d3dcd9;--chanh:#e6f5c8;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f1f5f3;color:var(--chu);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+header{background:var(--chinh);color:#fff;padding:12px max(12px,calc((100% - 1100px)/2))}h1{font-size:20px;line-height:1.25;margin:0;overflow-wrap:anywhere}header p{margin:2px 0 0;color:var(--chanh)}
+main{max-width:1124px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+section{background:#fff;border:1px solid var(--vien);border-radius:8px;padding:14px 16px}section.ca{grid-column:1/-1}
+h2{font-size:16px;margin:0 0 8px}p{margin:6px 0}.nho{color:var(--nho);font-size:13.5px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:1px solid #b3c0bb;background:#fbfbfc;border-radius:6px;padding:7px 13px;cursor:pointer}button:hover{background:#edf3f0}
+button.chinh{background:var(--chinh);border-color:var(--chinh);color:#fff;font-weight:600}button.chinh:hover{background:#0b5e51}
+:focus-visible{outline:2px solid #0b7a5c;outline-offset:2px}
+.hang{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.day{flex:1}
+.toi-luot{display:block;width:100%;text-align:left;background:var(--chinh);border-color:var(--chinh);color:#fff;padding:14px 16px;font-size:19px;font-weight:700;overflow-wrap:anywhere}.toi-luot:hover{background:#0b5e51}
+.toi-luot small{display:block;font-size:13.5px;font-weight:400;color:var(--chanh);margin-top:2px}
+.bao{background:var(--chanh);border-radius:6px;padding:8px 11px}.bao:empty{display:none}
+textarea{width:100%;border:1px solid #b3c0bb;border-radius:6px;padding:8px 10px;resize:vertical}
+select{border:1px solid #b3c0bb;border-radius:6px;padding:6px 9px;background:#fff}
+ol,ul{list-style:none;margin:0;padding:0}li{border-top:1px solid #e6ecea;padding:7px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+li>button.ten{flex:1 1 220px;border:0;background:none;padding:2px 0;text-align:left;color:var(--chinh);font-weight:600;overflow-wrap:anywhere}li>button.ten:hover{text-decoration:underline}
+li .nut{padding:3px 9px;font-size:13.5px}li input{width:62px;border:1px solid #b3c0bb;border-radius:6px;padding:3px 7px}
+.cuon{max-height:430px;overflow:auto}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1 id="ten">Đăng nhóm</h1><p id="phu"></p></header>
+<main id="m"></main>
+<script>/* Mọi chữ bôi đen, sao chép được nhờ user-select:text trong CSS (kể cả chữ trên nút và thẻ).
+   Phần này giữ cho việc bôi đen không bị tính là bấm nút, đổi thẻ, tick ô. Dùng chung cho trang chính và 2 công cụ. */
+(() => {
+  let bam = null;
+  const vung = () => { const s = getSelection(); return [s.anchorNode, s.anchorOffset, s.focusNode, s.focusOffset]; };
+  addEventListener('pointerdown', e => { bam = e.button ? null : { x: e.clientX, y: e.clientY, cu: vung() }; }, true);
+  addEventListener('click', e => {
+    const b = bam;
+    bam = null;
+    if (!b || !e.isTrusted || !e.detail || Math.hypot(e.clientX - b.x, e.clientY - b.y) < 6 || e.target.matches?.('input,textarea,select,canvas')) return;
+    const moi = vung();
+    if (moi.every((v, i) => v === b.cu[i]) || String(getSelection()).trim().length < 2) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  addEventListener('keydown', e => {                     // ô chọn sổ xuống không bôi đen được: bấm vào ô rồi Ctrl+C
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && e.target.matches?.('select') && e.target.selectedOptions[0])
+      navigator.clipboard?.writeText(e.target.selectedOptions[0].textContent.trim()).catch(() => {});
+  });
+})();
+</script>
+<script>'use strict';
+/* Trang đăng nhóm, mở bằng link chép từ phần mềm (Hội nhóm › Đăng nhóm) trong trình duyệt đã đăng nhập Facebook.
+   Dữ liệu nằm sau dấu # của link nên không gửi lên máy chủ; lượt đăng nhớ trong trình duyệt này.
+   Trang chỉ chép nội dung và mở nhóm; người dùng tự dán, tự bấm đăng. */
+const KHO = 'nhdn' + (/online-demo/.test(location.pathname) ? '-demo' : '') + ':';
+const $ = id => document.getElementById(id);
+const doc = (k, mac) => { try { return JSON.parse(localStorage.getItem(KHO + k)) ?? mac; } catch (e) { return mac; } };
+const ghi = (k, v) => { try { localStorage.setItem(KHO + k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+function el(the, thuoc, ...con) {
+  const e = document.createElement(the);
+  for (const [k, v] of Object.entries(thuoc || {})) if (v != null && v !== false) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k === 'class' ? e.className = v : k in e && typeof v !== 'string' ? e[k] = v : e.setAttribute(k, v);
+  e.append(...con.flat().filter(x => x != null && x !== false));
+  return e;
+}
+const nut = (chu, viec, lop = '') => el('button', { type: 'button', class: lop, onclick: viec }, chu);
+const hai = x => String(x).padStart(2, '0');
+const homNay = () => { const d = new Date(); return `${d.getFullYear()}-${hai(d.getMonth() + 1)}-${hai(d.getDate())}`; };
+const congNgay = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+const hien = iso => iso.slice(8) + '/' + iso.slice(5, 7);
+const hienSo = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+
+let goi = null, mo_the = '', dang = '', mau_chon = null, bao = '';
+/** Link -> gói dữ liệu của một thẻ nhóm; chỉ nhận đúng kiểu, mọi chữ đều hiện bằng textContent. */
+async function moGoi(ma) {
+  const b = Uint8Array.from(atob(ma.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const g = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()), chu = x => typeof x === 'string' ? x : '';
+  if (g.v !== 1 || !/^\w{1,40}$/.test(g.the) || !Array.isArray(g.n) || !Array.isArray(g.mau)) throw new Error('sai kiểu');
+  return { the: g.the, ten: chu(g.ten), via: chu(g.via), ck: Math.max(1, +g.ck || 7), mn: Math.max(1, +g.mn || 10), luc: +g.luc || 0, mau: g.mau.filter(x => typeof x === 'string' && x.trim()),
+    n: g.n.filter(x => /^[\w.-]+$/.test(x[0])).map(x => ({ s: x[0], ten: chu(x[1]) || x[0], tv: +x[2] || 0, luat: chu(x[3]), ngay: /^\d{4}-\d\d-\d\d$/.test(x[4]) ? x[4] : '', lan: +x[5] || 0, hoi: +x[6] || 0 })) };
+}
+async function batDau() {
+  // lượt đã đăng khi còn dùng link demo ở trình duyệt này: bản chính nhận một lần
+  if (KHO === 'nhdn:' && doc('luot', null) === null) { const cu = localStorage.getItem('nhdn-demo:luot'); if (cu) localStorage.setItem(KHO + 'luot', cu); }
+  const h = location.hash.slice(1);
+  goi = null; dang = ''; mau_chon = null; bao = '';
+  if (h.startsWith('the=')) mo_the = h.slice(4);
+  else if (h) {
+    try {
+      const g = await moGoi(h), cu = doc('goi', {})[g.the];
+      if (!cu || cu.luc < g.luc) { const ds = doc('goi', {}); ds[g.the] = g; if (!ghi('goi', ds)) bao = 'Trình duyệt này không cho lưu (đang ở chế độ ẩn danh?). Đóng trang là mất lượt đăng.'; }
+      else if (cu.luc > g.luc) bao = 'Link này cũ hơn link anh đã mở trước đó, nên trang dùng nội dung mới hơn.';
+      mo_the = g.the; goi = doc('goi', {})[g.the] || g;
+    } catch (e) { console.error(e); return trong('Link này bị thiếu hoặc hỏng. Vào phần mềm, Hội nhóm › Đăng nhóm, bấm “Chép link” rồi dán lại cả link.'); }
+  }
+  const ds = Object.values(doc('goi', {}));
+  goi ||= ds.find(g => g.the === mo_the) || ds.sort((a, b) => b.luc - a.luc)[0];
+  if (!goi) return trong('Chưa có thẻ nhóm nào ở trình duyệt này. Vào phần mềm, Hội nhóm › Đăng nhóm, bấm “Chép link” rồi dán vào thanh địa chỉ.');
+  ve();
+}
+function trong(chu) { $('ten').textContent = 'Đăng nhóm'; $('phu').textContent = ''; $('m').replaceChildren(el('section', { class: 'ca' }, el('p', {}, chu))); }
+
+/* luot: mọi lần đăng ở trình duyệt này { id, s: mã nhóm, ngay, kq: 'dang' | 'cho', m: mẫu số, hoi: số người hỏi, via, x: đã bỏ ghi } */
+const cacLuot = () => doc('luot', []);
+function suaLuot(f) { const ds = cacLuot(); f(ds); if (!ghi('luot', ds.filter(l => l.ngay >= congNgay(homNay(), -120)))) bao = 'Trình duyệt không cho lưu lượt đăng.'; ve(); }
+/** Tình hình từng nhóm: ngày đăng gần nhất, số lần, người hỏi, ngày tới lượt lại. */
+function tinhHinh() {
+  const theo = {}, nay = homNay(), bo = doc('bo_qua', {});
+  for (const l of cacLuot()) if (!l.x) (theo[l.s] ||= []).push(l);
+  return goi.n.map((n, i) => {
+    const ds = theo[n.s] || [], cuoi = ds.at(-1), ngay = cuoi && cuoi.ngay >= n.ngay ? cuoi.ngay : n.ngay;
+    const lai = ngay ? congNgay(ngay, goi.ck) : '';
+    return { ...n, i, cuoi: cuoi?.ngay === ngay ? cuoi : null, ngay, lai, lan: Math.max(n.lan, ds.length), hoi: Math.max(n.hoi, ds.reduce((a, l) => a + (l.hoi || 0), 0)), cho: lai > nay, bo: bo[n.s]?.ngay === nay ? bo[n.s].luc : 0 };
+  });
+}
+/** Hàng đợi: nhóm có người hỏi trước, rồi nhóm chưa đăng, rồi nhóm đăng lâu nhất; bỏ qua hôm nay thì xuống cuối. */
+const xepHang = ds => ds.filter(n => !n.cho).sort((a, b) => a.bo - b.bo || (b.hoi > 0) - (a.hoi > 0) || (a.ngay < b.ngay ? -1 : a.ngay > b.ngay ? 1 : 0) || a.i - b.i);
+const mauCua = n => goi.mau.length ? (mau_chon ?? (n?.lan || 0)) % goi.mau.length : 0;
+
+async function chep(chu) {
+  const o = el('textarea', { style: 'position:fixed;left:-9999px', 'aria-hidden': 'true' }); o.value = chu; document.body.append(o); o.select();
+  let duoc = false;
+  try { duoc = document.execCommand('copy'); } catch (e) { /* dùng cách dưới */ }
+  o.remove();
+  if (!duoc) try { await navigator.clipboard.writeText(chu); duoc = true; } catch (e) { /* báo ở nơi gọi */ }
+  return duoc;
+}
+async function moNhom(n) {
+  if (dang !== n.s) { dang = n.s; mau_chon = null; }
+  const chu = goi.mau[mauCua(n)], duoc = chu && await chep(chu);
+  const w = window.open(`https://www.facebook.com/groups/${n.s}/`, '_blank');
+  if (w) w.opener = null;
+  bao = (!chu ? 'Thẻ này chưa có nội dung. ' : duoc ? 'Đã chép nội dung. Sang nhóm bấm vào ô viết bài, Ctrl+V, chọn ảnh rồi đăng. ' : 'Chưa chép được, anh bấm “Chép nội dung” ở bên cạnh. ') + (w ? 'Xong quay lại đây bấm Đã đăng.' : 'Trình duyệt chặn mở trang: cho phép “Cửa sổ bật lên” với trang này rồi bấm lại.');
+  ve();
+}
+function ghiLuot(n, kq) {
+  const m = mauCua(n);
+  dang = ''; mau_chon = null; bao = kq === 'dang' ? `Đã ghi: ${n.ten}.` : `Đã ghi, đang chờ admin duyệt: ${n.ten}.`;
+  suaLuot(ds => ds.push({ id: crypto.randomUUID().replace(/-/g, '').slice(0, 10), s: n.s, ngay: homNay(), kq, m: m + 1, hoi: 0, via: goi.via }));
+}
+function boQua(n) { const b = doc('bo_qua', {}); b[n.s] = { ngay: homNay(), luc: Date.now() }; ghi('bo_qua', b); dang = ''; mau_chon = null; bao = `Bỏ qua hôm nay: ${n.ten}.`; ve(); }
+async function chepKetQua() {
+  const co = new Set(goi.n.map(n => n.s)), ds = cacLuot().filter(l => co.has(l.s));
+  bao = !ds.length ? 'Chưa có lượt đăng nào để chép.' : await chep('NHDN1\t' + JSON.stringify({ the: goi.the, luot: ds })) ? 'Đã chép kết quả. Về phần mềm, Hội nhóm › Đăng nhóm, dán vào ô “Lấy kết quả về”.' : 'Trình duyệt không cho chép. Anh bấm lại một lần nữa.';
+  ve();
+}
+
+function ve() {
+  const th = tinhHinh(), hang = xepHang(th), xong = th.filter(n => n.cho).sort((a, b) => a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : 0), nay = homNay();
+  const n = th.find(x => x.s === dang && !x.cho) || hang[0], hom = th.filter(x => x.cuoi?.ngay === nay).length, m = mauCua(n), cac = Object.values(doc('goi', {}));
+  $('ten').textContent = goi.ten; document.title = `${goi.ten} – Đăng nhóm`;
+  $('phu').textContent = [goi.via, `Hôm nay đã đăng ${hom}/${goi.mn} nhóm`, `còn ${hang.length} nhóm tới lượt`].filter(Boolean).join(' · ');
+  const phuDe = x => [x.tv && `${hienSo(x.tv)} thành viên`, x.ngay ? `đăng lần trước ${hien(x.ngay)}` : 'chưa đăng lần nào', x.hoi && `${x.hoi} người hỏi`, x.bo && 'đã bỏ qua hôm nay'].filter(Boolean).join(' · ');
+  const cuon = document.querySelector('.cuon')?.scrollTop || 0;
+  $('m').replaceChildren(
+    cac.length > 1 ? el('section', { class: 'ca' }, el('label', {}, 'Thẻ nhóm: ', el('select', { onchange: e => { location.hash = 'the=' + e.target.value; } }, cac.map(g => el('option', { value: g.the, selected: g.the === goi.the }, g.ten + (g.via ? ` (${g.via})` : '')))))) : '',
+    el('section', {}, el('h2', {}, 'Nhóm đến lượt'),
+      n ? [el('button', { type: 'button', class: 'toi-luot', onclick: () => moNhom(n) }, n.ten, el('small', {}, phuDe(n)), el('small', {}, 'Bấm để chép nội dung và mở nhóm')),
+        n.luat && el('p', { class: 'nho' }, `Luật nhóm: ${n.luat}`),
+        el('div', { class: 'hang' }, nut('✓ Đã đăng', () => ghiLuot(n, 'dang'), 'chinh'), nut('Chờ duyệt', () => ghiLuot(n, 'cho')), nut('Bỏ qua', () => boQua(n)))]
+        : el('p', {}, th.length ? `Đã đăng hết một vòng. Nhóm tới lượt lại sớm nhất: ngày ${hien(th.map(x => x.lai).sort()[0])}.` : 'Thẻ này chưa có nhóm nào.'),
+      el('p', { class: 'bao', role: 'status' }, bao), n && hom >= goi.mn ? el('p', { class: 'bao' }, `Hôm nay đã đủ ${goi.mn} nhóm. Anh nên nghỉ, mai đăng tiếp.`) : ''),
+    el('section', {}, el('h2', {}, 'Nội dung để dán'),
+      goi.mau.length ? [goi.mau.length > 1 && el('div', { class: 'hang' }, goi.mau.map((_, i) => el('button', { type: 'button', class: i === m ? 'chinh' : '', 'aria-pressed': String(i === m), onclick: () => { mau_chon = i; ve(); } }, `Mẫu ${i + 1}`))),
+        el('textarea', { rows: '9', readOnly: true, 'aria-label': 'Nội dung' }, goi.mau[m]),
+        el('div', { class: 'hang' }, nut('Chép nội dung', async () => { bao = await chep(goi.mau[m]) ? 'Đã chép nội dung.' : 'Trình duyệt không cho chép: bôi đen nội dung rồi Ctrl+C.'; ve(); }), el('span', { class: 'nho' }, 'Muốn sửa thì sửa ở phần mềm rồi chép link mới.'))]
+        : el('p', {}, 'Thẻ này chưa có nội dung. Soạn ở phần mềm rồi chép link mới.')),
+    el('section', {}, el('h2', {}, `Tiếp theo (${hang.filter(x => x !== n).length})`), el('ol', { class: 'cuon' }, hang.filter(x => x !== n).map(x => el('li', {}, nut(x.ten, () => moNhom(x), 'ten'), el('span', { class: 'nho' }, phuDe(x)))))),
+    el('section', {}, el('div', { class: 'hang', style: 'margin-top:0' }, el('h2', { style: 'margin:0' }, `Đã đăng, đang nghỉ (${xong.length})`), el('span', { class: 'day' }), nut('Chép kết quả', chepKetQua)),
+      el('ul', { class: 'cuon' }, xong.map(x => { const l = x.cuoi, doi = f => suaLuot(ds => f(ds.find(y => y.id === l.id)));
+        return el('li', {}, nut(x.ten, () => window.open(`https://www.facebook.com/groups/${x.s}/`, '_blank', 'noopener'), 'ten'), el('span', { class: 'nho' }, `${hien(x.ngay)}${l?.kq === 'cho' ? ' · chờ duyệt' : ''} · tới lượt lại ${hien(x.lai)}`),
+          l && [el('label', { class: 'nho' }, 'Người hỏi ', el('input', { type: 'number', min: '0', value: String(l.hoi || 0), onchange: e => { const v = Math.max(0, Math.trunc(+e.target.value) || 0); doi(y => { y.hoi = v; }); } })),
+            l.kq === 'cho' && nut('Đã duyệt', () => doi(y => { y.kq = 'dang'; }), 'nut'), nut('Bỏ ghi', () => { bao = `Đã bỏ ghi: ${x.ten}, nhóm về lại hàng đợi.`; doi(y => { y.x = 1; }); }, 'nut')]); }))));
+  document.querySelector('.cuon').scrollTop = cuon;
+}
+addEventListener('hashchange', batDau);
+addEventListener('storage', e => { if (goi && e.key?.startsWith(KHO)) ve(); });
+batDau();
+</script>
+</body>
+</html>
