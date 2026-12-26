@@ -150,7 +150,7 @@ function gopTuDemo(a, b) {
     let cu = tim(a.the_nhom, t.id);
     if (!cu) { const so = a.the_nhom.length; cu = themThe(a, t.ten); if (a.the_nhom.length > so) kq.the.push(cu.ten); }
     doi[t.id] = cu.id;
-    for (const v of cacVia(t)) if (!tim(cacVia(cu), v.id) && (coMau(v) || nhomCuaVia(b, t, v).length)) { cu.dang = { via: [...cacVia(cu), { ...sao(v), co_link: false }] }; kq.noi_dung.push(`${cu.ten} · ${v.ten}`); }
+    for (const v of cacVia(t)) if (!tim(cacVia(cu), v.id)) { cu.dang = { via: [...cacVia(cu), { ...sao(v), co_link: false }] }; kq.noi_dung.push(`${cu.ten} · ${v.ten}`); }
   }
   for (const n of b.nhom) {
     const cu = tim(a.nhom, n.id) || nhomCungFb(a, n), ma = doi[n.the] || '';
@@ -158,7 +158,7 @@ function gopTuDemo(a, b) {
     if (!cu) { a.nhom.push({ ...sao(n), the: ma }); kq.nhom++; } else if (ma && !cu.the) { ganThe(cu, ma); kq.chia++; }
     if (cu && n.via && !cu.via && cu.the === ma) { cu.via = n.via; kq.giao++; }
   }
-  for (const v of b.nhat_ky) if (v.loai === 'dang_bai' && /^Mẫu \d/.test(v.ghi_chu) && sang[v.nhom_id] && !tim(a.nhat_ky, v.id)) { a.nhat_ky.push({ ...sao(v), nhom_id: sang[v.nhom_id] }); kq.dang++; }
+  for (const v of b.nhat_ky) if (v.loai === 'dang_bai' && (v.via_id || /^Mẫu \d/.test(v.ghi_chu)) && sang[v.nhom_id] && !tim(a.nhat_ky, v.id)) { a.nhat_ky.push({ ...sao(v), nhom_id: sang[v.nhom_id] }); kq.dang++; }
   const co = new Set(a.tim_nhom.map(khoaNhomFb));
   for (const r of b.tim_nhom) if (!co.has(khoaNhomFb(r)) && !nhomCungFb(a, r)) { a.tim_nhom.push(sao(r)); kq.tim++; }
   a.tu_khoa_nhom = [...new Set([...a.tu_khoa_nhom, ...b.tu_khoa_nhom])].slice(0, 8);
@@ -173,7 +173,7 @@ async function nhanTuDemo() {
   let nhan = false;
   if (b) {
     const demo = chuanHoaHoiNhom(b), kq = gopTuDemo(sao(DEM.hoi_nhom), demo), ke = ds => ds.map(t => `“${t}”`).join(', ');
-    const dong = [kq.the.length && `thẻ nhóm mới: ${ke(kq.the)}`, kq.noi_dung.length && `via và nội dung đăng nhóm: ${ke(kq.noi_dung)}`, kq.nhom && `${kq.nhom} nhóm chưa có ở đây`, kq.chia && `chia thẻ cho ${kq.chia} nhóm chưa có thẻ`, kq.giao && `giao via cho ${kq.giao} nhóm`,
+    const dong = [kq.the.length && `thẻ nhóm mới: ${ke(kq.the)}`, kq.noi_dung.length && `via đăng nhóm: ${ke(kq.noi_dung)}`, kq.nhom && `${kq.nhom} nhóm chưa có ở đây`, kq.chia && `chia thẻ cho ${kq.chia} nhóm chưa có thẻ`, kq.giao && `giao via cho ${kq.giao} nhóm`,
       kq.dang && `${kq.dang} lượt đăng nhóm`, kq.tim && `${kq.tim} nhóm chờ chọn thẻ ở Tìm nhóm FB`].filter(Boolean);
     nhan = dong.length > 0 && await hoiCo('Nhận phần đã nhập ở demo', `Trên bản demo anh có nhập thêm:\n${dong.map(x => `• ${x}`).join('\n')}\n\nChép sang phần mềm? Chỉ thêm phần còn thiếu, những gì đang có ở đây giữ nguyên.`, 'Chép sang', 'Không cần');
     if (nhan) {

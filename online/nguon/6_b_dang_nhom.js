@@ -1,11 +1,12 @@
-/* Hội nhóm › (một thẻ nhóm) › Đăng nhóm: nhiều via cùng lo một thẻ nhóm. Mỗi via có cài đặt, mẫu nội dung, nhóm quản lý riêng (the_nhom[].dang.via, nhom[].via).
-   Mỗi via một link cố định dang-nhom.html#via=<mã>. Nội dung không nằm trong link mà ở <Thư mục gốc>/NamHong_DangNhom/noidung_<mã>.json (phần mềm ghi, trang đọc);
+/* Hội nhóm › (một thẻ nhóm) › Đăng nhóm: nhiều via cùng lo một thẻ nhóm. Mỗi via có cài đặt, nhóm quản lý riêng (the_nhom[].dang.via, nhom[].via); một nhóm chỉ một via.
+   Nội dung bài anh dán ngay ở trang dang-nhom.html, phần mềm không soạn (mau: chỉ còn để chuyển nội dung đã soạn ở bản cũ sang trang).
+   Link chép ra: dang-nhom.html#via=<mã>&d=<danh sách nhóm>. Trang nhớ danh sách rồi tự rút còn #via=<mã>, dùng mãi được.
+   Nối thêm thư mục <Thư mục gốc>/NamHong_DangNhom thì khỏi chép qua lại: phần mềm ghi danh sách nhóm vào noidung_<mã>.json, trang đọc;
    trang ghi lượt đăng vào ketqua_<mã>.json, phần mềm đọc về nhật ký. Mỗi file chỉ một bên ghi nên không đè nhau.
    Các file này chỉ có tên nhóm, link nhóm, luật nhóm, nội dung, lượt đăng; KHÔNG chứa mã Facebook, khách hàng. Người dùng tự dán, tự đăng. */
 const TM_DANG = LA_DEMO ? 'NamHong_DangNhom_demo' : 'NamHong_DangNhom';
-const viaMoi = (ten, f = {}) => ({ id: maMoi(), ten, chu_ky: 7, moi_ngay: 10, mau: [''], ...f });
+const viaMoi = (ten, f = {}) => ({ id: maMoi(), ten, chu_ky: 7, moi_ngay: 10, mau: [], ...f });
 const cacVia = t => t.dang?.via || [];
-const coMau = v => v.mau.some(m => m.trim());
 /** Bản 2.3.6: mỗi thẻ một bộ cài đặt. Đổi thành một via giữ mọi nhóm của thẻ; mã via = mã thẻ để trang đã mở ở trình duyệt via nhận ra. */
 function doiDangCu(d) {
   for (const t of d.the_nhom) if (t.dang && !Array.isArray(t.dang.via)) {
@@ -20,16 +21,16 @@ const nhomCuaVia = (d, t, v) => d.nhom.filter(n => n.the === t.id && n.via === v
 /** Nhóm via đăng được: có link, không cấm đăng bán. */
 const deDang = ds => ds.filter(n => /^[\w.-]+$/.test(maNhomTuLink(n.link)) && n.cho_dang_ban !== 'khong');
 function goiVia(d, t, v) {
-  return { v: 1, the: v.id, ten: t.ten, via: v.ten, ck: v.chu_ky, mn: v.moi_ngay, mau: v.mau.filter(m => m.trim()),
+  return { v: 1, the: v.id, ten: t.ten, via: v.ten, ck: v.chu_ky, mn: v.moi_ngay, mau: (v.mau || []).filter(m => m.trim()),
     n: deDang(nhomCuaVia(d, t, v)).map(n => { const x = viecCuaNhom(d, n.id, 'dang_bai'); return [maNhomTuLink(n.link), n.ten, n.thanh_vien || 0, (n.luat || '').slice(0, 200), x.map(y => y.ngay).sort().at(-1) || '', x.length, tong(x, y => y.so)]; }) };
 }
 const trangDang = () => new URL('dang-nhom.html', location.href.split('#')[0]).href;
-/** Link kèm sẵn dữ liệu, cho trình duyệt không chọn được thư mục. Đổi nội dung thì phải chép lại. */
-async function linkKemDuLieu(g) {
-  const b = new Uint8Array(await new Response(new Blob([JSON.stringify({ ...g, luc: Date.now() })]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+/** Link mở là chạy ngay, chưa cần nối thư mục. tm: tên Thư mục gốc để trang chỉ cho anh chọn. */
+async function linkVia(g, tm) {
+  const b = new Uint8Array(await new Response(new Blob([JSON.stringify({ ...g, tm, luc: Date.now() })]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
   let s = '';
   for (const x of b) s += String.fromCharCode(x);
-  return trangDang() + '#' + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${trangDang()}#via=${g.the}&d=` + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 /** Lượt đăng -> nhật ký (giữ mãi). Nhận lại nhiều lần không ghi trùng vì mỗi lượt có mã riêng. */
 function nhanLuot(d, luot) {
@@ -38,7 +39,7 @@ function nhanLuot(d, luot) {
     if (!/^\w{6,20}$/.test(l?.id) || !docNgay(l.ngay)) continue;
     const cu = tim(d.nhat_ky, l.id), n = theo.get(l.s);
     if (l.x) { if (cu) { d.nhat_ky = d.nhat_ky.filter(v => v !== cu); kq.sua++; } continue; }
-    const moi = { so: docSo(l.hoi), ghi_chu: `Mẫu ${docSo(l.m)}${l.kq === 'cho' ? ' · chờ duyệt' : ''}` };
+    const moi = { so: docSo(l.hoi), ghi_chu: `${typeof l.b === 'string' && l.b.trim() ? l.b.replace(/\s+/g, ' ').trim().slice(0, 80) : `Mẫu ${docSo(l.m)}`}${l.kq === 'cho' ? ' · chờ duyệt' : ''}` };
     if (cu) { moi.so = Math.max(cu.so || 0, moi.so); if (cu.so !== moi.so || cu.ghi_chu !== moi.ghi_chu) { Object.assign(cu, moi); kq.sua++; } continue; }
     if (!n) { kq.khong_thay++; continue; }
     Object.assign(ghiViec(d, 'dang_bai', { nhom_id: n.id, nick: String(l.via || '').slice(0, 60), ...moi }), { id: l.id, ngay: docNgay(l.ngay), luc: /^\d\d:\d\d$/.test(l.gio) ? l.gio : '', via_id: String(l.v || '').slice(0, 40), ten_nhom: n.ten });
@@ -63,16 +64,15 @@ class TheDangNhom {
     /* màn hình các via */
     this.ds_via = el('div', { class: 'luoi-the' }); this.chua_giao = nho();
     this.loc_ls = el('select', { 'aria-label': 'Lịch sử của via', onchange: () => this.veLichSu() }); this.dem_ls = nho();
-    this.bang_ls = new Bang([['Ngày', 120], ['Via', 130], ['Nhóm', 330], ['Bài đăng', 170], ['Người hỏi', 90]]);
+    this.bang_ls = new Bang([['Ngày', 120], ['Via', 130], ['Nhóm', 300], ['Bài đăng', 230], ['Người hỏi', 90]]);
     this.trang_ds = el('div', {},
-      hangNut(nut('+ Thêm via', () => this.themVia(), 'chinh'), this.chua_giao), el('p', { class: 'nho' }, 'Mỗi via có nội dung, nhóm quản lý và link riêng. Bấm vào một via để cài đặt.'), this.ds_via,
+      hangNut(nut('+ Thêm via', () => this.themVia(), 'chinh'), this.chua_giao), el('p', { class: 'nho' }, 'Mỗi via có nhóm quản lý và link riêng. Bấm vào một via để cài đặt.'), this.ds_via,
       el('fieldset', {}, el('legend', {}, 'Lịch sử đăng'), hangNut('Xem:', this.loc_ls, this.dem_ls), this.bang_ls.e));
     /* màn hình một via */
     this.ten_via = el('h2');
     this.o_ten = el('input', { maxlength: '60', onchange: luu }); this.o_ck = el('input', { type: 'number', min: '1', max: '60', onchange: luu }); this.o_mn = el('input', { type: 'number', min: '1', max: '50', onchange: luu });
     this.dem_nhom = nho(); this.ds_nhom = el('div', { class: 'ds-page', style: '--cot:2' });
-    this.ds_mau = el('div'); this.bao_luu = nho();
-    this.o_link = el('input', { readOnly: true, 'aria-label': 'Link của via', onclick: () => this.o_link.select() }); this.bao = el('p', { class: 'nho', role: 'status' });
+    this.bao = el('p', { class: 'nho', role: 'status' });
     this.o_kq = el('textarea', { rows: '2', 'aria-label': 'Dán kết quả', placeholder: 'Bấm vào đây rồi Ctrl+V', oninput: () => this.nhanDan() }); this.bao_kq = el('p', { class: 'nho', role: 'status' });
     const o = (ten, e, goi_y) => el('label', { class: 'o' }, ten, e, goi_y && nho(goi_y));
     this.trang_via = el('div', { hidden: true },
@@ -80,13 +80,12 @@ class TheDangNhom {
       el('fieldset', {}, el('legend', {}, '1 · Cài đặt của via'),
         el('div', { class: 'ba-cot' }, o('Tên via', this.o_ten, 'Tên để anh nhớ, VD: Via 1 (Chrome 1)'), o('Đăng lại sau (ngày)', this.o_ck, 'Nhóm vừa đăng nghỉ chừng này ngày'), o('Mỗi ngày (nhóm)', this.o_mn, 'Đủ số thì trang nhắc nghỉ'))),
       el('fieldset', {}, el('legend', {}, '2 · Nhóm via này quản lý'), hangNut(nut('Chọn hết nhóm chưa giao', () => this.giaoHet()), this.dem_nhom), this.ds_nhom,
-        el('p', { class: 'nho' }, 'Mỗi nhóm do một via quản lý. Tick nhóm đang ở via khác là chuyển nhóm sang via này.')),
-      el('fieldset', {}, el('legend', {}, '3 · Nội dung để đăng'), this.ds_mau, hangNut(nut('+ Thêm mẫu', () => this.themMau()), nut('Lưu nội dung', async () => { await this.luu(); this.bao_luu.textContent = 'Đã lưu nội dung.'; }, 'chinh'), this.bao_luu)),
-      el('fieldset', {}, el('legend', {}, '4 · Link của via, dùng mãi một link'), hangNut(nut('Chép link', () => this.chepLink(), 'chinh'), this.o_link), this.bao,
-        el('p', { class: 'nho' }, `Dán link vào trình duyệt đã đăng nhập via, lưu dấu trang lại. Lần đầu trang hỏi thư mục: chọn “${TM_DANG}” trong Thư mục gốc. Sau đó sửa nội dung hay đổi nhóm ở đây, link giữ nguyên và tự lấy bản mới.`),
-        el('details', {}, el('summary', {}, 'Trình duyệt của via không chọn được thư mục?'),
-          el('p', { class: 'nho' }, 'Dùng link kèm sẵn dữ liệu. Link này phải chép lại mỗi khi đổi nội dung hoặc nhóm, và kết quả phải dán về bằng tay.'), hangNut(nut('Chép link kèm dữ liệu', () => this.chepLinkDai())),
-          el('p', { class: 'nho' }, 'Dán kết quả (nút “Chép kết quả” ở trang đăng nhóm):'), this.o_kq, this.bao_kq)));
+        el('p', { class: 'nho' }, 'Nhóm via khác đã nhận thì không hiện ở đây. Muốn chuyển nhóm sang via này thì bỏ tick ở via kia trước.')),
+      el('fieldset', {}, el('legend', {}, '3 · Link của via'), hangNut(nut('Chép link', () => this.chepLink(), 'chinh')), this.bao,
+        el('p', { class: 'nho' }, 'Dán link vào Chrome đã đăng nhập via là dùng được ngay, rồi lưu dấu trang để lần sau mở lại. Nội dung bài anh dán thẳng ở trang đó.'),
+        this.noi_tm = el('p', { class: 'nho' }),
+        el('details', {}, el('summary', {}, 'Trang của via chưa nối thư mục? Dán kết quả vào đây'),
+          el('p', { class: 'nho' }, 'Ở trang của via bấm “Chép kết quả” rồi dán vào ô dưới. Khi đổi nhóm thì chép lại link.'), this.o_kq, this.bao_kq)));
     this.e = el('div', { class: 'dang-nhom' }, this.hang_dl, this.trang_ds, this.trang_via);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && this.e.offsetParent) this.dongBo(false); });
   }
@@ -94,7 +93,7 @@ class TheDangNhom {
   get t() { return tim(this.d.the_nhom, this.hn.loc_the); }
   get v() { return this.t && tim(cacVia(this.t), this.via); }
   mo() { this.ve(); return this.dongBo(false); }
-  moVia(id) { this.via = id; this.bao.textContent = this.bao_kq.textContent = this.bao_luu.textContent = ''; document.activeElement?.blur(); this.ve(); }
+  moVia(id) { this.via = id; this.bao.textContent = this.bao_kq.textContent = ''; document.activeElement?.blur(); this.ve(); }
 
   /* ---------- hiện */
   ve() {
@@ -103,8 +102,7 @@ class TheDangNhom {
     this.trang_ds.hidden = !!v; this.trang_via.hidden = !v;
     if (!v) { this.via = ''; this.veDs(); return; }
     for (const [o, x] of [[this.o_ten, v.ten], [this.o_ck, v.chu_ky], [this.o_mn, v.moi_ngay]]) if (o !== document.activeElement) o.value = x;
-    this.o_link.value = `${trangDang()}#via=${v.id}`;
-    if (!this.ds_mau.contains(document.activeElement)) this.veMau(v.mau);   // đang gõ dở thì không vẽ đè
+    kv.doc('goc').then(g => { this.noi_tm.textContent = g ? `Nối thư mục một lần ở trang đó thì danh sách nhóm và kết quả tự qua lại: bấm “Nối thư mục”, chọn “${g.name}”.` : 'Muốn danh sách nhóm và kết quả tự qua lại thì chọn Thư mục gốc ở thẻ Cài đặt trước.'; });
     this.veNhom(); this.veDem();
   }
   /** Lượt đăng của một via (lượt ghi ở 2.3.6 chưa có mã via thì theo tên). */
@@ -131,31 +129,25 @@ class TheDangNhom {
     this.bang_ls.ve(loc.slice(0, 500).map(x => { const n = tim(this.d.nhom, x.nhom_id); return { id: x.id, o: [`${hienNgay(x.ngay)} ${x.luc}`, ten(x), n ? this.hn.oTen(n) : x.ten_nhom || '(nhóm đã xóa)', x.ghi_chu, x.so || ''] }; }));
   }
   veNhom() {
-    const ds = cacVia(this.t), cua = n => tim(ds, n.via), phu = n => [n.thanh_vien && hienSo(n.thanh_vien), n.via !== this.via && cua(n) && `đang ở ${cua(n).ten}`, !maNhomTuLink(n.link) && 'chưa có link', n.cho_dang_ban === 'khong' && 'cấm đăng bán'].filter(Boolean).join(' · ');
-    const hang = n => n.via === this.via ? 0 : cua(n) ? 2 : 1;
-    this.ds_nhom.replaceChildren(...this.d.nhom.filter(n => n.the === this.t.id).sort((a, b) => hang(a) - hang(b) || (b.thanh_vien || 0) - (a.thanh_vien || 0)).map(n => el('label', {},
-      el('input', { type: 'checkbox', checked: n.via === this.via, onchange: e => { n.via = e.target.checked ? this.via : ''; e.target.closest('label').querySelector('.nho').textContent = phu(n); return this.luu(); } }),
-      el('span', {}, n.ten, ' ', nho(phu(n))))));
-    if (!this.ds_nhom.children.length) this.ds_nhom.append(nho('Thẻ này chưa có nhóm nào.'));
+    const ds = cacVia(this.t), trong = this.d.nhom.filter(n => n.the === this.t.id), hien = trong.filter(n => n.via === this.via || !tim(ds, n.via));
+    this.ds_nhom.replaceChildren(...hien.sort((a, b) => (b.via === this.via) - (a.via === this.via) || (b.thanh_vien || 0) - (a.thanh_vien || 0)).map(n => el('label', {},
+      el('input', { type: 'checkbox', checked: n.via === this.via, onchange: e => { n.via = e.target.checked ? this.via : ''; return this.luu(); } }),
+      el('span', {}, n.ten, ' ', nho([n.thanh_vien && hienSo(n.thanh_vien), !maNhomTuLink(n.link) && 'chưa có link', n.cho_dang_ban === 'khong' && 'cấm đăng bán'].filter(Boolean).join(' · '))))));
+    if (!hien.length) this.ds_nhom.append(nho(trong.length ? 'Nhóm trong thẻ đã giao hết cho các via khác.' : 'Thẻ này chưa có nhóm nào.'));
   }
   veDem() {
     const s = this.soLieu(this.v);
+    const ds = cacVia(this.t), khac = this.d.nhom.filter(n => n.the === this.t.id && n.via !== this.via && tim(ds, n.via)).length;
     this.ten_via.textContent = this.v.ten;
-    this.dem_nhom.textContent = `Đang quản lý ${s.nhom} nhóm` + (s.nhom > s.dang ? `, ${s.nhom - s.dang} nhóm không đưa vào link vì chưa có link hoặc cấm đăng bán` : '');
-  }
-  veMau(mau) {
-    this.ds_mau.replaceChildren(...mau.map((m, i) => el('div', { class: 'mau-dang' }, hangNut(el('b', {}, `Mẫu ${i + 1}`), day(), mau.length > 1 && nut('Xóa mẫu', () => this.xoaMau(i))),
-      el('textarea', { rows: '5', 'aria-label': `Nội dung mẫu ${i + 1}`, placeholder: 'Nội dung bài đăng của via này', onchange: () => this.luu() }, m))));
+    this.dem_nhom.textContent = `Đang quản lý ${s.nhom} nhóm` + (khac ? ` · ${khac} nhóm via khác đã nhận` : '') + (s.nhom > s.dang ? `, ${s.nhom - s.dang} nhóm không đưa vào link vì chưa có link hoặc cấm đăng bán` : '');
   }
 
   /* ---------- sửa */
-  mauDangGo() { return [...this.ds_mau.querySelectorAll('textarea')].map(e => e.value); }
-  async luu(mau = this.mauDangGo()) {
+  async luu() {
     const v = this.v;
     if (!v) return;
     const so = (o, mac, max) => Math.min(max, Math.max(1, docSo(o.value) || mac)), ten = this.o_ten.value.replace(/\s+/g, ' ').trim();
-    Object.assign(v, { ten: ten || v.ten, chu_ky: so(this.o_ck, 7, 60), moi_ngay: so(this.o_mn, 10, 50), mau });
-    this.bao_luu.textContent = mau.length > 1 ? 'Mỗi lần tới lượt, nhóm nhận mẫu kế tiếp.' : '';
+    Object.assign(v, { ten: ten || v.ten, chu_ky: so(this.o_ck, 7, 60), moi_ngay: so(this.o_mn, 10, 50) });
     await luuHoiNhom(); this.veDem();
     await this.gui(false);
   }
@@ -171,7 +163,7 @@ class TheDangNhom {
   }
   async xoaVia() {
     const v = this.v, t = this.t;
-    if (!await hoiCo('Xóa via', `Xóa “${v.ten}”? Nội dung soạn cho via này mất, các nhóm về “chưa giao via”. Lịch sử đăng vẫn giữ.`, 'Xóa')) return;
+    if (!await hoiCo('Xóa via', `Xóa “${v.ten}”? Các nhóm của via về “chưa giao via”. Lịch sử đăng vẫn giữ.`, 'Xóa')) return;
     t.dang.via = cacVia(t).filter(x => x !== v);
     for (const n of this.d.nhom) if (n.via === v.id) n.via = '';
     await luuHoiNhom(); this.moVia('');
@@ -181,34 +173,15 @@ class TheDangNhom {
     for (const n of this.d.nhom) if (n.the === this.t.id && !tim(ds, n.via)) n.via = this.via;
     await this.luu(); this.veNhom();
   }
-  async themMau() { const m = [...this.mauDangGo(), '']; await this.luu(m); this.veMau(m); this.ds_mau.lastChild.querySelector('textarea').focus(); }
-  async xoaMau(i) {
-    const m = this.mauDangGo();
-    if (m[i].trim() && !await hoiCo('Xóa mẫu', `Xóa mẫu ${i + 1}?\n“${m[i].slice(0, 120)}”`, 'Xóa')) return;
-    m.splice(i, 1); await this.luu(m); this.veMau(m);
-  }
 
   /* ---------- link và thư mục chung */
-  /** Đủ nội dung và nhóm chưa; thiếu thì báo. */
-  async sanSang() {
-    await this.luu();
-    const g = goiVia(this.d, this.t, this.v);
-    if (!g.mau.length) await baoTin('Chưa có nội dung', 'Soạn ít nhất một mẫu nội dung ở mục 3 trước.');
-    else if (!g.n.length) await baoTin('Chưa có nhóm', 'Via này chưa có nhóm nào đăng được. Tick nhóm ở mục 2 (nhóm cần có link và không cấm đăng bán).');
-    else return g;
-    return null;
-  }
   async chepLink() {
-    if (!await this.sanSang()) return;
-    if (!await kv.doc('goc')) return baoTin('Chưa có Thư mục gốc', 'Link cố định cần Thư mục gốc để chứa nội dung. Vào thẻ Cài đặt, mục “Thư mục gốc trên máy này”, bấm Chọn… rồi quay lại đây.\n\nNếu chưa chọn được thì dùng “Chép link kèm dữ liệu” ở cuối trang này.');
-    this.v.co_link = true;
-    if (!await this.gui(true)) return baoTin('Chưa ghi được nội dung', 'Phần mềm chưa được phép ghi vào Thư mục gốc. Bấm Chép link lần nữa rồi chọn “Cho phép”.');
-    await luuHoiNhom();
-    if (await chep(this.o_link.value)) this.bao.textContent = `Đã chép link của ${this.v.ten}. Sang trình duyệt của via, dán vào thanh địa chỉ rồi Enter.`;
-  }
-  async chepLinkDai() {
-    const g = await this.sanSang(), link = g && await linkKemDuLieu(g);
-    if (link && await chep(link)) this.bao_kq.textContent = `Đã chép link kèm dữ liệu (${g.n.length} nhóm, ${g.mau.length} mẫu).`;
+    await this.luu();
+    const v = this.v, g = goiVia(this.d, this.t, v), goc = await kv.doc('goc');
+    if (!g.n.length) return baoTin('Chưa có nhóm', 'Via này chưa có nhóm nào đăng được. Tick nhóm ở mục 2 (nhóm cần có link và không cấm đăng bán).');
+    if (!v.co_link) { v.co_link = true; await luuHoiNhom(); }
+    if (goc) await this.gui(true);
+    if (await chep(await linkVia(g, goc ? goc.name : ''))) this.bao.textContent = `Đã chép link của ${v.ten} (${g.n.length} nhóm). Sang Chrome của via, dán vào thanh địa chỉ rồi Enter.`;
   }
   /** Thư mục chung. hoi = true khi anh vừa bấm: được phép hiện hộp xin quyền. */
   async thuMuc(hoi) {
@@ -217,7 +190,7 @@ class TheDangNhom {
     if (goc.queryPermission && await goc.queryPermission({ mode: 'readwrite' }) !== 'granted' && !(hoi && await xinQuyen(goc))) return null;
     return goc.getDirectoryHandle(TM_DANG, { create: true });
   }
-  /** Ghi nội dung mới cho mọi via đã chép link. Trả về false nếu chưa có quyền. Các lần gọi xếp hàng để không ghi chồng. */
+  /** Ghi danh sách nhóm mới cho mọi via đã chép link. Trả về false nếu chưa có quyền. Các lần gọi xếp hàng để không ghi chồng. */
   gui(hoi) { return this.dang_gui = (this.dang_gui || Promise.resolve()).catch(() => {}).then(() => this.lamGui(hoi)); }
   async lamGui(hoi) {
     const can = this.d.the_nhom.flatMap(t => cacVia(t).filter(v => v.co_link).map(v => [v, JSON.stringify(goiVia(this.d, t, v))]));
@@ -234,7 +207,7 @@ class TheDangNhom {
       }
     } catch (e) { console.warn('chưa ghi được nội dung đăng nhóm', e); tm = null; }
     this.hang_dl.hidden = false; this.nut_dl.hidden = !!tm;
-    this.bao_dl.textContent = tm ? `Link các via đã có nội dung mới nhất, lúc ${bayGioChu().slice(11)}.` : 'Link các via chưa nhận nội dung mới, phần mềm cần được phép mở Thư mục gốc.';
+    this.bao_dl.textContent = tm ? `Đã ghi danh sách nhóm mới nhất vào thư mục ${TM_DANG}, lúc ${bayGioChu().slice(11)}.` : 'Trang các via chưa nhận danh sách nhóm mới, phần mềm cần được phép mở Thư mục gốc.';
     return !!tm;
   }
   /** Lấy lượt đăng các via đã ghi, rồi gửi nội dung mới. */

@@ -126,7 +126,7 @@ class TheHoiNhom {
   }
   async xoaThe() {
     const o = await this.oChonTheCoSan();
-    if (!o || !await hop('Xóa thẻ nhóm', [el('label', { class: 'o' }, 'Thẻ nhóm cần xóa', o), doanChu(`Chỉ xóa thẻ. Các nhóm bên trong vẫn còn, chuyển về “${CHUA_CO_THE}”. Via và nội dung soạn ở Đăng nhóm của thẻ này sẽ mất, lịch sử đăng vẫn giữ.`)], [['Xóa thẻ nhóm', true, 'chinh'], ['Hủy', null]])) return;
+    if (!o || !await hop('Xóa thẻ nhóm', [el('label', { class: 'o' }, 'Thẻ nhóm cần xóa', o), doanChu(`Chỉ xóa thẻ. Các nhóm bên trong vẫn còn, chuyển về “${CHUA_CO_THE}”. Các via ở Đăng nhóm của thẻ này sẽ mất, lịch sử đăng vẫn giữ.`)], [['Xóa thẻ nhóm', true, 'chinh'], ['Hủy', null]])) return;
     xoaThe(this.d, o.value);
     await this.luu();
   }

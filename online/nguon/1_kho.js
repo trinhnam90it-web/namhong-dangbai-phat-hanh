@@ -48,6 +48,10 @@ async function chepTuBanDangDung() {
         const cu = await kv.doc(k);
         if (cu?.tim_nhom?.length || cu?.the_nhom?.length) continue;
       }
+      if (k === 'hoi_nhom') {   // via đã thêm ở demo mà bản chính chưa có kiểu via: giữ phần ở demo
+        const co_via = x => x?.the_nhom?.some(t => Array.isArray(t.dang?.via) && t.dang.via.length);
+        if (!co_via(gt[i]) && co_via(await kv.doc(k))) continue;
+      }
       await kv.ghi(k, gt[i]);
     }
   } finally { d.close(); }
