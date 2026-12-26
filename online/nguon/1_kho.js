@@ -42,9 +42,9 @@ async function chepTuBanDangDung() {
     const s = d.transaction('kv', 'readonly').objectStore('kv'), doc = y => new Promise((ok, hong) => { y.onsuccess = () => ok(y.result); y.onerror = () => hong(y.error); });
     const [khoa, gt] = await Promise.all([doc(s.getAllKeys()), doc(s.getAll())]);
     for (const [i, k] of khoa.entries()) if (/^(config|hoi_nhom|goc)$|^(tm|nhac):/.test(k)) {
-      if (k === 'hoi_nhom' && !gt[i]?.tim_nhom) {   // bản chính chưa có thẻ Tìm nhóm FB: giữ danh sách đã nhập ở demo
-        const { tim_nhom = [], tu_khoa_nhom = [] } = await kv.doc(k) || {};
-        Object.assign(gt[i], { tim_nhom, tu_khoa_nhom });
+      if (k === 'hoi_nhom' && !gt[i]?.the_nhom) {   // bản chính chưa có Tìm nhóm FB, thẻ nhóm: giữ nguyên phần đã nhập, đã chia ở demo
+        const cu = await kv.doc(k);
+        if (cu?.tim_nhom?.length || cu?.the_nhom?.length) continue;
       }
       await kv.ghi(k, gt[i]);
     }

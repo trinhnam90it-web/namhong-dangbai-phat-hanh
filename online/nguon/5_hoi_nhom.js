@@ -47,12 +47,13 @@ const hienTien = n => n ? hienSo(n) + ' đ' : '';
 
 /* ---------- lưu / đọc ---------- */
 const duLieuTrong = () => ({ phien_ban: 1, cai_dat: { nick: ['Nick cá nhân', 'Fanpage'], gioi_han_nhan_tin: 5, so_nhom_giu: 5, ngay_danh_gia: 7, cong_cu_logo: '', ngay_nhan_lai: 2 },
-  tu_khoa: [...TU_KHOA_MAC_DINH], nhom: [], khach: [], doi_tac: [], nhat_ky: [], tim_nhom: [], tu_khoa_nhom: [] });
+  tu_khoa: [...TU_KHOA_MAC_DINH], nhom: [], khach: [], doi_tac: [], nhat_ky: [], tim_nhom: [], tu_khoa_nhom: [], the_nhom: [] });
 function chuanHoaHoiNhom(cu) {
   const d = duLieuTrong();
   if (!cu) return d;
   const kq = { ...d, ...cu, cai_dat: { ...d.cai_dat, ...(cu.cai_dat || {}) } };
-  for (const k of ['nhom', 'khach', 'doi_tac', 'nhat_ky', 'tu_khoa', 'tim_nhom', 'tu_khoa_nhom']) if (!Array.isArray(kq[k])) kq[k] = d[k];
+  for (const k of ['nhom', 'khach', 'doi_tac', 'nhat_ky', 'tu_khoa', 'tim_nhom', 'tu_khoa_nhom', 'the_nhom']) if (!Array.isArray(kq[k])) kq[k] = d[k];
+  kq.nhom = kq.nhom.map(n => ({ the: '', ...n }));
   return kq;
 }
 /** Ghi + mỗi ngày giữ 1 bản sao lưu, giữ 30 bản gần nhất. */
@@ -75,7 +76,7 @@ function ghiViec(d, loai, { nhom_id = '', khach_id = '', doi_tac_id = '', nick =
 /* ---------- 1. nhóm ---------- */
 function themNhom(d, f) {
   const n = layTruong({ id: maMoi(), ten: '', link: '', thanh_vien: 0, chu_de: '', cho_dang_ban: 'chua_ro', luat: '', admin: '', ngay_vao: homNay(),
-    trang_thai: 'lam_quen', ghi_chu: '', quyen: '', bai_ngay: '', mo_ta: '', tu_khoa_tim: '' }, f);
+    trang_thai: 'lam_quen', ghi_chu: '', quyen: '', bai_ngay: '', mo_ta: '', tu_khoa_tim: '', the: '' }, f);
   n.thanh_vien = docThanhVien(n.thanh_vien);
   n.ngay_vao = docNgay(n.ngay_vao) || homNay();
   d.nhom.push(n);
@@ -84,6 +85,19 @@ function themNhom(d, f) {
 function xoaNhom(d, ma) {
   d.nhom = d.nhom.filter(n => n.id !== ma);
   for (const k of d.khach) if (k.nguon_nhom_id === ma) k.nguon_nhom_id = '';
+}
+/** Thẻ phân loại nhóm: the_nhom = [{ id, ten }], mỗi nhóm thuộc nhiều nhất một thẻ (nhom.the = id). */
+const tenThe = (d, ma) => tim(d.the_nhom, ma)?.ten || '';
+function themThe(d, ten) {
+  ten = ten.replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (!ten) return null;
+  let t = d.the_nhom.find(x => x.ten.toLowerCase() === ten.toLowerCase());
+  if (!t) d.the_nhom.push(t = { id: maMoi(), ten });
+  return t;
+}
+function xoaThe(d, ma) {
+  d.the_nhom = d.the_nhom.filter(t => t.id !== ma);
+  for (const n of d.nhom) if (n.the === ma) n.the = '';
 }
 const ngayThu = n => cachNgay(docNgay(n.ngay_vao) || homNay(), homNay()) + 1;
 const viecCuaNhom = (d, ma, loai = null, tu = '', den = '') => d.nhat_ky.filter(v => v.nhom_id === ma && (!loai || v.loai === loai) && (!tu || v.ngay >= tu) && (!den || v.ngay <= den));
@@ -340,9 +354,9 @@ function viecHomNay(d) {
 function xuatCsv(d) {
   const ten_nhom = Object.fromEntries(d.nhom.map(n => [n.id, n.ten])), ten_kh = Object.fromEntries(d.khach.map(k => [k.id, k.ten]));
   return {
-    'nhom.csv': [['Tên nhóm', 'Link', 'Thành viên', 'Chủ đề', 'Đăng bán', 'Luật', 'Admin', 'Ngày vào', 'Trạng thái', 'Khách', 'Chốt', 'Doanh số', 'Bình luận', 'Bài đăng', 'Tương tác', 'Điểm', 'Ghi chú', 'Quyền riêng tư', 'Bài/ngày', 'Mô tả', 'Từ khóa'],
+    'nhom.csv': [['Tên nhóm', 'Link', 'Thành viên', 'Chủ đề', 'Đăng bán', 'Luật', 'Admin', 'Ngày vào', 'Trạng thái', 'Khách', 'Chốt', 'Doanh số', 'Bình luận', 'Bài đăng', 'Tương tác', 'Điểm', 'Ghi chú', 'Quyền riêng tư', 'Bài/ngày', 'Mô tả', 'Từ khóa', 'Thẻ'],
       ...d.nhom.map(n => { const s = soLieuNhom(d, n); return [n.ten, n.link, n.thanh_vien, n.chu_de, tenCua(CHO_DANG_BAN, n.cho_dang_ban), n.luat, n.admin, hienNgay(n.ngay_vao), tenCua(TRANG_THAI_NHOM, n.trang_thai),
-        s.khach, s.chot, s.doanh_so, s.binh_luan, s.bai, s.tuong_tac, s.diem, n.ghi_chu, n.quyen, n.bai_ngay, n.mo_ta, n.tu_khoa_tim]; })],
+        s.khach, s.chot, s.doanh_so, s.binh_luan, s.bai, s.tuong_tac, s.diem, n.ghi_chu, n.quyen, n.bai_ngay, n.mo_ta, n.tu_khoa_tim, tenThe(d, n.the)]; })],
     'khach.csv': [['Tên', 'Doanh nghiệp', 'Loại khách', 'Facebook', 'Fanpage', 'SĐT/Zalo', 'Từ nhóm', 'Nick', 'Bước', 'Nhu cầu', 'Số lượng', 'Giá trị', 'Ngày thêm', 'Nhắn lại', 'Ngày chốt', 'Ghi chú', 'Lịch sử'],
       ...d.khach.map(k => [k.ten, k.doanh_nghiep, k.loai_khach, k.link_fb, k.fanpage, k.sdt, ten_nhom[k.nguon_nhom_id], k.nick, tenCua(BUOC_KHACH, k.buoc), k.nhu_cau, k.so_luong, k.gia_tri,
         hienNgay(k.ngay_tao), hienNgay(k.ngay_nhan_lai), hienNgay(k.ngay_chot), k.ghi_chu, (k.lich_su || []).map(x => `${hienNgay(x.ngay)}: ${x.noi_dung}`).join(' | ')])],
