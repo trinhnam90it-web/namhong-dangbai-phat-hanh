@@ -1,6 +1,5 @@
 /* Thẻ "Hội nhóm" – giao diện, chuyển từ giao_dien_hoi_nhom.py 2.2.1. */
 const CHUA_CO_THE = 'Chưa có thẻ nhóm', THE_MOI = '+ Thẻ nhóm mới…';
-const LINK_LAY_NHOM = '../lay-nhom.html';
 
 class TheHoiNhom {
   constructor() {
@@ -20,7 +19,7 @@ class TheHoiNhom {
     const v = viecHomNay(this.d), tin = this.nick.map(n => `${n} ${demNhanTin(this.d, n)}/${this.gioiHan}`).join(', ') || 'chưa đặt nick';
     let s = `Nhóm cần làm: ${v.nhom_can_lam}   ·   Khách cần nhắn lại: ${v.khach_nhan_lai}   ·   Đối tác cần liên hệ: ${v.doi_tac_nhan_lai}   ·   Săn hôm nay: ${v.san_hom_nay} bài   ·   Tin nhắn: ${tin}`;
     if (v.nhom_cham_diem) s += `\n${v.nhom_cham_diem} nhóm đã đủ ngày làm quen → vào thẻ "1. Nhóm" bấm "Chấm điểm giữ / bỏ".`;
-    else if (!this.d.nhom.length) s += '\nBắt đầu: vào thẻ "1. Nhóm" thêm các nhóm Facebook anh đang tham gia hoặc muốn vào.';
+    else if (!this.d.nhom.length) s += '\nBắt đầu: vào thẻ "2. Tìm nhóm FB" lấy nhóm, chọn thẻ nhóm rồi bấm Lưu.';
     this.dong_hom_nay.textContent = s;
   }
   async lay(bang, ds, ten) {
@@ -40,9 +39,9 @@ class TheHoiNhom {
     this.ds_the = el('div', { class: 'luoi-the' });
     this.ten_the = el('h2'); this.nut_the = el('span', { class: 'hang sat' });
     this.trang_ds = el('div', {},
-      hangNut(nut('+ Thêm thẻ nhóm', () => this.taoThe(), 'chinh'), cach(), 'Lấy nhóm hàng loạt:', nut('🔎 Tìm nhóm trên Facebook…', () => this.timNhomMoi()), nut('⇩ Nhập từ file…', () => this.nhapFile()), nut('Cách lấy file nhóm', () => mo(new URL(LINK_LAY_NHOM, location.href).href)),
+      hangNut(nut('+ Thêm thẻ nhóm', () => this.taoThe(), 'chinh'),
         day(), nut('Chấm điểm giữ / bỏ', () => this.chamDiem())),
-      el('p', { class: 'nho' }, 'Bấm vào một thẻ nhóm để xem chi tiết các nhóm bên trong.'), this.ds_the);
+      el('p', { class: 'nho' }, 'Bấm vào một thẻ nhóm để xem chi tiết các nhóm bên trong. Lấy thêm nhóm ở thẻ 2. Tìm nhóm FB.'), this.ds_the);
     this.trang_ct = el('div', { hidden: true },
       hangNut(nut('← Các thẻ nhóm', () => this.moThe(null)), this.ten_the, day(), this.nut_the),
       el('p', { class: 'nho' }, 'Lịch làm quen 7 ngày: ngày 1–3 chỉ bình luận giúp · ngày 4–5 đăng 1 bài giá trị (cuối bài: ai cần mẫu inbox) · ngày 6 trả lời, nhắn người hỏi · ngày 7 chấm điểm, giữ 3–5 nhóm ra khách nhiều nhất.'),
@@ -126,24 +125,6 @@ class TheHoiNhom {
     this.ds_the.replaceChildren(...this.d.the_nhom.map(t => this.oThe(t.id, t.ten)), this.oThe(CHUA_CO_THE, CHUA_CO_THE), this.oThe('', 'Tất cả nhóm'));
     this.ten_the.textContent = `${t?.ten || this.loc_the || 'Tất cả nhóm'} (${this.cacNhom(this.loc_the).length} nhóm)`;
     this.nut_the.replaceChildren(...(t ? [nut('Đổi tên thẻ nhóm', () => this.suaThe()), nut('Xóa thẻ nhóm', () => this.xoaThe())] : []));
-  }
-  async timNhomMoi() {
-    const t = await hoiChu('Tìm nhóm trên Facebook', 'Từ khóa tìm nhóm (VD: đại lý xe máy, quà tặng doanh nghiệp):', 'đại lý xe máy');
-    if (!t?.trim()) return;
-    await mo(linkTimNhom(t));
-    await baoTin('Lấy nhóm', 'Trên trang Facebook vừa mở: cuộn xuống cho hiện thêm nhóm, rồi bấm nút “📋 Lấy nhóm” trên thanh dấu trang để tải file. Sau đó bấm “⇩ Nhập từ file…”.\n\nChưa có nút “📋 Lấy nhóm”? Bấm “Cách lấy file nhóm” để cài (1 lần).');
-  }
-  async nhapFile() {
-    const f = await chonFile('.csv,.txt,.xlsx');
-    if (!f) return;
-    let ds;
-    try { ds = await docFileNhom(f); } catch (e) { return baoTin('Không đọc được file', e.message); }
-    if (!ds.length) return baoTin('File trống', 'Không thấy nhóm nào trong file (cần cột Tên nhóm hoặc Link).');
-    const it = await hoiSo('Nhập nhóm', `File có ${ds.length} nhóm.\nBỏ qua nhóm có ít hơn bao nhiêu thành viên? (0 = lấy hết)`, 1000);
-    if (it === null) return;
-    const kq = nhapNhom(this.d, ds, it);
-    await this.luu();
-    await baoTin('Đã nhập', `Thêm mới: ${kq.them} nhóm (trạng thái “Chưa vào”)\nCập nhật số thành viên: ${kq.cap_nhat}\nTrùng, bỏ qua: ${kq.trung}\nÍt thành viên, bỏ qua: ${kq.it_thanh_vien}\n\nMở xem từng nhóm, hợp thì xin vào; được duyệt thì bấm “Đã vào nhóm”.\nNhóm mới nằm ở ô “${CHUA_CO_THE}”.`);
   }
   async daVaoNhom() { const n = await this.layNhom(); if (n) { n.trang_thai = 'lam_quen'; n.ngay_vao = homNay(); await this.luu(); } }
   async datTrangThai(tt) { const n = await this.layNhom(); if (n) { n.trang_thai = tt; await this.luu(); } }

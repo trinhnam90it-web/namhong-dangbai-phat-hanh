@@ -199,6 +199,7 @@ async function docBangTuFile(file) {
   const mau = chu.slice(0, 4000), so = c => mau.split(c).length;
   return docCsv(chu.replace(/^\ufeff/, ''), so('\t') > so(',') && so('\t') > so(';') ? '\t' : so(';') > so(',') ? ';' : ',').filter(r => r.some(c => c.trim()));
 }
+/** File Excel / CSV -> nhóm dạng thẻ Tìm nhóm FB. Nhận nhiều kiểu tên cột (COT_NHAP); không có tiêu đề thì hiểu là tên, link, thành viên. */
 async function docFileNhom(file) {
   let dong = await docBangTuFile(file);
   if (!dong.length) return [];
@@ -206,23 +207,17 @@ async function docFileNhom(file) {
   let vt = {};
   for (const [k, ten] of Object.entries(COT_NHAP)) { const i = td.findIndex(c => ten.includes(c)); if (i >= 0) vt[k] = i; }
   if (!('ten' in vt) && !('link' in vt)) vt = { ten: 0, link: 1, thanh_vien: 2 }; else dong = dong.slice(1);
-  const ra = [];
-  for (const r of dong) {
-    const g = Object.fromEntries(Object.entries(vt).map(([k, i]) => [k, (r[i] || '').trim()]));
-    if (g.link && !g.link.startsWith('http') && g.link.includes('facebook.com')) g.link = 'https://' + g.link;
-    const ma = maNhomTuLink(g.link);
-    if (ma) g.link = `https://www.facebook.com/groups/${ma}/`;
-    if (!g.ten && !ma) continue;
-    g.ten ||= ma;
-    g.thanh_vien = docThanhVien(g.thanh_vien || '');
-    ra.push(g);
-  }
-  return ra;
+  const i_gop = td.findIndex(c => /^mo ta\s*·/.test(c));   // file xuất từ Công cụ Nam Hồng: cột “Mô tả · Từ khóa”
+  return dong.map(r => {
+    const g = Object.fromEntries(Object.entries(vt).map(([k, i]) => [k, (r[i] || '').trim()])), ma = maNhomTuLink(g.link);
+    const gop = i_gop < 0 ? {} : tachMoTa(r[i_gop] || '');
+    return { ...gonNhomFb({ name: g.ten || ma, link: g.link, mem: g.thanh_vien, priv: g.quyen, post: g.bai_ngay, desc: g.mo_ta ?? gop.desc, kw: g.tu_khoa_tim ?? gop.kw }), ...(g.chu_de && { chu_de: g.chu_de }) };
+  }).filter(r => r.ten);
 }
-function nhapNhom(d, ds, toi_thieu = 0) {
+function nhapNhom(d, ds) {
   const khoa_ten = t => boDau(t).trim(), theo_ma = new Map(), theo_ten = new Map(d.nhom.map(n => [khoa_ten(n.ten), n]));
   for (const n of d.nhom) { const m = maNhomTuLink(n.link); if (m) theo_ma.set(m, n); }
-  const kq = { them: 0, cap_nhat: 0, trung: 0, it_thanh_vien: 0 };
+  const kq = { them: 0, cap_nhat: 0, trung: 0 };
   for (const g of ds) {
     const ma = maNhomTuLink(g.link), cu = ma ? theo_ma.get(ma) : theo_ten.get(khoa_ten(g.ten));
     if (cu) {
@@ -230,8 +225,7 @@ function nhapNhom(d, ds, toi_thieu = 0) {
       for (const k of ['thanh_vien', 'quyen', 'bai_ngay', 'mo_ta']) if (g[k] && g[k] !== cu[k]) { cu[k] = g[k]; doi = true; }
       if (!cu.link && g.link) { cu.link = g.link; doi = true; }
       kq[doi ? 'cap_nhat' : 'trung']++;
-    } else if (toi_thieu && g.thanh_vien < toi_thieu) kq.it_thanh_vien++;
-    else {
+    } else {
       const n = themNhom(d, { ...g, trang_thai: 'chua_vao' });
       if (ma) theo_ma.set(ma, n);
       theo_ten.set(khoa_ten(n.ten), n);

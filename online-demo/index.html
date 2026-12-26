@@ -183,7 +183,7 @@ dialog{border:0;border-radius:10px;padding:0;box-shadow:0 12px 44px #0005;max-he
 <script>'use strict';
 /* Kho lưu trong trình duyệt của từng máy (IndexedDB) + quyền mở thư mục trên máy. */
 const PHIEN_BAN = '2.3.4';                        // chỉ tăng khi đưa lên bản chính, số cuối tới 9 thì sang 2.4.0; bản demo giữ số của bản chính
-const MA_DUNG = 'd842f542';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
+const MA_DUNG = 'de6fd9a7';                               // dong_goi.py demo điền mã theo nội dung, để demo nhận ra bản sửa mới dù không đổi số
 const LA_DEMO = true;                            // dong_goi.py demo đổi thành true
 const KHO = LA_DEMO ? 'nam-hong-dang-bai-demo' : 'nam-hong-dang-bai';   // bản demo có kho riêng, không đụng dữ liệu bản đang dùng
 const DEM = {};                                   // bản đang dùng trong bộ nhớ: config, hoi_nhom
@@ -1287,6 +1287,7 @@ async function docBangTuFile(file) {
   const mau = chu.slice(0, 4000), so = c => mau.split(c).length;
   return docCsv(chu.replace(/^\ufeff/, ''), so('\t') > so(',') && so('\t') > so(';') ? '\t' : so(';') > so(',') ? ';' : ',').filter(r => r.some(c => c.trim()));
 }
+/** File Excel / CSV -> nhóm dạng thẻ Tìm nhóm FB. Nhận nhiều kiểu tên cột (COT_NHAP); không có tiêu đề thì hiểu là tên, link, thành viên. */
 async function docFileNhom(file) {
   let dong = await docBangTuFile(file);
   if (!dong.length) return [];
@@ -1294,23 +1295,17 @@ async function docFileNhom(file) {
   let vt = {};
   for (const [k, ten] of Object.entries(COT_NHAP)) { const i = td.findIndex(c => ten.includes(c)); if (i >= 0) vt[k] = i; }
   if (!('ten' in vt) && !('link' in vt)) vt = { ten: 0, link: 1, thanh_vien: 2 }; else dong = dong.slice(1);
-  const ra = [];
-  for (const r of dong) {
-    const g = Object.fromEntries(Object.entries(vt).map(([k, i]) => [k, (r[i] || '').trim()]));
-    if (g.link && !g.link.startsWith('http') && g.link.includes('facebook.com')) g.link = 'https://' + g.link;
-    const ma = maNhomTuLink(g.link);
-    if (ma) g.link = `https://www.facebook.com/groups/${ma}/`;
-    if (!g.ten && !ma) continue;
-    g.ten ||= ma;
-    g.thanh_vien = docThanhVien(g.thanh_vien || '');
-    ra.push(g);
-  }
-  return ra;
+  const i_gop = td.findIndex(c => /^mo ta\s*·/.test(c));   // file xuất từ Công cụ Nam Hồng: cột “Mô tả · Từ khóa”
+  return dong.map(r => {
+    const g = Object.fromEntries(Object.entries(vt).map(([k, i]) => [k, (r[i] || '').trim()])), ma = maNhomTuLink(g.link);
+    const gop = i_gop < 0 ? {} : tachMoTa(r[i_gop] || '');
+    return { ...gonNhomFb({ name: g.ten || ma, link: g.link, mem: g.thanh_vien, priv: g.quyen, post: g.bai_ngay, desc: g.mo_ta ?? gop.desc, kw: g.tu_khoa_tim ?? gop.kw }), ...(g.chu_de && { chu_de: g.chu_de }) };
+  }).filter(r => r.ten);
 }
-function nhapNhom(d, ds, toi_thieu = 0) {
+function nhapNhom(d, ds) {
   const khoa_ten = t => boDau(t).trim(), theo_ma = new Map(), theo_ten = new Map(d.nhom.map(n => [khoa_ten(n.ten), n]));
   for (const n of d.nhom) { const m = maNhomTuLink(n.link); if (m) theo_ma.set(m, n); }
-  const kq = { them: 0, cap_nhat: 0, trung: 0, it_thanh_vien: 0 };
+  const kq = { them: 0, cap_nhat: 0, trung: 0 };
   for (const g of ds) {
     const ma = maNhomTuLink(g.link), cu = ma ? theo_ma.get(ma) : theo_ten.get(khoa_ten(g.ten));
     if (cu) {
@@ -1318,8 +1313,7 @@ function nhapNhom(d, ds, toi_thieu = 0) {
       for (const k of ['thanh_vien', 'quyen', 'bai_ngay', 'mo_ta']) if (g[k] && g[k] !== cu[k]) { cu[k] = g[k]; doi = true; }
       if (!cu.link && g.link) { cu.link = g.link; doi = true; }
       kq[doi ? 'cap_nhat' : 'trung']++;
-    } else if (toi_thieu && g.thanh_vien < toi_thieu) kq.it_thanh_vien++;
-    else {
+    } else {
       const n = themNhom(d, { ...g, trang_thai: 'chua_vao' });
       if (ma) theo_ma.set(ma, n);
       theo_ten.set(khoa_ten(n.ten), n);
@@ -1564,13 +1558,13 @@ function gonNhomFb(o, tu_khoa) {
   const ma = maNhomTuLink(s(o.link, 300));
   return { ten: s(o.name, 200), link: ma ? `https://www.facebook.com/groups/${ma}/` : '', thanh_vien: s(o.mem, 60), quyen: s(o.priv, 40), bai: s(o.post, 60), mo_ta: s(o.desc, 500), tu_khoa: s(o.kw || tu_khoa, 120) };
 }
+const tachMoTa = s => { const p = s.split(' · '); return p.length > 1 ? { kw: p.pop(), desc: p.join(' · ') } : { desc: s }; };
 /** Nhận: dữ liệu nút ⭐ (NHFB1), bảng có tiêu đề (Excel, CSV), từng khối "Tên nhóm<TAB>…", chữ bôi đen trên trang tìm nhóm. */
 function docChuNhomFb(chu, tu_khoa) {
   chu = String(chu || '').replace(/\r/g, '');
   const nh = /NHFB1\t(\{[\s\S]*\})/.exec(chu);
   if (nh) try { const j = JSON.parse(nh[1]); return (j.items || []).map(o => gonNhomFb(o, tu_khoa || j.q)).filter(r => r.ten); } catch (e) { /* chép thiếu: thử các kiểu dưới */ }
   const dong = chu.split('\n'), bang = dong.filter(l => l.includes('\t'));
-  const tachMoTa = s => { const p = s.split(' · '); return p.length > 1 ? { kw: p.pop(), desc: p.join(' · ') } : { desc: s }; };
   if (bang.length > 1 && /tên nhóm/i.test(bang[0]) && /link/i.test(bang[0])) {
     const td = bang[0].split('\t').map(h => h.trim().toLowerCase()), vt = f => td.findIndex(f), i_kw = vt(h => h === 'từ khóa');
     const [ten, link, mem, priv, post, desc] = ['tên', 'link', 'thành', 'quyền', 'bài', 'mô tả'].map(t => vt(h => h.startsWith(t)));
@@ -1610,7 +1604,7 @@ function docChuNhomFb(chu, tu_khoa) {
 const khoaNhomFb = r => (r.link || r.ten).toLowerCase();
 /** Nhóm cùng link (không có link thì cùng tên) bên thẻ Nhóm. */
 const nhomCungFb = (d, r) => { const m = maNhomTuLink(r.link); return m ? d.nhom.find(n => maNhomTuLink(n.link) === m) : d.nhom.find(n => boDau(n.ten).trim() === boDau(r.ten).trim()); };
-const sangNhom = r => ({ ten: r.ten, link: r.link, thanh_vien: docThanhVien(r.thanh_vien), quyen: r.quyen, bai_ngay: r.bai, mo_ta: r.mo_ta, tu_khoa_tim: r.tu_khoa });
+const sangNhom = r => ({ ten: r.ten, link: r.link, thanh_vien: docThanhVien(r.thanh_vien), quyen: r.quyen, bai_ngay: r.bai, mo_ta: r.mo_ta, tu_khoa_tim: r.tu_khoa, ...(r.chu_de && { chu_de: r.chu_de }) });
 /** Thêm vào danh sách; nhóm đã có thì cập nhật số liệu, gộp từ khóa. Nhóm đã chia thẻ thì không hiện lại, chỉ cập nhật số liệu bên thẻ Nhóm. */
 function themNhomFb(d, ds) {
   const co = new Map(d.tim_nhom.map(r => [khoaNhomFb(r), r])), kq = { moi: 0, cap_nhat: 0, thieu_link: 0, co_the: 0 };
@@ -1741,13 +1735,17 @@ class TheTimNhom {
     this.o_dan.value = '';
     await this.themDs(ds);
   }
-  hoiKieu(tieu_de, chu) { return hop(tieu_de, doanChu(chu), [['Excel (.xlsx)', 'xlsx', 'chinh'], ['CSV (.csv)', 'csv', 'chinh'], ['Hủy', null]]); }
+  hoiKieu(tieu_de, than) { return hop(tieu_de, than, [['Excel (.xlsx)', 'xlsx', 'chinh'], ['CSV (.csv)', 'csv', 'chinh'], ['Hủy', null]]); }
   async taiLen() {
-    const kieu = await this.hoiKieu('Tải danh sách nhóm lên', 'Chọn loại file. File cần dòng tiêu đề có cột Tên nhóm và Link (như file tải xuống từ đây). Nhóm trùng thì chỉ cập nhật số liệu.');
+    const o_it = el('input', { value: '0', inputmode: 'numeric', class: 'ngan', 'aria-label': 'Số thành viên ít nhất' });
+    const kieu = await this.hoiKieu('Tải danh sách nhóm lên', [doanChu('File cần có cột Tên nhóm hoặc Link (như file tải xuống từ đây). Nhóm trùng thì chỉ cập nhật số liệu.'),
+      hangNut('Bỏ qua nhóm có ít hơn', o_it, 'thành viên (0 = lấy hết)'), doanChu('Chọn loại file:')]);
     const f = kieu && await chonFile(kieu === 'xlsx' ? '.xlsx' : '.csv,.txt');
     if (!f) return;
-    const ds = docChuNhomFb((await docBangTuFile(f)).map(r => r.map(c => c.replace(/\s+/g, ' ')).join('\t')).join('\n'), '');
-    ds.length ? await this.themDs(ds) : this.noi('Không thấy nhóm nào trong file (cần dòng tiêu đề có cột Tên nhóm và Link).', true);
+    const it = docSo(o_it.value), tat_ca = await docFileNhom(f), ds = tat_ca.filter(r => !it || docThanhVien(r.thanh_vien) >= it);
+    if (!tat_ca.length) return this.noi('Không thấy nhóm nào trong file (cần cột Tên nhóm hoặc Link).', true);
+    await this.themDs(ds);
+    if (ds.length < tat_ca.length) this.noi(`${this.bao.textContent} Bỏ qua ${tat_ca.length - ds.length} nhóm dưới ${hienSo(it)} thành viên.`);
   }
 
   sapTheo(k) { if (this.sap === k) this.chieu = -this.chieu; else { this.sap = k; this.chieu = k.startsWith('so_') ? -1 : 1; } this.ve(); }
@@ -1817,7 +1815,7 @@ class TheTimNhom {
   async taiXuongDs() {
     const so = this.dangLoc().length;
     if (!so) return this.noi('Chưa có nhóm nào để tải xuống.', true);
-    const kieu = await this.hoiKieu('Tải danh sách nhóm xuống', `Tải ${so} nhóm đang hiện. Chọn loại file:`);
+    const kieu = await this.hoiKieu('Tải danh sách nhóm xuống', doanChu(`Tải ${so} nhóm đang hiện. Chọn loại file:`));
     if (kieu) this.xuat(kieu);
   }
   xuat(duoi) {
@@ -1835,7 +1833,6 @@ class TheTimNhom {
 
 /* Thẻ "Hội nhóm" – giao diện, chuyển từ giao_dien_hoi_nhom.py 2.2.1. */
 const CHUA_CO_THE = 'Chưa có thẻ nhóm', THE_MOI = '+ Thẻ nhóm mới…';
-const LINK_LAY_NHOM = '../lay-nhom.html';
 
 class TheHoiNhom {
   constructor() {
@@ -1855,7 +1852,7 @@ class TheHoiNhom {
     const v = viecHomNay(this.d), tin = this.nick.map(n => `${n} ${demNhanTin(this.d, n)}/${this.gioiHan}`).join(', ') || 'chưa đặt nick';
     let s = `Nhóm cần làm: ${v.nhom_can_lam}   ·   Khách cần nhắn lại: ${v.khach_nhan_lai}   ·   Đối tác cần liên hệ: ${v.doi_tac_nhan_lai}   ·   Săn hôm nay: ${v.san_hom_nay} bài   ·   Tin nhắn: ${tin}`;
     if (v.nhom_cham_diem) s += `\n${v.nhom_cham_diem} nhóm đã đủ ngày làm quen → vào thẻ "1. Nhóm" bấm "Chấm điểm giữ / bỏ".`;
-    else if (!this.d.nhom.length) s += '\nBắt đầu: vào thẻ "1. Nhóm" thêm các nhóm Facebook anh đang tham gia hoặc muốn vào.';
+    else if (!this.d.nhom.length) s += '\nBắt đầu: vào thẻ "2. Tìm nhóm FB" lấy nhóm, chọn thẻ nhóm rồi bấm Lưu.';
     this.dong_hom_nay.textContent = s;
   }
   async lay(bang, ds, ten) {
@@ -1875,9 +1872,9 @@ class TheHoiNhom {
     this.ds_the = el('div', { class: 'luoi-the' });
     this.ten_the = el('h2'); this.nut_the = el('span', { class: 'hang sat' });
     this.trang_ds = el('div', {},
-      hangNut(nut('+ Thêm thẻ nhóm', () => this.taoThe(), 'chinh'), cach(), 'Lấy nhóm hàng loạt:', nut('🔎 Tìm nhóm trên Facebook…', () => this.timNhomMoi()), nut('⇩ Nhập từ file…', () => this.nhapFile()), nut('Cách lấy file nhóm', () => mo(new URL(LINK_LAY_NHOM, location.href).href)),
+      hangNut(nut('+ Thêm thẻ nhóm', () => this.taoThe(), 'chinh'),
         day(), nut('Chấm điểm giữ / bỏ', () => this.chamDiem())),
-      el('p', { class: 'nho' }, 'Bấm vào một thẻ nhóm để xem chi tiết các nhóm bên trong.'), this.ds_the);
+      el('p', { class: 'nho' }, 'Bấm vào một thẻ nhóm để xem chi tiết các nhóm bên trong. Lấy thêm nhóm ở thẻ 2. Tìm nhóm FB.'), this.ds_the);
     this.trang_ct = el('div', { hidden: true },
       hangNut(nut('← Các thẻ nhóm', () => this.moThe(null)), this.ten_the, day(), this.nut_the),
       el('p', { class: 'nho' }, 'Lịch làm quen 7 ngày: ngày 1–3 chỉ bình luận giúp · ngày 4–5 đăng 1 bài giá trị (cuối bài: ai cần mẫu inbox) · ngày 6 trả lời, nhắn người hỏi · ngày 7 chấm điểm, giữ 3–5 nhóm ra khách nhiều nhất.'),
@@ -1961,24 +1958,6 @@ class TheHoiNhom {
     this.ds_the.replaceChildren(...this.d.the_nhom.map(t => this.oThe(t.id, t.ten)), this.oThe(CHUA_CO_THE, CHUA_CO_THE), this.oThe('', 'Tất cả nhóm'));
     this.ten_the.textContent = `${t?.ten || this.loc_the || 'Tất cả nhóm'} (${this.cacNhom(this.loc_the).length} nhóm)`;
     this.nut_the.replaceChildren(...(t ? [nut('Đổi tên thẻ nhóm', () => this.suaThe()), nut('Xóa thẻ nhóm', () => this.xoaThe())] : []));
-  }
-  async timNhomMoi() {
-    const t = await hoiChu('Tìm nhóm trên Facebook', 'Từ khóa tìm nhóm (VD: đại lý xe máy, quà tặng doanh nghiệp):', 'đại lý xe máy');
-    if (!t?.trim()) return;
-    await mo(linkTimNhom(t));
-    await baoTin('Lấy nhóm', 'Trên trang Facebook vừa mở: cuộn xuống cho hiện thêm nhóm, rồi bấm nút “📋 Lấy nhóm” trên thanh dấu trang để tải file. Sau đó bấm “⇩ Nhập từ file…”.\n\nChưa có nút “📋 Lấy nhóm”? Bấm “Cách lấy file nhóm” để cài (1 lần).');
-  }
-  async nhapFile() {
-    const f = await chonFile('.csv,.txt,.xlsx');
-    if (!f) return;
-    let ds;
-    try { ds = await docFileNhom(f); } catch (e) { return baoTin('Không đọc được file', e.message); }
-    if (!ds.length) return baoTin('File trống', 'Không thấy nhóm nào trong file (cần cột Tên nhóm hoặc Link).');
-    const it = await hoiSo('Nhập nhóm', `File có ${ds.length} nhóm.\nBỏ qua nhóm có ít hơn bao nhiêu thành viên? (0 = lấy hết)`, 1000);
-    if (it === null) return;
-    const kq = nhapNhom(this.d, ds, it);
-    await this.luu();
-    await baoTin('Đã nhập', `Thêm mới: ${kq.them} nhóm (trạng thái “Chưa vào”)\nCập nhật số thành viên: ${kq.cap_nhat}\nTrùng, bỏ qua: ${kq.trung}\nÍt thành viên, bỏ qua: ${kq.it_thanh_vien}\n\nMở xem từng nhóm, hợp thì xin vào; được duyệt thì bấm “Đã vào nhóm”.\nNhóm mới nằm ở ô “${CHUA_CO_THE}”.`);
   }
   async daVaoNhom() { const n = await this.layNhom(); if (n) { n.trang_thai = 'lam_quen'; n.ngay_vao = homNay(); await this.luu(); } }
   async datTrangThai(tt) { const n = await this.layNhom(); if (n) { n.trang_thai = tt; await this.luu(); } }
