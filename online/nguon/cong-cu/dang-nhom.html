@@ -14,7 +14,7 @@
 body{margin:0;background:#f1f5f3;color:var(--chu);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 header{background:var(--chinh);color:#fff;padding:12px max(12px,calc((100% - 1100px)/2))}h1{font-size:20px;line-height:1.25;margin:0;overflow-wrap:anywhere}header p{margin:2px 0 0;color:var(--chanh)}
 main{max-width:1124px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
-section{background:#fff;border:1px solid var(--vien);border-radius:8px;padding:14px 16px}section.ca{grid-column:1/-1}
+section{background:#fff;border:1px solid var(--vien);border-radius:8px;padding:14px 16px}section.ca,p.ca{grid-column:1/-1;margin:0}
 h2{font-size:16px;margin:0 0 8px}p{margin:6px 0}.nho{color:var(--nho);font-size:13.5px}
 button,select,input,textarea{font:inherit;color:inherit}
 button{border:1px solid #b3c0bb;background:#fbfbfc;border-radius:6px;padding:7px 13px;cursor:pointer}button:hover{background:#edf3f0}
@@ -38,8 +38,9 @@ li .nut{padding:3px 9px;font-size:13.5px}li input{width:62px;border:1px solid #b
 <main id="m"></main>
 <script>/*BOIDEN*/</script>
 <script>'use strict';
-/* Trang đăng nhóm, mở bằng link chép từ phần mềm (Hội nhóm › Đăng nhóm) trong trình duyệt đã đăng nhập Facebook.
-   Dữ liệu nằm sau dấu # của link nên không gửi lên máy chủ; lượt đăng nhớ trong trình duyệt này.
+/* Trang đăng nhóm của một via, mở trong trình duyệt đã đăng nhập Facebook.
+   Link cố định #via=<mã>: nội dung đọc từ noidung_<mã>.json trong thư mục NamHong_DangNhom trên máy, lượt đăng ghi vào ketqua_<mã>.json cùng chỗ.
+   Link kèm dữ liệu #<gói nén>: cho trình duyệt không chọn được thư mục. Cả hai đều không gửi gì lên máy chủ; lượt đăng cũng nhớ trong trình duyệt này.
    Trang chỉ chép nội dung và mở nhóm; người dùng tự dán, tự bấm đăng. */
 const KHO = 'nhdn' + (/online-demo/.test(location.pathname) ? '-demo' : '') + ':';
 const $ = id => document.getElementById(id);
@@ -58,11 +59,14 @@ const congNgay = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString()
 const hien = iso => iso.slice(8) + '/' + iso.slice(5, 7);
 const hienSo = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 
-let goi = null, mo_the = '', dang = '', mau_chon = null, bao = '';
+let thieu = '', goi = null, mo_the = '', dang = '', mau_chon = null, bao = '';
 /** Link -> gói dữ liệu của một thẻ nhóm; chỉ nhận đúng kiểu, mọi chữ đều hiện bằng textContent. */
-async function moGoi(ma) {
+const moGoi = async ma => {
   const b = Uint8Array.from(atob(ma.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-  const g = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()), chu = x => typeof x === 'string' ? x : '';
+  return chuanGoi(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+};
+function chuanGoi(json) {
+  const g = JSON.parse(json), chu = x => typeof x === 'string' ? x : '';
   if (g.v !== 1 || !/^\w{1,40}$/.test(g.the) || !Array.isArray(g.n) || !Array.isArray(g.mau)) throw new Error('sai kiểu');
   return { the: g.the, ten: chu(g.ten), via: chu(g.via), ck: Math.max(1, +g.ck || 7), mn: Math.max(1, +g.mn || 10), luc: +g.luc || 0, mau: g.mau.filter(x => typeof x === 'string' && x.trim()),
     n: g.n.filter(x => /^[\w.-]+$/.test(x[0])).map(x => ({ s: x[0], ten: chu(x[1]) || x[0], tv: +x[2] || 0, luat: chu(x[3]), ngay: /^\d{4}-\d\d-\d\d$/.test(x[4]) ? x[4] : '', lan: +x[5] || 0, hoi: +x[6] || 0 })) };
@@ -72,30 +76,104 @@ async function batDau() {
   if (KHO === 'nhdn:' && doc('luot', null) === null) { const cu = localStorage.getItem('nhdn-demo:luot'); if (cu) localStorage.setItem(KHO + 'luot', cu); }
   const h = location.hash.slice(1);
   goi = null; dang = ''; mau_chon = null; bao = '';
-  if (h.startsWith('the=')) mo_the = h.slice(4);
+  thieu = '';
+  if (/^via=\w{1,40}$/.test(h)) { mo_the = h.slice(4); goi = doc('goi', {})[mo_the] || null; await docThuMuc(false); if (!goi) return trongVia(); return ve(); }
   else if (h) {
     try {
       const g = await moGoi(h), cu = doc('goi', {})[g.the];
       if (!cu || cu.luc < g.luc) { const ds = doc('goi', {}); ds[g.the] = g; if (!ghi('goi', ds)) bao = 'Trình duyệt này không cho lưu (đang ở chế độ ẩn danh?). Đóng trang là mất lượt đăng.'; }
       else if (cu.luc > g.luc) bao = 'Link này cũ hơn link anh đã mở trước đó, nên trang dùng nội dung mới hơn.';
       mo_the = g.the; goi = doc('goi', {})[g.the] || g;
-    } catch (e) { console.error(e); return trong('Link này bị thiếu hoặc hỏng. Vào phần mềm, Hội nhóm › Đăng nhóm, bấm “Chép link” rồi dán lại cả link.'); }
+    } catch (e) { console.error(e); return trong('Link này bị thiếu hoặc hỏng. Vào phần mềm, mở via, bấm “Chép link” rồi dán lại cả link.'); }
   }
   const ds = Object.values(doc('goi', {}));
-  goi ||= ds.find(g => g.the === mo_the) || ds.sort((a, b) => b.luc - a.luc)[0];
-  if (!goi) return trong('Chưa có thẻ nhóm nào ở trình duyệt này. Vào phần mềm, Hội nhóm › Đăng nhóm, bấm “Chép link” rồi dán vào thanh địa chỉ.');
+  goi ||= ds.sort((a, b) => b.luc - a.luc)[0];
+  if (!goi) return trong('Chưa có thẻ nhóm nào ở trình duyệt này. Vào phần mềm, mở via, bấm “Chép link” rồi dán vào thanh địa chỉ.');
   ve();
+}
+/* ---------- thư mục chung trên máy (NamHong_DangNhom) ---------- */
+const CO_TM = 'showDirectoryPicker' in window, LA_DEMO = KHO.includes('demo'), TEN_TM = LA_DEMO ? 'NamHong_DangNhom_demo' : 'NamHong_DangNhom';
+const khoTm = (che_do, viec) => new Promise((ok, hong) => {
+  const r = indexedDB.open(LA_DEMO ? 'nhdn-demo' : 'nhdn', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onerror = () => hong(r.error);
+  r.onsuccess = () => { const t = r.result.transaction('kv', che_do), y = viec(t.objectStore('kv')); t.oncomplete = () => { r.result.close(); ok(y.result); }; t.onerror = () => hong(t.error); };
+});
+let quyen = '', luc_doc = '';   // quyen: '' chưa chọn thư mục | 'hoi' cần bấm cho phép | 'co'
+async function layTm(hoi) {
+  const h = await khoTm('readonly', s => s.get('tm')).catch(() => null);
+  if (!h) { quyen = ''; return null; }
+  const q = { mode: 'readwrite' };
+  if (h.queryPermission && await h.queryPermission(q) !== 'granted' && !(hoi && await h.requestPermission(q).catch(() => '') === 'granted')) { quyen = 'hoi'; return null; }
+  quyen = 'co';
+  return h;
+}
+const docFile = async (tm, ten) => { try { return await (await (await tm.getFileHandle(ten)).getFile()).text(); } catch (e) { return null; } };
+/** Lấy nội dung mới, gộp lượt đăng với file kết quả. Trả về true nếu có gì đổi. */
+async function docThuMuc(hoi) {
+  const ma = mo_the || goi?.the, cu_quyen = quyen;
+  if (!ma) return false;
+  let doi = false;
+  try {
+    const tm = await layTm(hoi);
+    if (tm) {
+      const chu = await docFile(tm, `noidung_${ma}.json`);
+      if (chu === null) thieu = `Thư mục “${tm.name}” chưa có nội dung của via này. Ở phần mềm, mở via này rồi bấm “Chép link” một lần; hoặc bấm chọn lại đúng thư mục ${TEN_TM}.`;
+      else {
+        const g = chuanGoi(chu), cu = doc('goi', {})[ma];
+        if (g.the !== ma) throw new Error('sai via');
+        thieu = ''; luc_doc = g.luc;
+        if (!cu || JSON.stringify(cu) !== JSON.stringify(g)) { const ds = doc('goi', {}); ds[ma] = g; ghi('goi', ds); goi = g; doi = true; } else goi ||= cu;
+      }
+      if (goi && goi.the === ma) doi = await gopKetQua(tm) || doi;
+    }
+  } catch (e) { console.warn('chưa đọc được thư mục', e); }   // Drive đang chép dở: lần sau đọc lại
+  return doi || quyen !== cu_quyen;
+}
+const cuaVia = l => l.v ? l.v === goi.the : goi.n.some(n => n.s === l.s);
+/** Lượt đăng trong trình duyệt + trong file: lấy đủ cả hai, cùng một lượt thì bản sửa sau thắng. */
+async function gopKetQua(tm) {
+  const ten = `ketqua_${goi.the}.json`, chu = await docFile(tm, ten), day_ = cacLuot(), theo = new Map(day_.map(l => [l.id, l]));
+  let xa = [], doi = false;
+  try { xa = JSON.parse(chu)?.luot || []; } catch (e) { if (chu) return false; }   // file chép dở thì đừng ghi đè
+  for (const l of xa) { const c = theo.get(l.id); if (/^\w{6,20}$/.test(l.id) && /^\d{4}-\d\d-\d\d$/.test(l.ngay) && (!c || (l.t || 0) > (c.t || 0))) { theo.set(l.id, l); doi = true; } }
+  const het = [...theo.values()].sort((a, b) => (a.ngay + (a.gio || '')) < (b.ngay + (b.gio || '')) ? -1 : 1);
+  if (doi) ghi('luot', het);
+  const co = new Set(het.map(l => l.id)), moi = JSON.stringify({ via: goi.the, luot: [...het.filter(cuaVia), ...xa.filter(l => !co.has(l.id))] });
+  if (moi !== chu && JSON.parse(moi).luot.length) { const w = await (await tm.getFileHandle(ten, { create: true })).createWritable(); await w.write(moi); await w.close(); }
+  return doi;
+}
+let hang_doi = Promise.resolve();
+const dongBo = hoi => (hang_doi = hang_doi.then(() => docThuMuc(hoi)).then(doi => {
+  if (!goi) return thieu || quyen ? trongVia() : undefined;
+  if ((doi || hoi) && document.activeElement?.type !== 'number') ve();
+}).catch(e => console.warn(e)));
+async function chonTm() {
+  let h;
+  try { h = await window.showDirectoryPicker({ id: 'nh-dang-nhom', mode: 'readwrite' }); } catch (e) { if (e.name !== 'AbortError') { thieu = 'Không mở được thư mục: ' + (e.message || e); goi ? ve() : trongVia(); } return; }
+  if (h.name !== TEN_TM) h = await h.getDirectoryHandle(TEN_TM).catch(() => h);   // chọn nhầm Thư mục gốc cũng được
+  await khoTm('readwrite', s => s.put(h, 'tm'));
+  await dongBo(true); if (!goi) trongVia();
+}
+const nutTm = () => quyen === 'hoi' ? nut('Cho phép đọc thư mục', () => dongBo(true), 'chinh') : nut(quyen === 'co' ? 'Chọn lại thư mục' : 'Chọn thư mục…', chonTm, 'chinh');
+/** Link cố định mở lần đầu ở trình duyệt này. */
+function trongVia() {
+  $('ten').textContent = 'Đăng nhóm'; $('phu').textContent = '';
+  $('m').replaceChildren(el('section', { class: 'ca' }, el('h2', {}, quyen === 'hoi' ? 'Cho phép trang đọc nội dung' : 'Lần đầu mở ở trình duyệt này'),
+    CO_TM ? [el('p', {}, thieu || (quyen === 'hoi' ? 'Bấm nút dưới, rồi chọn “Cho phép”.' : `Bấm nút dưới, chọn thư mục ${TEN_TM} (nằm trong Thư mục gốc của phần mềm đăng bài), rồi chọn “Cho phép”. Chỉ làm một lần.`)), el('div', { class: 'hang' }, nutTm())]
+      : el('p', {}, 'Trình duyệt này không cho chọn thư mục. Vào phần mềm, mở via này, bấm “Chép link kèm dữ liệu” rồi dán link đó vào đây.')));
 }
 function trong(chu) { $('ten').textContent = 'Đăng nhóm'; $('phu').textContent = ''; $('m').replaceChildren(el('section', { class: 'ca' }, el('p', {}, chu))); }
 
 /* luot: mọi lần đăng ở trình duyệt này { id, s: mã nhóm, ngay, kq: 'dang' | 'cho', m: mẫu số, hoi: số người hỏi, via, x: đã bỏ ghi } */
 const cacLuot = () => doc('luot', []);
-function suaLuot(f) { const ds = cacLuot(); f(ds); if (!ghi('luot', ds.filter(l => l.ngay >= congNgay(homNay(), -120)))) bao = 'Trình duyệt không cho lưu lượt đăng.'; ve(); }
+function suaLuot(f) { const ds = cacLuot(); f(ds); if (!ghi('luot', ds.filter(l => l.ngay >= congNgay(homNay(), -730)))) bao = 'Trình duyệt không cho lưu lượt đăng.'; ve(); dongBo(false); }
 /** Tình hình từng nhóm: ngày đăng gần nhất, số lần, người hỏi, ngày tới lượt lại. */
 function tinhHinh() {
-  const theo = {}, nay = homNay(), bo = doc('bo_qua', {});
-  for (const l of cacLuot()) if (!l.x) (theo[l.s] ||= []).push(l);
+  const theo = {}, bo_ghi = new Set(), nay = homNay(), bo = doc('bo_qua', {});
+  for (const l of cacLuot()) l.x ? bo_ghi.add(l.s + l.ngay) : (theo[l.s] ||= []).push(l);
   return goi.n.map((n, i) => {
+    if (bo_ghi.has(n.s + n.ngay)) n = { ...n, ngay: '' };   // phần mềm chưa kịp biết lượt này đã bỏ ghi
     const ds = theo[n.s] || [], cuoi = ds.at(-1), ngay = cuoi && cuoi.ngay >= n.ngay ? cuoi.ngay : n.ngay;
     const lai = ngay ? congNgay(ngay, goi.ck) : '';
     return { ...n, i, cuoi: cuoi?.ngay === ngay ? cuoi : null, ngay, lai, lan: Math.max(n.lan, ds.length), hoi: Math.max(n.hoi, ds.reduce((a, l) => a + (l.hoi || 0), 0)), cho: lai > nay, bo: bo[n.s]?.ngay === nay ? bo[n.s].luc : 0 };
@@ -124,24 +202,26 @@ async function moNhom(n) {
 function ghiLuot(n, kq) {
   const m = mauCua(n);
   dang = ''; mau_chon = null; bao = kq === 'dang' ? `Đã ghi: ${n.ten}.` : `Đã ghi, đang chờ admin duyệt: ${n.ten}.`;
-  suaLuot(ds => ds.push({ id: crypto.randomUUID().replace(/-/g, '').slice(0, 10), s: n.s, ngay: homNay(), kq, m: m + 1, hoi: 0, via: goi.via }));
+  suaLuot(ds => ds.push({ id: crypto.randomUUID().replace(/-/g, '').slice(0, 10), s: n.s, v: goi.the, ngay: homNay(), gio: new Date().toTimeString().slice(0, 5), t: Date.now(), kq, m: m + 1, hoi: 0, via: goi.via }));
 }
 function boQua(n) { const b = doc('bo_qua', {}); b[n.s] = { ngay: homNay(), luc: Date.now() }; ghi('bo_qua', b); dang = ''; mau_chon = null; bao = `Bỏ qua hôm nay: ${n.ten}.`; ve(); }
 async function chepKetQua() {
-  const co = new Set(goi.n.map(n => n.s)), ds = cacLuot().filter(l => co.has(l.s));
-  bao = !ds.length ? 'Chưa có lượt đăng nào để chép.' : await chep('NHDN1\t' + JSON.stringify({ the: goi.the, luot: ds })) ? 'Đã chép kết quả. Về phần mềm, Hội nhóm › Đăng nhóm, dán vào ô “Lấy kết quả về”.' : 'Trình duyệt không cho chép. Anh bấm lại một lần nữa.';
+  const ds = cacLuot().filter(cuaVia);
+  bao = !ds.length ? 'Chưa có lượt đăng nào để chép.' : await chep('NHDN1\t' + JSON.stringify({ the: goi.the, luot: ds })) ? 'Đã chép kết quả. Về phần mềm, mở via này, dán vào ô “Dán kết quả”.' : 'Trình duyệt không cho chép. Anh bấm lại một lần nữa.';
   ve();
 }
 
 function ve() {
   const th = tinhHinh(), hang = xepHang(th), xong = th.filter(n => n.cho).sort((a, b) => a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : 0), nay = homNay();
   const n = th.find(x => x.s === dang && !x.cho) || hang[0], hom = th.filter(x => x.cuoi?.ngay === nay).length, m = mauCua(n), cac = Object.values(doc('goi', {}));
-  $('ten').textContent = goi.ten; document.title = `${goi.ten} – Đăng nhóm`;
-  $('phu').textContent = [goi.via, `Hôm nay đã đăng ${hom}/${goi.mn} nhóm`, `còn ${hang.length} nhóm tới lượt`].filter(Boolean).join(' · ');
+  $('ten').textContent = goi.via ? `${goi.ten} · ${goi.via}` : goi.ten; document.title = `${$('ten').textContent} – Đăng nhóm`;
+  $('phu').textContent = [`Hôm nay đã đăng ${hom}/${goi.mn} nhóm`, `còn ${hang.length} nhóm tới lượt`].filter(Boolean).join(' · ');
   const phuDe = x => [x.tv && `${hienSo(x.tv)} thành viên`, x.ngay ? `đăng lần trước ${hien(x.ngay)}` : 'chưa đăng lần nào', x.hoi && `${x.hoi} người hỏi`, x.bo && 'đã bỏ qua hôm nay'].filter(Boolean).join(' · ');
   const cuon = document.querySelector('.cuon')?.scrollTop || 0;
-  $('m').replaceChildren(
-    cac.length > 1 ? el('section', { class: 'ca' }, el('label', {}, 'Thẻ nhóm: ', el('select', { onchange: e => { location.hash = 'the=' + e.target.value; } }, cac.map(g => el('option', { value: g.the, selected: g.the === goi.the }, g.ten + (g.via ? ` (${g.via})` : '')))))) : '',
+  const dong_tm = !CO_TM ? '' : quyen === 'co' && !thieu ? el('p', { class: 'nho ca' }, `Nội dung lấy từ phần mềm, bản lúc ${new Date(luc_doc).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}. Lượt đăng tự gửi về phần mềm.`)
+    : el('section', { class: 'ca' }, el('div', { class: 'hang' }, nutTm(), el('span', {}, thieu || (quyen === 'hoi' ? 'Trang đang dùng nội dung đã lưu. Bấm cho phép để lấy bản mới và gửi lượt đăng về phần mềm.' : `Chọn thư mục ${TEN_TM} một lần để trang tự lấy nội dung mới và gửi lượt đăng về phần mềm.`))));
+  $('m').replaceChildren(dong_tm,
+    cac.length > 1 ? el('section', { class: 'ca' }, el('label', {}, 'Via: ', el('select', { onchange: e => { location.hash = 'via=' + e.target.value; } }, cac.map(g => el('option', { value: g.the, selected: g.the === goi.the }, g.ten + (g.via ? ` · ${g.via}` : '')))))) : '',
     el('section', {}, el('h2', {}, 'Nhóm đến lượt'),
       n ? [el('button', { type: 'button', class: 'toi-luot', onclick: () => moNhom(n) }, n.ten, el('small', {}, phuDe(n)), el('small', {}, 'Bấm để chép nội dung và mở nhóm')),
         n.luat && el('p', { class: 'nho' }, `Luật nhóm: ${n.luat}`),
@@ -151,18 +231,20 @@ function ve() {
     el('section', {}, el('h2', {}, 'Nội dung để dán'),
       goi.mau.length ? [goi.mau.length > 1 && el('div', { class: 'hang' }, goi.mau.map((_, i) => el('button', { type: 'button', class: i === m ? 'chinh' : '', 'aria-pressed': String(i === m), onclick: () => { mau_chon = i; ve(); } }, `Mẫu ${i + 1}`))),
         el('textarea', { rows: '9', readOnly: true, 'aria-label': 'Nội dung' }, goi.mau[m]),
-        el('div', { class: 'hang' }, nut('Chép nội dung', async () => { bao = await chep(goi.mau[m]) ? 'Đã chép nội dung.' : 'Trình duyệt không cho chép: bôi đen nội dung rồi Ctrl+C.'; ve(); }), el('span', { class: 'nho' }, 'Muốn sửa thì sửa ở phần mềm rồi chép link mới.'))]
-        : el('p', {}, 'Thẻ này chưa có nội dung. Soạn ở phần mềm rồi chép link mới.')),
+        el('div', { class: 'hang' }, nut('Chép nội dung', async () => { bao = await chep(goi.mau[m]) ? 'Đã chép nội dung.' : 'Trình duyệt không cho chép: bôi đen nội dung rồi Ctrl+C.'; ve(); }), el('span', { class: 'nho' }, quyen === 'co' ? 'Muốn sửa thì sửa ở phần mềm, trang tự lấy bản mới.' : 'Muốn sửa thì sửa ở phần mềm.'))]
+        : el('p', {}, 'Thẻ này chưa có nội dung. Soạn ở phần mềm.')),
     el('section', {}, el('h2', {}, `Tiếp theo (${hang.filter(x => x !== n).length})`), el('ol', { class: 'cuon' }, hang.filter(x => x !== n).map(x => el('li', {}, nut(x.ten, () => moNhom(x), 'ten'), el('span', { class: 'nho' }, phuDe(x)))))),
-    el('section', {}, el('div', { class: 'hang', style: 'margin-top:0' }, el('h2', { style: 'margin:0' }, `Đã đăng, đang nghỉ (${xong.length})`), el('span', { class: 'day' }), nut('Chép kết quả', chepKetQua)),
-      el('ul', { class: 'cuon' }, xong.map(x => { const l = x.cuoi, doi = f => suaLuot(ds => f(ds.find(y => y.id === l.id)));
+    el('section', {}, el('div', { class: 'hang', style: 'margin-top:0' }, el('h2', { style: 'margin:0' }, `Đã đăng, đang nghỉ (${xong.length})`), el('span', { class: 'day' }), quyen !== 'co' && nut('Chép kết quả', chepKetQua)),
+      el('ul', { class: 'cuon' }, xong.map(x => { const l = x.cuoi, doi = f => suaLuot(ds => { const y = ds.find(z => z.id === l.id); f(y); y.t = Date.now(); });
         return el('li', {}, nut(x.ten, () => window.open(`https://www.facebook.com/groups/${x.s}/`, '_blank', 'noopener'), 'ten'), el('span', { class: 'nho' }, `${hien(x.ngay)}${l?.kq === 'cho' ? ' · chờ duyệt' : ''} · tới lượt lại ${hien(x.lai)}`),
           l && [el('label', { class: 'nho' }, 'Người hỏi ', el('input', { type: 'number', min: '0', value: String(l.hoi || 0), onchange: e => { const v = Math.max(0, Math.trunc(+e.target.value) || 0); doi(y => { y.hoi = v; }); } })),
             l.kq === 'cho' && nut('Đã duyệt', () => doi(y => { y.kq = 'dang'; }), 'nut'), nut('Bỏ ghi', () => { bao = `Đã bỏ ghi: ${x.ten}, nhóm về lại hàng đợi.`; doi(y => { y.x = 1; }); }, 'nut')]); }))));
   document.querySelector('.cuon').scrollTop = cuon;
 }
 addEventListener('hashchange', batDau);
-addEventListener('storage', e => { if (goi && e.key?.startsWith(KHO)) ve(); });
+addEventListener('storage', e => { if (goi && e.key?.startsWith(KHO)) { goi = doc('goi', {})[goi.the] || goi; ve(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && quyen === 'co') dongBo(false); });
+setInterval(() => { if (!document.hidden && quyen === 'co') dongBo(false); }, 15000);
 batDau();
 </script>
 </body>

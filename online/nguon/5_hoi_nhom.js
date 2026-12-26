@@ -53,8 +53,9 @@ function chuanHoaHoiNhom(cu) {
   if (!cu) return d;
   const kq = { ...d, ...cu, cai_dat: { ...d.cai_dat, ...(cu.cai_dat || {}) } };
   for (const k of ['nhom', 'khach', 'doi_tac', 'nhat_ky', 'tu_khoa', 'tim_nhom', 'tu_khoa_nhom', 'the_nhom']) if (!Array.isArray(kq[k])) kq[k] = d[k];
-  kq.nhom = kq.nhom.map(n => ({ the: '', ...n }));
+  kq.nhom = kq.nhom.map(n => ({ the: '', via: '', ...n }));
   for (const n of kq.nhom) if (n.trang_thai === 'bo' && n.the !== DA_XOA) { n.the = DA_XOA; n.trang_thai_cu = 'lam_quen'; }   // nhóm “Đã bỏ” của bản cũ
+  doiDangCu(kq);
   return kq;
 }
 /** Ghi + mỗi ngày giữ 1 bản sao lưu, giữ 30 bản gần nhất. */
@@ -77,7 +78,7 @@ function ghiViec(d, loai, { nhom_id = '', khach_id = '', doi_tac_id = '', nick =
 /* ---------- 1. nhóm ---------- */
 function themNhom(d, f) {
   const n = layTruong({ id: maMoi(), ten: '', link: '', thanh_vien: 0, chu_de: '', cho_dang_ban: 'chua_ro', luat: '', admin: '', ngay_vao: homNay(),
-    trang_thai: 'lam_quen', ghi_chu: '', quyen: '', bai_ngay: '', mo_ta: '', tu_khoa_tim: '', the: '' }, f);
+    trang_thai: 'lam_quen', ghi_chu: '', quyen: '', bai_ngay: '', mo_ta: '', tu_khoa_tim: '', the: '', via: '' }, f);
   n.thanh_vien = docThanhVien(n.thanh_vien);
   n.ngay_vao = docNgay(n.ngay_vao) || homNay();
   d.nhom.push(n);
@@ -94,6 +95,7 @@ const tenThe = (d, ma) => ma === DA_XOA ? 'Đã xóa' : tim(d.the_nhom, ma)?.ten
 function ganThe(n, ma) {
   if (ma === DA_XOA && n.trang_thai !== 'bo') Object.assign(n, { trang_thai_cu: n.trang_thai, trang_thai: 'bo', ngay_xoa: homNay() });
   if (ma !== DA_XOA && n.trang_thai === 'bo') { n.trang_thai = n.trang_thai_cu || 'chua_vao'; delete n.trang_thai_cu; delete n.ngay_xoa; }
+  if (n.the !== ma) n.via = '';   // via nằm trong từng thẻ
   n.the = ma;
 }
 function themThe(d, ten) {
@@ -105,7 +107,7 @@ function themThe(d, ten) {
 }
 function xoaThe(d, ma) {
   d.the_nhom = d.the_nhom.filter(t => t.id !== ma);
-  for (const n of d.nhom) if (n.the === ma) n.the = '';
+  for (const n of d.nhom) if (n.the === ma) n.the = n.via = '';
 }
 const ngayThu = n => cachNgay(docNgay(n.ngay_vao) || homNay(), homNay()) + 1;
 const viecCuaNhom = (d, ma, loai = null, tu = '', den = '') => d.nhat_ky.filter(v => v.nhom_id === ma && (!loai || v.loai === loai) && (!tu || v.ngay >= tu) && (!den || v.ngay <= den));
