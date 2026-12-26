@@ -2,7 +2,7 @@
    KHÔNG tự đăng bài / tự nhắn tin trên Facebook: người dùng tự bấm gửi, phần mềm lo phần còn lại. */
 const TU_KHOA_MAC_DINH = ['cần đặt quà tặng khách hàng', 'tìm xưởng in logo', 'quà tặng khai trương', 'nón bảo hiểm in logo',
   'đặt nón bảo hiểm số lượng', 'quà tặng sự kiện', 'quà tặng tri ân khách hàng', 'quà tết doanh nghiệp', 'quà tặng đại lý xe máy'];
-const TRANG_THAI_NHOM = [['chua_vao', 'Chưa vào'], ['lam_quen', 'Đang làm quen'], ['giu', 'Giữ lại'], ['bo', 'Đã bỏ']];
+const TRANG_THAI_NHOM = [['chua_vao', 'Chưa vào'], ['lam_quen', 'Đang làm quen'], ['giu', 'Giữ lại'], ['bo', 'Đã xóa']];
 const CHO_DANG_BAN = [['chua_ro', 'Chưa rõ'], ['co', 'Cho đăng'], ['ngay_rieng', 'Ngày quy định'], ['khong', 'Cấm đăng bán']];
 const BUOC_KHACH = [['binh_luan', 'Đã bình luận'], ['nhan_tin', 'Đã nhắn tin'], ['zalo', 'Có Zalo / SĐT'], ['gui_mau', 'Đã gửi mẫu nón'],
   ['bao_gia', 'Đã báo giá'], ['chot', 'Chốt đơn'], ['mat', 'Không mua']];
@@ -54,6 +54,7 @@ function chuanHoaHoiNhom(cu) {
   const kq = { ...d, ...cu, cai_dat: { ...d.cai_dat, ...(cu.cai_dat || {}) } };
   for (const k of ['nhom', 'khach', 'doi_tac', 'nhat_ky', 'tu_khoa', 'tim_nhom', 'tu_khoa_nhom', 'the_nhom']) if (!Array.isArray(kq[k])) kq[k] = d[k];
   kq.nhom = kq.nhom.map(n => ({ the: '', ...n }));
+  for (const n of kq.nhom) if (n.trang_thai === 'bo' && n.the !== DA_XOA) { n.the = DA_XOA; n.trang_thai_cu = 'lam_quen'; }   // nhóm “Đã bỏ” của bản cũ
   return kq;
 }
 /** Ghi + mỗi ngày giữ 1 bản sao lưu, giữ 30 bản gần nhất. */
@@ -87,7 +88,14 @@ function xoaNhom(d, ma) {
   for (const k of d.khach) if (k.nguon_nhom_id === ma) k.nguon_nhom_id = '';
 }
 /** Thẻ phân loại nhóm: the_nhom = [{ id, ten }], mỗi nhóm thuộc nhiều nhất một thẻ (nhom.the = id). */
-const tenThe = (d, ma) => tim(d.the_nhom, ma)?.ten || '';
+const DA_XOA = 'da_xoa';
+const tenThe = (d, ma) => ma === DA_XOA ? 'Đã xóa' : tim(d.the_nhom, ma)?.ten || '';
+/** Gắn thẻ cho nhóm. DA_XOA: cất đi (trạng thái “bo” nên mọi việc hôm nay, chấm điểm, săn bài đều bỏ qua), dữ liệu giữ nguyên; gắn thẻ khác thì trở lại như cũ. */
+function ganThe(n, ma) {
+  if (ma === DA_XOA && n.trang_thai !== 'bo') Object.assign(n, { trang_thai_cu: n.trang_thai, trang_thai: 'bo', ngay_xoa: homNay() });
+  if (ma !== DA_XOA && n.trang_thai === 'bo') { n.trang_thai = n.trang_thai_cu || 'chua_vao'; delete n.trang_thai_cu; delete n.ngay_xoa; }
+  n.the = ma;
+}
 function themThe(d, ten) {
   ten = ten.replace(/\s+/g, ' ').trim().slice(0, 60);
   if (!ten) return null;
@@ -366,7 +374,7 @@ function goiY(d, viec, dem, kh_moi, kh_chot, nick) {
   if (kh_moi.length >= 5 && kh_moi.filter(k => ['gui_mau', 'bao_gia', 'chot'].includes(k.buoc)).length / kh_moi.length < .3) g.push("Ít khách được gửi mẫu nón có logo: đây là bước 'tặng trước' giúp khách trả lời nhiều nhất.");
   const tre = canNhanLai(d).length;
   if (tre >= 3) g.push(`${tre} khách đang đến/quá hạn nhắn lại – xử lý trước khi tìm khách mới.`);
-  for (const n of d.nhom) if (n.trang_thai === 'lam_quen' && ngayThu(n) >= 14 && !soLieuNhom(d, n).khach) g.push(`Nhóm “${n.ten}” đã ${ngayThu(n)} ngày chưa ra khách nào – nên bỏ.`);
+  for (const n of d.nhom) if (n.trang_thai === 'lam_quen' && ngayThu(n) >= 14 && !soLieuNhom(d, n).khach) g.push(`Nhóm “${n.ten}” đã ${ngayThu(n)} ngày chưa ra khách nào – nên xóa (vẫn giữ ở ô Đã xóa).`);
   if (!d.doi_tac.length) g.push('Chưa có đối tác nào: tìm agency sự kiện / quà tặng trong các nhóm, mời làm đại lý bán lại.');
   else if (d.doi_tac.filter(p => p.buoc === 'hop_tac').length < 5) g.push("Mới có ít đối tác đang hợp tác: mục tiêu 5–10 agency, gửi bảng giá sỉ cho những người 'đã liên hệ'.");
   const no = tong(d.doi_tac, p => soLieuDoiTac(p).chua_tra);

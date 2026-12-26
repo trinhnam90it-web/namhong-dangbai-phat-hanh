@@ -91,8 +91,13 @@ function hopForm(tieu_de, truong, gt = {}, rong = 640) {
 
 /** Bảng có chọn dòng. cot: [[tên, rộng px]]; ve([{id, o:[...], mau}]). */
 class Bang {
-  constructor(cot, { bam_dup, chon } = {}) {
-    this.id = null; this.khi_chon = chon; this.bam_dup = bam_dup;
+  /** khi_tick: có thì thêm cột ô tick chọn nhiều dòng (this.tick = các mã đã tick), gọi lại mỗi lần đổi. */
+  constructor(cot, { bam_dup, chon, khi_tick } = {}) {
+    this.id = null; this.khi_chon = chon; this.bam_dup = bam_dup; this.khi_tick = khi_tick; this.tick = new Set();
+    if (khi_tick) {
+      this.tick_het = el('input', { type: 'checkbox', 'aria-label': 'Tick tất cả', onchange: () => { for (const r of this.than.children) this.datTick(r.dataset.id, this.tick_het.checked); this.xongTick(); } });
+      cot = [[this.tick_het, 34], ...cot];
+    }
     this.than = el('tbody');
     this.e = el('div', { class: 'bang' }, el('table', {},
       el('colgroup', {}, cot.map(c => el('col', { style: `width:${c[1]}px` }))),
@@ -102,8 +107,18 @@ class Bang {
     this.than.replaceChildren(...dong.map(d => el('tr', { class: d.mau || '', 'data-id': d.id, tabindex: '0',
       onclick: () => this.dat(d.id), ondblclick: () => { this.dat(d.id); this.bam_dup?.(d.id); },
       onkeydown: e => { if (e.key === 'Enter') { this.dat(d.id); this.bam_dup?.(d.id); } if (e.key === ' ') { e.preventDefault(); this.dat(d.id); } } },
+      this.khi_tick && el('td', {}, el('input', { type: 'checkbox', 'aria-label': `Tick ${d.o[0]}`, checked: this.tick.has(d.id), onclick: e => e.stopPropagation(), ondblclick: e => e.stopPropagation(),
+        onchange: e => { this.datTick(d.id, e.target.checked); this.xongTick(); } })),
       d.o.map(v => el('td', { title: String(v ?? '') }, String(v ?? ''))))));
+    if (this.khi_tick) { const con = new Set(dong.map(d => d.id)); for (const id of this.tick) if (!con.has(id)) this.tick.delete(id); this.xongTick(); }
     this.dat(dong.some(d => d.id === this.id) ? this.id : null);
+  }
+  datTick(id, co) { co ? this.tick.add(id) : this.tick.delete(id); }
+  xongTick() {
+    for (const r of this.than.children) r.querySelector('input').checked = this.tick.has(r.dataset.id);
+    this.tick_het.checked = !!this.tick.size && this.tick.size === this.than.children.length;
+    this.tick_het.indeterminate = !!this.tick.size && !this.tick_het.checked;
+    this.khi_tick();
   }
   dat(id) {
     this.id = id;
